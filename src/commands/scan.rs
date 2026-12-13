@@ -9,8 +9,9 @@ use color_eyre::eyre::{Context, Result, eyre};
 use crate::cli::*;
 use crate::debug_info::{AbiNaming, ProgramDebugData};
 use crate::report::{
-    CircuitReport, OutputFormat, ProgramReport, REPORT_SCHEMA_VERSION, ScanReport, ScanSummary,
-    TargetReport, TargetSourceLocation,
+    CircuitReport, ModelDeterminism, OutputFormat, ProgramReport, REPORT_SCHEMA_VERSION,
+    ScanReport, ScanSummary, TargetReport, TargetSourceLocation, VariableGroupReport,
+    VariableReport,
 };
 use crate::solver::SolverOptions;
 use crate::targets::{Target, TargetOrigin};
@@ -54,6 +55,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
         // порядок, чтобы вывод не зависел от порядка разбора.
         let mut deterministic_calls: BTreeSet<u32> = BTreeSet::new();
         for (circuit_index, circuit) in loaded.program.functions.iter().enumerate().rev() {
+            let inventory = targets::inventory(circuit);
             let discovered_targets =
                 targets::discover_targets(&loaded.program, circuit, target_mode);
             let mut model =
@@ -99,7 +101,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                 .map(|abi| {
                     let n_param_witnesses =
                         circuit.private_parameters.len() + circuit.public_parameters.0.len();
-                    AbiNaming::new(abi, n_param_witnesses, circuit.return_values.0.len())
+                    AbiNaming::new(abi, n_param_witnesses, inventory.outputs.len())
                 });
 
             let mut target_reports = Vec::new();
@@ -117,28 +119,28 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                 // target that is itself a fixed input needs no analysis, and
                 // reporting it as `unsupported` because something unrelated in
                 // its component is untranslated is pure noise.
-                let target_unsupported_reasons = model.unsupported_reasons_for_target(witness);
-                let mut target_report = if args.no_solve && !model.is_trivially_determined(witness)
-                {
+                let trivially_determined = model.is_trivially_determined(witness);
+                let target_unsupported_reasons = if trivially_determined {
+                    Vec::new()
+                } else {
+                    model.unsupported_reasons_for_target(witness)
+                };
+                let mut target_report = if args.no_solve && !trivially_determined {
                     TargetReport::not_solved(target)
-                } else if model.is_trivially_determined(witness)
-                    || target_unsupported_reasons.is_empty()
-                {
+                } else if trivially_determined || target_unsupported_reasons.is_empty() {
                     // A solver failure is confined to its own target: a batch
                     // scan must not lose every other verdict because one query
                     // blew up. With `--target-timeout` the isolation is a real
                     // process boundary, so a solver that overruns its own time
                     // limit cannot hang the run either.
                     let solved = match args.target_timeout {
-                        Some(budget_ms) if !model.is_trivially_determined(witness) => {
-                            solve_target_out_of_process(
-                                &args,
-                                program_index,
-                                circuit_index,
-                                &target,
-                                budget_ms,
-                            )
-                        }
+                        Some(budget_ms) if !trivially_determined => solve_target_out_of_process(
+                            &args,
+                            program_index,
+                            circuit_index,
+                            &target,
+                            budget_ms,
+                        ),
                         _ => None,
                     };
                     match solved.unwrap_or_else(|| {
@@ -151,7 +153,11 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                     TargetReport::unsupported(target, target_unsupported_reasons.join("; "))
                 };
                 summary.record(target_report.status);
-                target_report.abstraction_notes = model.abstraction_reasons_for_target(witness);
+                target_report.abstraction_notes = if trivially_determined {
+                    Vec::new()
+                } else {
+                    model.abstraction_reasons_for_target(witness)
+                };
                 target_report.abi_name = annotations.abi_name;
                 target_report.source_locations = annotations.source_locations;
                 target_reports.push(target_report);
@@ -162,9 +168,8 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
             // Именно это свойство и утверждает абстракция вызова, поэтому более
             // слабого условия здесь быть не может: одного недоказанного возврата
             // достаточно, чтобы вызов остался неподдерживаемым.
-            let return_witnesses: BTreeSet<u32> = circuit
-                .return_values
-                .0
+            let return_witnesses: BTreeSet<u32> = inventory
+                .outputs
                 .iter()
                 .map(|witness| witness.witness_index())
                 .collect();
@@ -179,6 +184,32 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                 deterministic_calls.insert(circuit_index as u32);
             }
 
+            let checkable_opcodes = circuit
+                .opcodes
+                .iter()
+                .filter(|opcode| !matches!(opcode, Opcode::BrilligCall { .. }))
+                .count();
+            let outputs = VariableGroupReport::new(
+                inventory.outputs.len(),
+                targets::TargetCategory::Output,
+                &target_reports,
+                checkable_opcodes,
+            );
+            let intermediates = VariableGroupReport::new(
+                inventory.intermediates.len(),
+                targets::TargetCategory::Intermediate,
+                &target_reports,
+                checkable_opcodes,
+            );
+            let classification = ModelDeterminism::classify(outputs.status, intermediates.status);
+            let variables = VariableReport {
+                acir_witnesses: inventory.witnesses.len(),
+                input_parameters: inventory.inputs.len(),
+                auxiliary_smt_wires: model.n_wires.saturating_sub(model.witness_wire_limit),
+                outputs,
+                intermediates,
+            };
+
             circuit_reports.push(CircuitReport {
                 name: circuit_name,
                 index: circuit_index,
@@ -190,22 +221,27 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                 public_parameters: circuit.public_parameters.indices(),
                 return_values: circuit.return_values.indices(),
                 fixed_witnesses: fixed_witness_indices(&model),
-                witness_wires: model.witness_wire_limit.saturating_sub(1),
-                // Wire 0 is the constant-one wire, not an ACIR witness.
+                witness_wires: inventory.witnesses.len(),
                 refined_wires: refinement.proved,
                 refinement_queries: refinement.queries,
-                determined_wires: model
-                    .fixed_known_signals
+                determined_wires: inventory
+                    .witnesses
                     .iter()
-                    .filter(|wire| **wire != 0 && **wire < model.witness_wire_limit)
+                    .filter(|witness| {
+                        model
+                            .fixed_known_signals
+                            .contains(&translate::picus_wire(**witness))
+                    })
                     .count(),
-                undetermined_witnesses: undetermined_witnesses(&model),
+                undetermined_witnesses: undetermined_witnesses(&model, &inventory.witnesses),
                 constant_wires: model.constant_signals.len(),
                 n_wires: model.n_wires,
                 orig_constraint_count: model.orig_constraints.len(),
                 alt_constraint_count: model.alt_constraints.len(),
                 unsupported_reasons: model.unsupported_reasons,
                 abstracted_reasons: model.abstracted_reasons,
+                variables,
+                classification,
                 targets: target_reports,
             });
         }
@@ -516,10 +552,13 @@ fn annotate_target(
             .origins
             .iter()
             .find_map(|origin| match origin {
-                TargetOrigin::ReturnValue { return_index } => {
+                TargetOrigin::ReturnValue { return_index }
+                | TargetOrigin::ReturnData { return_index, .. } => {
                     naming.return_name(*return_index).map(str::to_owned)
                 }
-                _ => None,
+                TargetOrigin::Intermediate
+                | TargetOrigin::BrilligSimpleOutput { .. }
+                | TargetOrigin::BrilligArrayOutput { .. } => None,
             })
             .or_else(|| {
                 naming
@@ -555,7 +594,10 @@ fn annotate_target(
                     None => "unconstrained hint called at".to_owned(),
                 },
             ),
-            TargetOrigin::ReturnValue { .. } => continue,
+            TargetOrigin::ReturnValue { .. } | TargetOrigin::Intermediate => continue,
+            TargetOrigin::ReturnData { opcode_index, .. } => {
+                (*opcode_index, "returned at".to_owned())
+            }
         };
         if let Some(location) = debug.opcode_location(circuit_index, opcode_index)
             && seen.insert((location.file.clone(), location.line, location.column))
@@ -597,12 +639,20 @@ fn annotate_target(
 
 /// Witnesses propagation left open, capped so a large circuit cannot flood the
 /// report.
-fn undetermined_witnesses(model: &translate::AcirPicusModel) -> Vec<u32> {
+fn undetermined_witnesses(
+    model: &translate::AcirPicusModel,
+    witnesses: &BTreeSet<acir::native_types::Witness>,
+) -> Vec<u32> {
     const MAX_LISTED: usize = 64;
 
-    (1..model.witness_wire_limit)
-        .filter(|wire| !model.fixed_known_signals.contains(wire))
-        .map(|wire| (wire - 1) as u32)
+    witnesses
+        .iter()
+        .filter(|witness| {
+            !model
+                .fixed_known_signals
+                .contains(&translate::picus_wire(**witness))
+        })
+        .map(|witness| witness.witness_index())
         .take(MAX_LISTED)
         .collect()
 }

@@ -71,42 +71,36 @@ pub(super) fn function_input_wires(input: &FunctionInput<FieldElement>) -> Vec<u
     }
 }
 
-pub(super) fn max_witness_index(circuit: &Circuit<FieldElement>) -> Option<u32> {
-    let mut max = None;
+pub(crate) fn circuit_witnesses(
+    circuit: &Circuit<FieldElement>,
+) -> std::collections::BTreeSet<Witness> {
+    let mut witnesses = std::collections::BTreeSet::new();
 
     for witness in &circuit.private_parameters {
-        observe_witness(&mut max, *witness);
+        witnesses.insert(*witness);
     }
     for witness in &circuit.public_parameters.0 {
-        observe_witness(&mut max, *witness);
+        witnesses.insert(*witness);
     }
     for witness in &circuit.return_values.0 {
-        observe_witness(&mut max, *witness);
+        witnesses.insert(*witness);
     }
 
     for opcode in &circuit.opcodes {
         match opcode {
-            Opcode::AssertZero(expression) => observe_expression(&mut max, expression),
+            Opcode::AssertZero(expression) => observe_expression(&mut witnesses, expression),
             Opcode::BlackBoxFuncCall(black_box) => {
-                for witness in black_box.get_input_witnesses() {
-                    observe_witness(&mut max, witness);
-                }
-                for witness in black_box.get_outputs_vec() {
-                    observe_witness(&mut max, witness);
-                }
+                witnesses.extend(black_box.get_input_witnesses());
+                witnesses.extend(black_box.get_outputs_vec());
                 if let Some(predicate) = black_box.get_predicate() {
-                    observe_witness(&mut max, predicate);
+                    witnesses.insert(predicate);
                 }
             }
             Opcode::MemoryOp { op, .. } => {
-                observe_witness(&mut max, op.index);
-                observe_witness(&mut max, op.value);
+                witnesses.insert(op.index);
+                witnesses.insert(op.value);
             }
-            Opcode::MemoryInit { init, .. } => {
-                for witness in init {
-                    observe_witness(&mut max, *witness);
-                }
-            }
+            Opcode::MemoryInit { init, .. } => witnesses.extend(init.iter().copied()),
             Opcode::BrilligCall {
                 inputs,
                 outputs,
@@ -116,11 +110,11 @@ pub(super) fn max_witness_index(circuit: &Circuit<FieldElement>) -> Option<u32> 
                 for input in inputs {
                     match input {
                         acir::circuit::brillig::BrilligInputs::Single(expression) => {
-                            observe_expression(&mut max, expression);
+                            observe_expression(&mut witnesses, expression);
                         }
                         acir::circuit::brillig::BrilligInputs::Array(expressions) => {
                             for expression in expressions {
-                                observe_expression(&mut max, expression);
+                                observe_expression(&mut witnesses, expression);
                             }
                         }
                         acir::circuit::brillig::BrilligInputs::MemoryArray(_) => {}
@@ -129,16 +123,14 @@ pub(super) fn max_witness_index(circuit: &Circuit<FieldElement>) -> Option<u32> 
                 for output in outputs {
                     match output {
                         acir::circuit::brillig::BrilligOutputs::Simple(witness) => {
-                            observe_witness(&mut max, *witness);
+                            witnesses.insert(*witness);
                         }
-                        acir::circuit::brillig::BrilligOutputs::Array(witnesses) => {
-                            for witness in witnesses {
-                                observe_witness(&mut max, *witness);
-                            }
+                        acir::circuit::brillig::BrilligOutputs::Array(output_witnesses) => {
+                            witnesses.extend(output_witnesses.iter().copied());
                         }
                     }
                 }
-                observe_expression(&mut max, predicate);
+                observe_expression(&mut witnesses, predicate);
             }
             Opcode::Call {
                 inputs,
@@ -146,32 +138,31 @@ pub(super) fn max_witness_index(circuit: &Circuit<FieldElement>) -> Option<u32> 
                 predicate,
                 ..
             } => {
-                for witness in inputs {
-                    observe_witness(&mut max, *witness);
-                }
-                for witness in outputs {
-                    observe_witness(&mut max, *witness);
-                }
-                observe_expression(&mut max, predicate);
+                witnesses.extend(inputs.iter().copied());
+                witnesses.extend(outputs.iter().copied());
+                observe_expression(&mut witnesses, predicate);
             }
         }
     }
 
-    max
+    witnesses
 }
 
-fn observe_expression(max: &mut Option<u32>, expression: &Expression<FieldElement>) {
+pub(super) fn max_witness_index(circuit: &Circuit<FieldElement>) -> Option<u32> {
+    circuit_witnesses(circuit)
+        .last()
+        .map(Witness::witness_index)
+}
+
+fn observe_expression(
+    witnesses: &mut std::collections::BTreeSet<Witness>,
+    expression: &Expression<FieldElement>,
+) {
     for (_, lhs, rhs) in &expression.mul_terms {
-        observe_witness(max, *lhs);
-        observe_witness(max, *rhs);
+        witnesses.insert(*lhs);
+        witnesses.insert(*rhs);
     }
     for (_, witness) in &expression.linear_combinations {
-        observe_witness(max, *witness);
+        witnesses.insert(*witness);
     }
-}
-
-fn observe_witness(max: &mut Option<u32>, witness: Witness) {
-    *max = Some(max.map_or(witness.witness_index(), |current| {
-        current.max(witness.witness_index())
-    }));
 }

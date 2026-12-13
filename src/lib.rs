@@ -17,6 +17,7 @@ mod field;
 mod mutants;
 mod refine;
 mod report;
+mod research;
 mod solver;
 mod targets;
 mod translate;
@@ -43,5 +44,6 @@ pub fn run() -> Result<()> {
         Command::Feasible(args) => commands::witness::feasible(args),
         Command::WitnessInputs(args) => commands::witness::witness_inputs(args),
         Command::CheckWitness(args) => commands::witness::check_witness(args),
+        Command::ResearchFixtures(args) => research::write_fixtures(args),
     }
 }

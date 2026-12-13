@@ -78,12 +78,24 @@ pub(crate) enum Command {
     #[command(hide = true)]
     ScanTarget(ScanTargetArgs),
 
+    /// Write the hand-labelled ACIR models used by the research benchmark.
+    #[command(hide = true)]
+    ResearchFixtures(ResearchFixturesArgs),
+
     /// Decide one refinement window read from stdin.
     ///
     /// Not meant to be run by hand: refinement runs every local query through
     /// this so a runaway solver call can be killed on a hard deadline.
     #[command(hide = true)]
     SolveWindow,
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct ResearchFixturesArgs {
+    #[arg(long)]
+    pub(crate) out: PathBuf,
+    #[arg(long)]
+    pub(crate) template: PathBuf,
 }
 
 #[derive(Debug, Args)]
@@ -385,6 +397,7 @@ pub(crate) enum CliFixedMode {
 pub(crate) enum CliTargetMode {
     Returns,
     BrilligOutputs,
+    Intermediates,
     All,
 }
 
@@ -423,6 +436,7 @@ impl From<CliTargetMode> for TargetMode {
         match value {
             CliTargetMode::Returns => TargetMode::Returns,
             CliTargetMode::BrilligOutputs => TargetMode::BrilligOutputs,
+            CliTargetMode::Intermediates => TargetMode::Intermediates,
             CliTargetMode::All => TargetMode::All,
         }
     }
@@ -433,6 +447,7 @@ impl CliTargetMode {
         match self {
             CliTargetMode::Returns => "returns",
             CliTargetMode::BrilligOutputs => "brillig-outputs",
+            CliTargetMode::Intermediates => "intermediates",
             CliTargetMode::All => "all",
         }
     }

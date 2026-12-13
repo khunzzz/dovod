@@ -30,7 +30,8 @@ cargo run -- scan examples/artifacts/verified_unconstrained.json --fixed all-par
 | `unsafe_private_airdrop_nullifier` | Идентификатор заявки из подсказки | `unsafe` |
 | `verified_private_airdrop_nullifier` | Идентификатор, вычисленный из параметров в самой цепи | `verified` |
 
-Это ожидания для выбранного выхода, не оценка всей программы. Как проверить,
+Это ожидания для выбранного выхода. Общий класс модели зависит также от всех
+промежуточных переменных; его даёт `scan --targets all`. Как проверить,
 подтвердился ли контрпример, описано в [разборе статусов](../docs/SOUNDNESS.md).
 При пересборке примеров используйте версию Noir, совместимую с `acir` из
 [Cargo.toml](../Cargo.toml).

@@ -4,12 +4,12 @@ use color_eyre::eyre::Result;
 use serde::{Deserialize, Serialize};
 
 use crate::debug_info::SourceLocation;
-use crate::dynamic::certify::Certificate;
-use crate::targets::{Target, TargetOrigin};
+use crate::dynamic::certify::{Certificate, CertificateStatus};
+use crate::targets::{Target, TargetCategory, TargetOrigin};
 
 /// Bumped whenever the JSON shape changes incompatibly, so downstream
 /// tooling can refuse a report it does not understand.
-pub(crate) const REPORT_SCHEMA_VERSION: u32 = 2;
+pub(crate) const REPORT_SCHEMA_VERSION: u32 = 3;
 
 #[derive(Debug, Serialize)]
 pub(crate) struct ScanReport {
@@ -67,9 +67,9 @@ pub(crate) struct CircuitReport {
     /// how many queries that took.
     pub(crate) refined_wires: usize,
     pub(crate) refinement_queries: usize,
-    /// How many wires uniqueness propagation settled without a solver call.
-    /// The ratio against `n_wires` is the headline number for the propagation
-    /// layer: everything it settles never reaches the SMT.
+    /// How many ACIR witnesses uniqueness propagation settled without a solver
+    /// call. The ratio against `witness_wires` is the headline number for the
+    /// propagation layer: everything it settles never reaches the SMT.
     pub(crate) determined_wires: usize,
     pub(crate) constant_wires: usize,
     /// Witnesses propagation could not settle. These are what the solver has
@@ -81,7 +81,127 @@ pub(crate) struct CircuitReport {
     pub(crate) alt_constraint_count: usize,
     pub(crate) unsupported_reasons: Vec<String>,
     pub(crate) abstracted_reasons: Vec<String>,
+    pub(crate) variables: VariableReport,
+    pub(crate) classification: ModelDeterminism,
     pub(crate) targets: Vec<TargetReport>,
+}
+
+#[derive(Debug, Serialize)]
+pub(crate) struct VariableReport {
+    /// Distinct witnesses present in the original ACIR circuit.
+    pub(crate) acir_witnesses: usize,
+    pub(crate) input_parameters: usize,
+    /// Wires introduced by the SMT translation for bits, selectors and memory.
+    /// They are deliberately absent from the two groups below.
+    pub(crate) auxiliary_smt_wires: usize,
+    pub(crate) outputs: VariableGroupReport,
+    pub(crate) intermediates: VariableGroupReport,
+}
+
+#[derive(Debug, Serialize)]
+pub(crate) struct VariableGroupReport {
+    pub(crate) total: usize,
+    /// Targets selected by `--targets`. A group can contain variables even when
+    /// none of them was selected, in which case its verdict is `unknown`.
+    pub(crate) checked: usize,
+    pub(crate) verified: usize,
+    /// All solver candidates, including candidates not accepted as evidence
+    /// about the complete circuit.
+    #[serde(rename = "unsafe")]
+    pub(crate) unsafe_: usize,
+    /// Certified candidates whose certificate covers every constraining opcode.
+    pub(crate) nondeterministic: usize,
+    pub(crate) unresolved: usize,
+    pub(crate) status: GroupDeterminism,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum GroupDeterminism {
+    Deterministic,
+    Nondeterministic,
+    Unknown,
+    NotApplicable,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum ModelDeterminism {
+    StrongDeterminism,
+    WeakDeterminismOnly,
+    OutputNondeterminism,
+    Indeterminate,
+}
+
+impl VariableGroupReport {
+    pub(crate) fn new(
+        total: usize,
+        category: TargetCategory,
+        targets: &[TargetReport],
+        checkable_opcodes: usize,
+    ) -> Self {
+        let selected = targets
+            .iter()
+            .filter(|target| target.category == category)
+            .collect::<Vec<_>>();
+        let checked = selected.len();
+        let verified = selected
+            .iter()
+            .filter(|target| matches!(target.status, TargetStatus::Verified))
+            .count();
+        let unsafe_ = selected
+            .iter()
+            .filter(|target| matches!(target.status, TargetStatus::Unsafe))
+            .count();
+        let nondeterministic = selected
+            .iter()
+            .filter(|target| {
+                matches!(target.status, TargetStatus::Unsafe)
+                    && target.certificate.as_ref().is_some_and(|certificate| {
+                        matches!(certificate.status, CertificateStatus::Certified)
+                            && checkable_opcodes > 0
+                            && certificate.checked_opcodes == checkable_opcodes
+                    })
+            })
+            .count();
+        let unresolved = total.saturating_sub(verified + nondeterministic);
+        let status = if total == 0 {
+            GroupDeterminism::NotApplicable
+        } else if nondeterministic > 0 {
+            GroupDeterminism::Nondeterministic
+        } else if checked == total && verified == total {
+            GroupDeterminism::Deterministic
+        } else {
+            GroupDeterminism::Unknown
+        };
+
+        Self {
+            total,
+            checked,
+            verified,
+            unsafe_,
+            nondeterministic,
+            unresolved,
+            status,
+        }
+    }
+}
+
+impl ModelDeterminism {
+    pub(crate) fn classify(outputs: GroupDeterminism, intermediates: GroupDeterminism) -> Self {
+        use GroupDeterminism::{Deterministic, Nondeterministic, NotApplicable};
+
+        if outputs == Nondeterministic {
+            return Self::OutputNondeterminism;
+        }
+        let outputs_unique = matches!(outputs, Deterministic | NotApplicable);
+        let intermediates_unique = matches!(intermediates, Deterministic | NotApplicable);
+        match (outputs_unique, intermediates_unique, intermediates) {
+            (true, true, _) => Self::StrongDeterminism,
+            (true, false, Nondeterministic) => Self::WeakDeterminismOnly,
+            _ => Self::Indeterminate,
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -92,6 +212,7 @@ pub(crate) struct TargetReport {
     pub(crate) original_var: String,
     pub(crate) alternative_var: String,
     pub(crate) origins: Vec<TargetOrigin>,
+    pub(crate) category: TargetCategory,
     pub(crate) status: TargetStatus,
     /// Which stage produced the verdict. `verified` from the solver and
     /// `verified` from a propagation short-circuit are very different claims,
@@ -205,6 +326,7 @@ impl TargetReport {
             original_var: format!("x{target_signal}"),
             alternative_var: format!("y{target_signal}"),
             origins: target.origins,
+            category: target.category,
             status: outcome.status,
             decided_by: outcome.decided_by,
             query_orig_constraint_count: outcome.query_orig_constraint_count,
@@ -253,6 +375,7 @@ impl TargetReport {
             original_var: format!("x{target_signal}"),
             alternative_var: format!("y{target_signal}"),
             origins: target.origins,
+            category: target.category,
             status: TargetStatus::Unsupported,
             decided_by: DecidedBy::NotDecided,
             query_orig_constraint_count: None,
@@ -321,6 +444,31 @@ impl ScanReport {
                     circuit.unsupported_reasons.len(),
                     circuit.abstracted_reasons.len()
                 );
+                println!(
+                    "    variables: {} ACIR ({} input, {} output, {} intermediate), {} auxiliary SMT",
+                    circuit.variables.acir_witnesses,
+                    circuit.variables.input_parameters,
+                    circuit.variables.outputs.total,
+                    circuit.variables.intermediates.total,
+                    circuit.variables.auxiliary_smt_wires
+                );
+                println!(
+                    "    outputs: {} — {}/{} checked, {} verified, {} unresolved",
+                    circuit.variables.outputs.status.as_str(),
+                    circuit.variables.outputs.checked,
+                    circuit.variables.outputs.total,
+                    circuit.variables.outputs.verified,
+                    circuit.variables.outputs.unresolved
+                );
+                println!(
+                    "    intermediates: {} — {}/{} checked, {} verified, {} unresolved",
+                    circuit.variables.intermediates.status.as_str(),
+                    circuit.variables.intermediates.checked,
+                    circuit.variables.intermediates.total,
+                    circuit.variables.intermediates.verified,
+                    circuit.variables.intermediates.unresolved
+                );
+                println!("    classification: {}", circuit.classification.as_str());
                 if verbose {
                     println!(
                         "    witnesses: private={}, public={}, returns={}, fixed={}",
@@ -354,7 +502,7 @@ impl ScanReport {
                 }
 
                 if circuit.targets.is_empty() {
-                    println!("    no Brillig outputs or return values found");
+                    println!("    no variables selected for uniqueness checks");
                     continue;
                 }
 
@@ -484,6 +632,28 @@ impl TargetStatus {
     }
 }
 
+impl GroupDeterminism {
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            GroupDeterminism::Deterministic => "deterministic",
+            GroupDeterminism::Nondeterministic => "nondeterministic",
+            GroupDeterminism::Unknown => "unknown",
+            GroupDeterminism::NotApplicable => "not_applicable",
+        }
+    }
+}
+
+impl ModelDeterminism {
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            ModelDeterminism::StrongDeterminism => "strong_determinism",
+            ModelDeterminism::WeakDeterminismOnly => "weak_determinism_only",
+            ModelDeterminism::OutputNondeterminism => "output_nondeterminism",
+            ModelDeterminism::Indeterminate => "indeterminate",
+        }
+    }
+}
+
 impl ScanSummary {
     pub(crate) fn record(&mut self, status: TargetStatus) {
         self.targets += 1;
@@ -532,6 +702,11 @@ fn format_origin(origin: &TargetOrigin) -> String {
         TargetOrigin::ReturnValue { return_index } => {
             format!("return value #{return_index}")
         }
+        TargetOrigin::ReturnData {
+            opcode_index,
+            return_index,
+        } => format!("ReturnData value #{return_index} from opcode {opcode_index}"),
+        TargetOrigin::Intermediate => "intermediate ACIR witness".to_owned(),
     }
 }
 
@@ -539,5 +714,71 @@ fn format_function(function_id: u32, function_name: &Option<String>) -> String {
     match function_name {
         Some(function_name) => format!("#{function_id} ({function_name})"),
         None => format!("#{function_id}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use acir::native_types::Witness;
+
+    use super::*;
+
+    #[test]
+    fn model_classification_covers_empty_and_unknown_groups() {
+        use GroupDeterminism::{
+            Deterministic as D, Nondeterministic as N, NotApplicable as A, Unknown as U,
+        };
+        use ModelDeterminism::{
+            Indeterminate as I, OutputNondeterminism as O, StrongDeterminism as S,
+            WeakDeterminismOnly as W,
+        };
+
+        for (outputs, intermediates, expected) in [
+            (D, D, S),
+            (D, N, W),
+            (N, U, O),
+            (U, U, I),
+            (A, D, S),
+            (A, N, W),
+            (D, A, S),
+            (A, A, S),
+            (U, A, I),
+            (D, U, I),
+        ] {
+            assert_eq!(ModelDeterminism::classify(outputs, intermediates), expected);
+        }
+    }
+
+    #[test]
+    fn local_or_uncertified_candidate_does_not_settle_group() {
+        let target = Target {
+            witness: Witness(1),
+            category: TargetCategory::Output,
+            origins: Vec::new(),
+        };
+        let mut report = TargetReport::unsupported(target, String::new());
+        report.status = TargetStatus::Unsafe;
+        report.certificate = Some(Certificate {
+            status: CertificateStatus::Certified,
+            checked_opcodes: 1,
+            detail: None,
+        });
+
+        let reports = [report];
+        let local = VariableGroupReport::new(1, TargetCategory::Output, &reports, 2);
+        assert_eq!(local.nondeterministic, 0);
+        assert_eq!(local.status, GroupDeterminism::Unknown);
+
+        let complete = VariableGroupReport::new(1, TargetCategory::Output, &reports, 1);
+        assert_eq!(complete.nondeterministic, 1);
+        assert_eq!(complete.status, GroupDeterminism::Nondeterministic);
+    }
+
+    #[test]
+    fn existing_but_unselected_group_is_unknown() {
+        let group = VariableGroupReport::new(1, TargetCategory::Intermediate, &[], 1);
+        assert_eq!(group.checked, 0);
+        assert_eq!(group.unresolved, 1);
+        assert_eq!(group.status, GroupDeterminism::Unknown);
     }
 }

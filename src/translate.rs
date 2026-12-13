@@ -46,7 +46,7 @@ mod soundness_tests;
 mod tests;
 
 pub(crate) use ir::{field_modulus, picus_wire, target_signal};
-pub(crate) use wires::opcode_wires;
+pub(crate) use wires::{circuit_witnesses, opcode_wires};
 
 use bitwise::{BitwiseCall, BitwiseOp, bitwise_constraint_group};
 use determinism::{call_determinism_group, determinism_constraint_group};
