@@ -1,29 +1,9 @@
 //! Dynamic search for a second witness, by mutation and repair.
 //!
-//! The SMT path proves things, but a finite-field solver gives up long before
-//! a realistic circuit does. This path proves nothing in the negative direction
-//! and everything in the positive one: it looks for a *concrete* second witness,
-//! and when it finds one there is nothing left to argue about — two assignments,
-//! same inputs, different output, both accepted by every ACIR opcode.
-//!
-//! The method:
-//!
-//! 1. Start from an honest witness produced by `nargo execute`.
-//! 2. Pick a witness that a `BrilligCall` produced. Those are hints — the
-//!    proving system does not compute them, it only checks whatever the prover
-//!    supplies — so they are the only places a malicious prover has freedom.
-//! 3. Change it, then *repair* the assignment: walk the opcodes in order and
-//!    re-solve every constraint that has exactly one stale witness left in it.
-//!    ACIR is largely a chain of definitions, so this recovers most of the
-//!    downstream values without any search.
-//! 4. Check every opcode against the repaired assignment. If they all hold and
-//!    a return value moved, the circuit accepts two different outputs for the
-//!    same inputs.
-//!
-//! Nothing here is complete: a failed repair means only that this mutation did
-//! not work out. But each success is a finished, self-contained proof, and the
-//! whole pass costs no solver time at all, which is what makes it usable on the
-//! circuits the SMT path cannot reach.
+//! Starting from an honest assignment, keep all parameters fixed, change a
+//! return or another witness, and re-derive dependent values. Only a second
+//! accepted assignment with a different return refutes output uniqueness.
+//! An unsuccessful search says nothing about uniqueness.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -31,33 +11,16 @@ use acir::{AcirField, FieldElement, circuit::Circuit};
 use serde::Serialize;
 
 use crate::dynamic::candidates::{
-    candidate_values, hint_witnesses, index_candidates, input_candidates, public_outputs,
-    range_widths, wrap_candidates,
+    candidate_values, hint_witnesses, index_candidates, public_outputs, range_widths,
+    wrap_candidates,
 };
 use crate::dynamic::certify::WitnessValues;
 use crate::dynamic::repair::{RepairOutcome, repair};
 use crate::field::to_decimal;
 
-/// An input assignment the constraint system accepts.
-///
-/// Whether that is a bug depends on something this crate cannot see: what the
-/// program does on those inputs. The caller runs the program on them, and a
-/// circuit that accepts what the program rejects is a soundness break — the
-/// verifier would take a proof of a statement the source says is false. That
-/// is the shape of every advisory where a check failed to survive compilation.
-#[derive(Debug, Serialize)]
-pub(crate) struct AcceptedInputs {
-    /// The input witness that was moved, and to what.
-    pub(crate) witness: u32,
-    pub(crate) original: String,
-    pub(crate) alternative: String,
-    /// Every circuit parameter, in witness order, for the accepting assignment.
-    pub(crate) inputs: BTreeMap<u32, String>,
-}
-
 #[derive(Debug, Serialize)]
 pub(crate) struct Mutation {
-    /// The hint witness that was changed.
+    /// The non-parameter witness that was changed.
     pub(crate) witness: u32,
     pub(crate) original: String,
     pub(crate) alternative: String,
@@ -132,11 +95,8 @@ pub(crate) struct MutationFunnel {
     pub(crate) repaired: usize,
     /// Repairs that then satisfied every ACIR opcode.
     pub(crate) accepted: usize,
-    /// Accepted repairs that left every return value unchanged, so the
-    /// divergence stayed internal and is not exploitable.
+    /// Accepted repairs that left every return value unchanged.
     pub(crate) internal_only: usize,
-    /// Input assignments the constraint system accepted.
-    pub(crate) accepted_inputs: usize,
     /// Attempts a constraint refuted outright. These are real results: the
     /// circuit rejected the alternative, which is the answer being looked for
     /// when the circuit is correct.
@@ -158,14 +118,12 @@ impl MutationReport {
         self.funnel.repaired += other.funnel.repaired;
         self.funnel.accepted += other.funnel.accepted;
         self.funnel.internal_only += other.funnel.internal_only;
-        self.funnel.accepted_inputs += other.funnel.accepted_inputs;
         self.funnel.refuted += other.funnel.refuted;
         self.funnel.unjudged += other.funnel.unjudged;
         for (reason, count) in other.funnel.unjudged_reasons {
             *self.funnel.unjudged_reasons.entry(reason).or_insert(0) += count;
         }
         self.findings.extend(other.findings);
-        self.accepted_inputs.extend(other.accepted_inputs);
     }
 }
 
@@ -174,10 +132,6 @@ pub(crate) struct MutationReport {
     pub(crate) attempted: usize,
     pub(crate) funnel: MutationFunnel,
     pub(crate) findings: Vec<Mutation>,
-    /// Input assignments the constraint system accepts, for the caller to
-    /// re-run against the program itself.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub(crate) accepted_inputs: Vec<AcceptedInputs>,
 }
 
 /// Knobs for one search.
@@ -188,8 +142,6 @@ pub(crate) struct SearchOptions {
     /// search once per generated input, and on a circuit with thousands of
     /// witnesses the full surface costs minutes per run.
     pub(crate) hints_only: bool,
-    /// Skip the input-moving oracle, whose results need the program to judge.
-    pub(crate) skip_input_oracle: bool,
     pub(crate) deadline: Option<std::time::Instant>,
 }
 
@@ -205,7 +157,6 @@ pub(crate) fn search(
         &SearchOptions {
             attempts_per_witness,
             hints_only: false,
-            skip_input_oracle: false,
             deadline: None,
         },
     )
@@ -271,54 +222,8 @@ pub(crate) fn search_with(
         }
     }
 
-    // Second oracle: move an *input* rather than a hint. The constraint system
-    // accepting the result is not itself a bug — the program may well accept
-    // those inputs too. It becomes one when the program does not, which the
-    // caller checks by running it, so every accepting assignment is reported
-    // for that comparison rather than judged here.
+    // A non-parameter witness can vary even in a circuit without hints.
     let widths = range_widths(circuit);
-    for &input in inputs.iter().filter(|_| !options.skip_input_oracle) {
-        if out_of_time() {
-            break;
-        }
-        let Some(original) = honest.get(&input).copied() else {
-            continue;
-        };
-        for alternative in
-            input_candidates(original, widths.get(&input).copied(), attempts_per_witness)
-        {
-            report.attempted += 1;
-            let outcome = repair(circuit, honest, &inputs, &hints, input, alternative);
-            report.funnel.record(&outcome);
-            let Some((candidate, _)) = outcome.accepted else {
-                continue;
-            };
-            report.funnel.accepted_inputs += 1;
-            report.accepted_inputs.push(AcceptedInputs {
-                witness: input,
-                original: original.to_string(),
-                alternative: alternative.to_string(),
-                inputs: inputs
-                    .iter()
-                    .filter_map(|witness| Some((*witness, candidate.get(witness)?.to_string())))
-                    .collect(),
-            });
-            break;
-        }
-    }
-
-    // Every witness is a candidate, not only the hints.
-    //
-    // A hint is where a prover *obviously* has freedom, but it is not the only
-    // place it can have freedom: any witness a pass left unpinned is fair game,
-    // and those do not announce themselves. Restricting the search to hints
-    // also made it structurally blind to whole gadgets — `assert_max_bit_size`
-    // and the `from_*_bytes` family contain no hint at all, so the search saw
-    // nothing to try and the audit had to mark them vacuous.
-    //
-    // Mutating a witness that *is* pinned costs one rejected forward solve, so
-    // the extra candidates are cheap; mutating one that is not is exactly the
-    // finding being looked for.
     let indexed = index_candidates(circuit);
     let surface = attack_surface(circuit, honest, &inputs);
     for hint in surface

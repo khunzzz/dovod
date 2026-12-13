@@ -17,7 +17,7 @@ Realistic tier отвечает на другой вопрос: "как инст
 flowchart LR
     A[Noir source package] --> B[nargo compile]
     B --> C[sanitize artifact: noir_version + bytecode]
-    C --> D[noir-picus-adapter scan]
+    C --> D[noir-determinism scan]
     D --> E{status}
     E -->|micro| F[expected unsafe]
     E -->|realistic vulnerable| G[expected unsafe]
@@ -29,8 +29,8 @@ flowchart LR
 
 | Gate | Summary | Logs |
 | --- | --- | --- |
-| Micro | `/tmp/noir-picus-corpus/summary.tsv` | compile, scan JSON, verbose scan, SMT dump |
-| Realistic | `/tmp/noir-picus-realistic-corpus/summary.tsv` | compile, scan JSON, verbose scan, SMT dump |
+| Micro | `/tmp/noir-determinism-corpus/summary.tsv` | compile, scan JSON, verbose scan, SMT dump |
+| Realistic | `/tmp/noir-determinism-realistic-corpus/summary.tsv` | compile, scan JSON, verbose scan, SMT dump |
 
 ## Realistic Results
 
@@ -99,7 +99,7 @@ the missing binding that makes the returned target unique.
 
 | Problem | Symptom | Root cause | Fix |
 | --- | --- | --- | --- |
-| Large fixed слишком медленный | fixed case проверялся десятки секунд | adapter просил SMT solver доказывать `unsat` по всей длинной цепи, хотя target уже линейно определен public input | добавлен fast path для fixed-known targets |
+| Large fixed слишком медленный | fixed case проверялся десятки секунд | analyzer просил SMT solver доказывать `unsat` по всей длинной цепи, хотя target уже линейно определен public input | добавлен fast path для fixed-known targets |
 | `medium_chacha_quarter_round/vulnerable` не проходил gate | scan hit wall-time timeout, JSON пустой | self-composition не знал, что длинная deterministic chain одинакова в обеих копиях после public binding | `known_signals` расширены до closure линейно определенных witness-ов |
 | `large_zkevm_transaction/vulnerable` после diversity rewrite hit timeout | public/private multiplication in a large div/mod boundary made the SMT query too heavy | heavy incidental product was changed to a constant-divisor remainder equation while preserving the div/mod alias boundary |
 
@@ -107,7 +107,7 @@ the missing binding that makes the returned target unique.
 уязвимое". Это были performance failures: уязвимость существовала, но query был
 слишком тяжелым для регулярного gate.
 
-## Adapter Acceleration
+## Analyzer Acceleration
 
 There were two acceleration steps.
 
@@ -149,7 +149,7 @@ under the current known set. Nonlinear constraints do not mark targets known.
 
 ## Why Picus/QED Did Not Save This Automatically
 
-The adapter was previously building one large self-composition query:
+The analyzer was previously building one large self-composition query:
 
 ```text
 all original constraints + all alternative constraints + target inequality
@@ -160,7 +160,7 @@ assertions and all duplicated variables. In practice the solver still had to
 parse/assert the long chain and reason through many equalities before reaching
 the small vulnerable boundary.
 
-The missing layer was adapter-side cone-of-influence slicing. The adapter knows
+The missing layer was analyzer-side cone-of-influence slicing. The analyzer knows
 the selected return target and the ACIR dependency graph before constructing the
 SMT query, so it should not ask Picus to solve constraints outside that cone.
 After adding this layer, Picus gets the query shape it is good at:
@@ -181,13 +181,12 @@ most of the time on irrelevant witness machinery.
 2. Realistic cases are necessary. They exposed performance behavior that the
    micro corpus cannot show.
 3. Fixed variants are not just "positive controls"; they are false-positive
-   tests. If a fixed variant becomes `unsafe`, the adapter is over-reporting.
+   tests. If a fixed variant becomes `unsafe`, the analyzer is over-reporting.
 4. Vulnerable variants are performance-sensitive. Large vulnerable cases now
    pass, but they are the right place to measure future solver/query
    improvements.
-5. The current corpus does not test compiler bugs. That should be a separate
-   future tier, because compiler-regression fixtures have different expected
-   failure modes than circuit underconstraint fixtures.
+5. The [symbolic array index regression](COMPILER_REGRESSION.md) is reported
+   separately from these two tiers.
 
 ## Current Acceptance Snapshot
 

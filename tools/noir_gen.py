@@ -1,22 +1,9 @@
 #!/usr/bin/env python3
-"""Random Noir program generator for compiler-soundness fuzzing.
+"""Generate Noir programs for fixed-parameter uniqueness experiments.
 
-The generator emits *pure* Noir programs: no `unsafe` blocks, no unconstrained
-functions, no foreign calls. Such a program denotes a total deterministic
-function of its parameters, so the ACIR the compiler produces for it MUST
-determine every witness once all parameters are fixed.
-
-That gives an oracle that needs no reference implementation:
-
-    if the scanner finds two witness assignments that agree on every parameter
-    and disagree anywhere, the Noir compiler emitted an underconstrained
-    circuit.
-
-Mode `hints` additionally emits properly-constrained unconstrained hints
-(`let q = unsafe { div_hint(a, b) }; assert(q * b == a);`), which is the
-pattern real Noir code uses and the pattern most compiler soundness advisories
-live in. In that mode a finding is a candidate rather than a proof, because a
-generated hint may be genuinely under-determined.
+A deterministic computation can reject inputs. On a successful path it
+specifies the return, not every internal witness. In hints mode the intended
+relation must be checked separately from the value computed by the hint.
 """
 
 from __future__ import annotations

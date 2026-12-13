@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-//! `noir-picus-adapter`: under-constrained witness detection for Noir ACIR.
+//! Detect non-determinism in Noir ACIR circuits.
 //!
 //! - `translate` + `solver` + `refine`: the static path. ACIR is translated to
 //!   Picus IR and a self-composition query decides whether a target can take

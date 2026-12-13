@@ -289,7 +289,7 @@ impl ScanReport {
     }
 
     pub(crate) fn print_human(&self, verbose: bool) {
-        println!("noir-picus-adapter scan: {}", self.artifact);
+        println!("{} scan: {}", env!("CARGO_PKG_NAME"), self.artifact);
         println!(
             "summary: {} target(s) — {} verified, {} unsafe, {} unknown, {} unsupported, {} error",
             self.summary.targets,

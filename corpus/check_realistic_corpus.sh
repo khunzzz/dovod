@@ -8,18 +8,18 @@ PROVENANCE="$CORPUS_DIR/realistic_provenance.tsv"
 REALISTIC_DIR="$CORPUS_DIR/realistic"
 ARTIFACTS_DIR="$CORPUS_DIR/realistic_artifacts"
 
-NARGO="${NARGO:-/home/said/noir/target/debug/nargo}"
+NARGO="${NARGO:-nargo}"
 # An explicit ADAPTER is used as given; only the default debug binary is
 # (re)built here.
 BUILD_ADAPTER=0
 if [[ -z "${ADAPTER:-}" ]]; then
   BUILD_ADAPTER=1
 fi
-ADAPTER="${ADAPTER:-$ROOT/target/debug/noir-picus-adapter}"
-TIMEOUT_MS="${NOIR_PICUS_TIMEOUT_MS:-3000}"
-SCAN_WALL_TIMEOUT_SEC="${NOIR_PICUS_SCAN_WALL_TIMEOUT_SEC:-60}"
-OUT_DIR="${NOIR_PICUS_REALISTIC_OUT:-/tmp/noir-picus-realistic-corpus}"
-KEEP_TARGETS="${NOIR_PICUS_KEEP_TARGETS:-0}"
+ADAPTER="${ADAPTER:-$ROOT/target/debug/noir-determinism}"
+TIMEOUT_MS="${NOIR_DETERMINISM_TIMEOUT_MS:-3000}"
+SCAN_WALL_TIMEOUT_SEC="${NOIR_DETERMINISM_SCAN_WALL_TIMEOUT_SEC:-60}"
+OUT_DIR="${NOIR_DETERMINISM_REALISTIC_OUT:-/tmp/noir-determinism-realistic-corpus}"
+KEEP_TARGETS="${NOIR_DETERMINISM_KEEP_TARGETS:-0}"
 
 SUMMARY="$OUT_DIR/summary.tsv"
 
@@ -125,7 +125,7 @@ trap cleanup_targets EXIT
 command -v jq >/dev/null 2>&1 || fail "jq is required"
 command -v cargo >/dev/null 2>&1 || fail "cargo is required"
 command -v timeout >/dev/null 2>&1 || fail "coreutils timeout is required"
-require_executable "$NARGO" "nargo"
+command -v "$NARGO" >/dev/null || fail "nargo not found: $NARGO"
 
 if [[ "$BUILD_ADAPTER" == "1" ]]; then
   (
@@ -133,7 +133,7 @@ if [[ "$BUILD_ADAPTER" == "1" ]]; then
     cargo build --quiet
   )
 fi
-require_executable "$ADAPTER" "noir-picus-adapter"
+require_executable "$ADAPTER" "noir-determinism"
 
 assert_header "$MANIFEST" $'case\tvariant\tartifact\tfixed\ttargets\texpected\ttier\tsource_family'
 assert_header "$PROVENANCE" $'case\tvariant\tartifact\tfixed\ttargets\texpected\ttier\tsource_family\toriginal_dsl\tproject\tsource_url\tsource_bug_id\ttranslation_notes'
@@ -189,7 +189,7 @@ while IFS=$'\t' read -r case variant artifact fixed targets expected tier source
     fail "$case/$variant sanitized artifact has unexpected shape"
   fi
 
-  if grep -Eq '/home/said|debug_symbols|file_map|source' "$artifact_path"; then
+  if grep -Eq '/home/|debug_symbols|file_map|source' "$artifact_path"; then
     fail "$case/$variant sanitized artifact contains local paths or debug metadata"
   fi
 

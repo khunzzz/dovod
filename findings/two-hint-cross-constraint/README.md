@@ -51,5 +51,5 @@ fn main(a: Field) -> pub Field {
 ```bash
 nargo compile --force -Z enums
 nargo execute --force -Z enums
-noir-picus-adapter mutate target/*.json --witness target/*.gz --attempts 4
+noir-determinism mutate target/*.json --witness target/*.gz --attempts 4
 ```

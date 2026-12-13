@@ -4,12 +4,9 @@ Guidance for AI assistants working in this repository.
 
 ## What this project is
 
-`noir-picus-adapter` is a Rust CLI that scans **Noir ACIR artifacts** (the JSON
-that `nargo compile` produces) for **under-constrained witnesses**. It is an
-*adapter*, not a fork: it does not re-implement Picus and does not lower ACIR to
-R1CS. It translates supported ACIR opcodes into Picus SMT IR and asks Picus
-whether a chosen target witness can take two different values under the same
-fixed inputs.
+`noir-determinism` checks whether a selected Noir ACIR witness can take two
+different values under the same fixed inputs. The static path uses ACIR-specific
+inference and Picus SMT queries. The dynamic path uses ACVM execution.
 
 For each target witness the tool builds a **self-composition / uniqueness
 query**:
@@ -76,7 +73,7 @@ second accepting witness, no witness file needed); also `mutate`, `unpinned`,
 | `--timeout` | ms | `5000` | per-target solver timeout |
 | `--dump-smt <dir>` | path | — | write per-target `.smt2` files, one per abstraction level |
 | `--no-solve` | flag | — | propagate only; unresolved targets become `unknown` |
-| `--max-range-bits` | u32 | `64` | widest `RANGE` still expanded into bits |
+| `--max-range-bits` | u32 | `16` | widest `RANGE` still expanded into bits |
 | `--exit-code-on-finding` | flag | — | exit 1 on `unsafe`, 2 on `error` |
 | `--verbose` / `-v` | flag | — | witness selection, IR sizes, self-composition mapping |
 
@@ -167,7 +164,7 @@ runner script:
 | --- | --- | --- | --- |
 | Micro regression | `manifest.tsv` | `check_corpus.sh` | all rows `unsafe`; scan `--fixed public --targets returns` |
 | Production-like | `realistic_manifest.tsv` | `check_realistic_corpus.sh` | vulnerable variants `unsafe`, fixed variants `verified`; records per-variant metrics |
-| Compiler bugs | `compiler_regression_manifest.tsv` | `check_compiler_regression.sh` | Noir advisory PoCs; some scanned, some checked via `nargo execute` |
+| Array-index regression | `compiler_regression_manifest.tsv` | `check_compiler_regression.sh` | Noir #12581; scan the return value for non-uniqueness |
 | Mutation benchmark | `mutants.tsv` (generated) | `mutation_bench.py run/summarize` | labels every mutant by example, then scores `scan` and `fuzz` against the labels; originals with honest inputs come from Noir's `test_programs/execution_success` |
 
 `provenance.tsv` files record the original DSL/project/source per miniport.
@@ -179,20 +176,20 @@ Map": `RESEARCH_REPORT.md` (publication), `ANALYSIS.md` (perf/engineering),
 ### Running corpus scripts
 
 The runner scripts **recompile Noir packages**, so they need a `nargo` binary.
-The default path is hardcoded to a developer machine — override it via env:
+The scripts use `nargo` on `PATH` unless overridden:
 
 ```bash
 NARGO=/path/to/noir/target/debug/nargo bash corpus/check_corpus.sh
 ```
 
-Diagnostics env vars (not CLI flags): `NOIR_PICUS_LEMMAS` (`all`/`none`/comma list
+Diagnostics env vars (not CLI flags): `NOIR_DETERMINISM_LEMMAS` (`all`/`none`/comma list
 of `single,euclid,condzero,blackbox`) restricts propagation lemmas for ablation;
-`NOIR_PICUS_DUMP_DETERMINED=<path>` makes `scan` write the determined witness set
+`NOIR_DETERMINISM_DUMP_DETERMINED=<path>` makes `scan` write the determined witness set
 per circuit; `fuzz --format json` findings carry `moved` (every witness that differs).
 
 Useful env overrides: `NARGO`, `ADAPTER` (defaults to
-`target/debug/noir-picus-adapter` — build first), `NOIR_PICUS_TIMEOUT_MS`,
-`NOIR_PICUS_*_OUT` (diagnostics dirs under `/tmp`), `NOIR_PICUS_KEEP_TARGETS`.
+`target/debug/noir-determinism` — build first), `NOIR_DETERMINISM_TIMEOUT_MS`,
+`NOIR_DETERMINISM_*_OUT` (diagnostics dirs under `/tmp`), `NOIR_DETERMINISM_KEEP_TARGETS`.
 Scripts are `set -euo pipefail` and assert manifest/provenance headers and case
 sets stay in sync — keep TSVs aligned when adding cases.
 

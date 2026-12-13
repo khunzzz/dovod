@@ -48,7 +48,7 @@ not a subtle partial weakness but a *completely* free public output.
 | compiler | `nargo compile --force` → exit 0, zero `bug:` lines, zero errors |
 | honest run | `nargo execute` → output `0x05` for `a = 5` |
 | forged | output `6` for the same `a = 5` |
-| independent re-check | `feasible --propagate-only` on `forged_witness.json` → `no-violation` (constant propagation, a different evaluator from the certificate's opcode walk) |
+| independent re-check | `feasible` on `forged_witness.json` → `no-violation` (constant propagation, a different evaluator from the certificate's opcode walk) |
 | control | the same witness with the output put back to `5` → `rejected` at opcode 2 |
 
 ## Reproduce
@@ -56,7 +56,7 @@ not a subtle partial weakness but a *completely* free public output.
 ```bash
 nargo compile --force            # exit 0, no diagnostics
 nargo execute --force            # output 0x05
-noir-picus-adapter mutate target/*.json --witness target/*.gz --attempts 8
+noir-determinism mutate target/*.json --witness target/*.gz --attempts 8
 ```
 
 ## Causal proof, not just a coincident threshold

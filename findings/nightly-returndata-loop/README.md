@@ -53,11 +53,11 @@ b = "8"    (private i8)
 ```bash
 nargo compile --force -Z enums --silence-warnings  # exit 0, 0 bug:
 nargo execute --force -Z enums                     # output: 0
-noir-picus-adapter mutate target/*.json --witness target/*.gz --attempts 4
+noir-determinism mutate target/*.json --witness target/*.gz --attempts 4
 # Результат: mutation search: 2073 attempt(s), 3 finding(s)
 #   w2 0 -> 1 (265 witness(es) repaired)
 ```
 
 ## Статус
 
-Готовая находка. Минимальное репро, корень изолирован, контроли пройдены, перепроверка `feasible --propagate-only` подтверждена. Можно публиковать.
+Готовая находка. Минимальное репро, корень изолирован, контроли пройдены, перепроверка `feasible` подтверждена. Можно публиковать.

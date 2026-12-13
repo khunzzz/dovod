@@ -82,7 +82,7 @@ Neither documented heuristic limit explains it. Recompiling with
 | compiler | `nargo compile --force` → exit 0, zero `bug:` lines |
 | honest run | `a = 5, c = 0` → output `0x05` |
 | forged | same inputs → output `6` |
-| independent re-check | `feasible --propagate-only` on `forged_witness.json` → `no-violation` |
+| independent re-check | `feasible` on `forged_witness.json` → `no-violation` |
 | control | the same program with `c = 1` → 0 findings in 24 attempts |
 
 ## Versions

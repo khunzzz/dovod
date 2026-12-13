@@ -1125,7 +1125,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "noir-picus-adapter"
+name = "noir-determinism"
 version = "0.1.0"
 dependencies = [
  "acir",

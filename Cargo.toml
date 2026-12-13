@@ -1,14 +1,10 @@
 [package]
-name = "noir-picus-adapter"
-description = "Picus adapter for scanning Noir ACIR artifacts"
+name = "noir-determinism"
+description = "Detect non-deterministic outputs and witnesses in Noir ACIR circuits"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.89.0"
 license = "MIT OR Apache-2.0"
-
-[[bin]]
-name = "noir-picus-adapter"
-path = "src/main.rs"
 
 [dependencies]
 base64 = "0.22"

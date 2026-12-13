@@ -1,13 +1,8 @@
 # Interfold (Gnosis Guild): модульная арифметика на подсказках — первый проход
 
-Цель выбрана по `docs/research/noir-bug-directions/real_world_noir_targets.md`
-(пункт 2 рейтинга: «unaudited + hint-heavy + holds value»). Опубликованные
-аудиты Interfold (Zenith, 2026) прямо говорят: «It covers no Rust and no
-circuits». Как выяснилось позже, схемы всё же проходили внешний аудит
-с неопубликованным отчётом (см. «Поправку» ниже). Дополнительный
-практический довод: Interfold закрепляет `nargo v1.0.0-beta.26`
-(`crates/zk-prover/Cargo.toml`), то есть **ровно ту ревизию ACIR (`40d6574`),
-на которой собран адаптер** — артефакты читаются без пересборки компилятора.
+Срез исследования однозначности модульных вычислений. На момент эксперимента
+Interfold и адаптер использовали одну ревизию ACIR (`nargo v1.0.0-beta.26`,
+`40d6574`). Выводы относятся к этой версии.
 
 Срез: `gnosisguild/interfold` @ `64292e8f5da6eeb7de78c3f904723f828397faf8`
 (2026-10-06), пресет по умолчанию `insecure-512`, комитет `minimum` (N=3, T=1).
@@ -28,8 +23,7 @@ C7 (`decrypted_shares_aggregation`) вручную проверен и корр�
 документацией выяснилось следующее.
 
 - **Схемы проходили внешний аудит.** Опубликованные PDF Zenith касаются только
-  контрактов, отсюда и фраза «covers no circuits» в заметке
-  `real_world_noir_targets.md`. Но в `agent/flow-trace/00_INDEX.md` (раздел
+  контрактов. Но в `agent/flow-trace/00_INDEX.md` (раздел
   «Circuit Audit Remediations», строки 209–225) лежит таблица IF-001…IF-014:
   находки по схемам, все исправлены, с пометкой «Found by external audit».
   Сам отчёт этого аудита не опубликован. Значит, тезис «схемы не аудированы»
@@ -189,7 +183,7 @@ C7 — единственная боевая схема с содержател�
 (логика по коэффициентам одинакова). Два варианта: `c7_decode` (id — входы,
 194 опкода ACIR) и `c7_ids` (id = `[1, 2]` константой, 110 опкодов).
 
-Положительный контроль (защита от пустого результата, см. docs/research/RESEARCH_LOG.md):
+Положительный контроль (защита от пустого результата):
 `mut_garner.patch` — убрана граница частного в `reduce_mod_bounded`
 (остаток становится свободным); `mut_rounded.patch` — в `rounded_decode`
 верхняя граница остатка заменена битовой `< 2^72` при `Q ≈ 2^72 − 2^54.3`
@@ -218,7 +212,7 @@ C7 — единственная боевая схема с содержател�
 Раз даже очевидный мутант не решается, `unknown` на обвязке ничего не говорит о
 корректности C7. Вывод о C7 держится только на ручном разборе выше.
 
-Это ровно узкое место, названное в `sota_tools_techniques.md` (Q1, Q5 п. 4):
+Это узкое место отмечено и в [обзоре методов](../../docs/research/sota_tools_techniques.md):
 битовые разложения диапазонов 36–72 бит — главный тормоз FF-солвера.
 
 ## 4. Что дальше
@@ -241,7 +235,7 @@ git clone https://github.com/gnosisguild/interfold && git -C interfold checkout 
 # nargo 1.0.0-beta.26 (тот же, что у адаптера)
 cd interfold/circuits/bin/threshold && nargo compile && nargo info
 # мини-схемы: создать пакеты с lib = { path = ".../interfold/circuits/lib" } и src/main.nr из lat/
-noir-picus-adapter scan target/sub64.json --targets returns --fixed all-params
+noir-determinism scan target/sub64.json --targets returns --fixed all-params
 # PoC: poc/ рядом с клоном interfold (путь в poc/Nargo.toml)
 cd poc && nargo execute
 ```

@@ -20,7 +20,7 @@ a = b = 0, где `0 = 0*q` выполняется для любого q, а п�
 from __future__ import annotations
 import argparse, json, pathlib, shutil, subprocess, sys
 
-ADAPTER = pathlib.Path(__file__).resolve().parent.parent / "target/release/noir-picus-adapter"
+ADAPTER = pathlib.Path(__file__).resolve().parent.parent / "target/release/noir-determinism"
 GEN = pathlib.Path(__file__).resolve().parent / "noir_gen.py"
 
 def run(cmd, cwd=None, timeout=300):

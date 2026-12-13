@@ -229,35 +229,6 @@ pub(crate) fn candidate_values(original: FieldElement, attempts: usize) -> Vec<F
     values
 }
 
-/// Values to try for an input.
-///
-/// An input is not free the way a hint is — the circuit range-checks it — so
-/// the interesting values are the ones at the edge of that range. Overflow and
-/// truncation checks only misbehave there, and both advisories in this class
-/// were off-by-one guards: one that used `u128::MAX - 1` where it needed
-/// `u128::MAX`, and one where a cast's quotient bound left the top of the
-/// field reachable. A uniform draw would essentially never land on them.
-pub(crate) fn input_candidates(
-    original: FieldElement,
-    width: Option<u32>,
-    attempts: usize,
-) -> Vec<FieldElement> {
-    let mut values = candidate_values(original, attempts);
-    if let Some(width) = width.filter(|width| *width <= 128) {
-        let top = (BigUint::from(1u32) << width) - BigUint::from(1u32);
-        for edge in [
-            top.clone(),
-            &top - BigUint::from(1u32),
-            BigUint::from(1u32) << (width - 1),
-        ] {
-            values.push(FieldElement::from_be_bytes_reduce(&edge.to_bytes_be()));
-        }
-    }
-    values.retain(|value| *value != original);
-    values.dedup();
-    values
-}
-
 /// The tightest `RANGE` width each witness carries, which is how wide the type
 /// behind it is.
 pub(crate) fn range_widths(circuit: &Circuit<FieldElement>) -> BTreeMap<u32, u32> {

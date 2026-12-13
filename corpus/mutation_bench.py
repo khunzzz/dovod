@@ -4,7 +4,7 @@
 Inputs
   ORIGINALS  directory with <name>.json (sanitized artifact) and
              <name>.inputs.json (honest inputs, as `witness-inputs` prints them)
-  MUTANTS    directory written by `noir-picus-adapter mutants`, with mutants.tsv
+  MUTANTS    directory written by `noir-determinism mutants`, with mutants.tsv
   OUT        output directory: results.jsonl (one line per mutant, resumable)
              and originals.jsonl (baseline runs on the originals)
 
@@ -26,7 +26,7 @@ Usage:
 import argparse, collections, json, os, pathlib, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
-ADAPTER = os.environ.get('ADAPTER', 'target/release/noir-picus-adapter')
+ADAPTER = os.environ.get('ADAPTER', 'target/release/noir-determinism')
 
 
 def run(cmd, timeout):

@@ -166,13 +166,6 @@ struct ConstraintGroup {
     alt_range: Range<usize>,
 }
 
-/// Everything constant propagation can derive once the given wires are fixed,
-/// together with the first constraint it finds violated by those values.
-///
-/// A violated constraint settles the question outright: the circuit rejects
-/// this assignment, and no solver call is needed. That is the common case when
-/// the inputs come from a run the program itself rejected, which is exactly
-/// when this is asked.
 /// How much of the circuit a given assignment actually decides.
 pub(crate) fn constraint_coverage(
     circuit: &Circuit<FieldElement>,
@@ -181,6 +174,7 @@ pub(crate) fn constraint_coverage(
     known::constraint_coverage(circuit, constants)
 }
 
+/// Derive constants from a witness assignment and report the first violation.
 pub(crate) fn evaluate_with_inputs(
     circuit: &Circuit<FieldElement>,
     seed: &BTreeMap<usize, BigUint>,

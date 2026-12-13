@@ -70,7 +70,7 @@
 
 ## Что говорит наш механизм
 
-    noir-picus-adapter mutate target/avg.json --witness target/w0.gz --attempts 8
+    noir-determinism mutate target/avg.json --witness target/w0.gz --attempts 8
 
     находок: 4, опровергнуто: 377
     цель w10 (возвращаемое значение): original=0, alternative=1

@@ -89,7 +89,7 @@ By the static pass, on a corpus that ships no `Prover.toml` and so was out of
 reach of the witness-driven search:
 
 ```
-noir-picus-adapter unpinned target/regression_11490.json
+noir-determinism unpinned target/regression_11490.json
 ```
 
 ## Versions

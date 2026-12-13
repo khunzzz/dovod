@@ -69,7 +69,7 @@ pub(crate) const MAX_PREFERENCES_DEFAULT: usize = 4;
 pub(crate) fn max_preferences() -> usize {
     static CACHE: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
     *CACHE.get_or_init(|| {
-        std::env::var("NOIR_PICUS_MAX_PREFERENCES")
+        std::env::var("NOIR_DETERMINISM_MAX_PREFERENCES")
             .ok()
             .and_then(|v| v.parse::<usize>().ok())
             .filter(|v| *v > 0)
@@ -158,7 +158,7 @@ pub(crate) fn repair_with(
     choice_points: &mut usize,
     space: &mut usize,
 ) -> RepairOutcome {
-    let trace = std::env::var_os("NOIR_PICUS_TRACE_MUTATE").is_some();
+    let trace = std::env::var_os("NOIR_DETERMINISM_TRACE_MUTATE").is_some();
     if trace {
         eprintln!("mutate w{mutated} -> {value}");
     }
@@ -364,7 +364,7 @@ pub(crate) fn solve_pass(
                         // that is the prover adjusting its other hints to keep
                         // the witness consistent.
                         _ => {
-                            if std::env::var_os("NOIR_PICUS_TRACE_MUTATE").is_some() {
+                            if std::env::var_os("NOIR_DETERMINISM_TRACE_MUTATE").is_some() {
                                 eprintln!("    violated: opcode {index}");
                             }
                             let adjustable = witnesses_of(expression)
@@ -491,7 +491,7 @@ pub(crate) fn solve_pass(
                     BlackBoxOutcome::Done => {}
                     BlackBoxOutcome::Deferred => deferred = true,
                     BlackBoxOutcome::Rejected => {
-                        if std::env::var_os("NOIR_PICUS_TRACE_MUTATE").is_some() {
+                        if std::env::var_os("NOIR_DETERMINISM_TRACE_MUTATE").is_some() {
                             eprintln!("    black box rejects: opcode {index}");
                         }
                         return PassOutcome::Rejected;

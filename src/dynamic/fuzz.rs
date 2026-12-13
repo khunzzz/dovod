@@ -586,7 +586,6 @@ pub(crate) fn fuzz(
             &mutate::SearchOptions {
                 attempts_per_witness: options.attempts_per_witness,
                 hints_only: true,
-                skip_input_oracle: true,
                 // The constraint-level repair is the slower, secondary path:
                 // a slice of each round, not the whole budget.
                 deadline: Some(deadline.min(Instant::now() + Duration::from_secs(2))),
@@ -784,7 +783,7 @@ pub(crate) fn override_search(
         let mut unique = BTreeSet::new();
         values.retain(|value| *value != original && unique.insert(value.to_be_bytes()));
 
-        let trace = std::env::var_os("NOIR_PICUS_TRACE_FUZZ").is_some();
+        let trace = std::env::var_os("NOIR_DETERMINISM_TRACE_FUZZ").is_some();
         let hint_started = Instant::now();
         let hint_candidates = values.len();
         let _guard = TraceOnDrop(

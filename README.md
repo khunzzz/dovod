@@ -1,11 +1,40 @@
-# noir-picus-adapter
+# noir-determinism
 
-Проверка Noir ACIR-артефактов на недоограниченные значения.
+Механизм обнаружения недетерминизма в цепях с нулевым разглашением на языке Noir.
 
-Инструмент берет JSON, который выдает `nargo compile`, выбирает возвращаемые
-значения и выходы `BrilligCall`, переводит поддержанные ограничения ACIR в Picus
-SMT и проверяет, может ли один и тот же набор входов дать разные значения
-целевого witness.
+Анализатор читает JSON от `nargo compile` и проверяет, может ли один и тот же
+набор входов дать разные значения выбранного результата или выхода `BrilligCall`.
+`scan` анализирует ограничения ACIR, а `fuzz` и `mutate` ищут конкретную пару
+допустимых раскладок. Такой контрпример не является криптографическим доказательством.
+
+`scan` не подбирает входы под заданный ответ. Для ограничений `C` он проверяет:
+
+```text
+∃ x, w₁, w₂, y₁, y₂ : C(x, w₁, y₁) ∧ C(x, w₂, y₂) ∧ y₁ ≠ y₂
+```
+
+`x` — общие параметры, `w₁` и `w₂` — остальные переменные двух копий,
+`y₁` и `y₂` — значения одной и той же цели. Параметры символические:
+их значения не задаются заранее. Например, если обе копии требуют `y = a + b`
+при общих `a` и `b`, разные `y` невозможны. Если отличаются только внутренние
+переменные, это не контрпример для `y`.
+
+По умолчанию общие параметры — все входы (`--fixed all-params`). При
+`--fixed public` приватные параметры могут различаться: тогда проверяется
+зависимость только от публичных входов. В обоих случаях вывод относится к
+выбранной цели, а не к соответствию программы замыслу разработчика.
+
+`pub` у возвращаемого значения означает, что результат виден проверяющему.
+При `--targets returns` это цель сравнения, а не общий вход. Например,
+в `fn main(a: u32, b: u32) -> pub u32` сравниваются результаты при одних и
+тех же `a` и `b`. В `fn main(a: u32, b: u32, sum: pub u32)` параметр `sum`
+общий в обеих копиях, а возвращаемого значения для проверки нет.
+
+Инструмент не строит спецификацию `S` по исходнику. Два разных выхода при
+одинаковых параметрах противоречат требованию однозначности, но единственный
+выход тоже может быть неверным. [Как задать `S` на примере сложения](docs/research/ОТЧЁТ.md#как-получить-спецификацию-из-исходника).
+
+[Метод и эксперименты](docs/research/ОТЧЁТ.md) · [Архитектура](docs/ARCHITECTURE.md) · [Границы корректности](docs/SOUNDNESS.md)
 
 ## Требования
 
@@ -46,27 +75,6 @@ export BINDGEN_EXTRA_CLANG_ARGS="-I/usr/lib/gcc/x86_64-linux-gnu/13/include"
 Сборка `z3` через cmake по умолчанию однопоточная; `CMAKE_BUILD_PARALLEL_LEVEL`
 её распараллеливает.
 
-### Если сборка из исходников всё же нужна, а прав администратора нет
-
-Способ выше (готовый релиз cvc5) предпочтителен и почти всегда достаточен.
-Но если cvc5 приходится собирать, ему нужны три вещи, которых на голой машине
-обычно нет, и все три ставятся в домашний каталог:
-
-```bash
-uv tool install cmake                      # cmake
-uv venv --seed ~/.cvc5venv                 # pip: cvc5 ищет его через FindPip.cmake
-export PATH="$HOME/.cvc5venv/bin:$HOME/.local/bin:$PATH"
-export VIRTUAL_ENV="$HOME/.cvc5venv"
-
-# m4: нужен GMP, который cvc5 собирает из исходников
-curl -sL https://ftp.gnu.org/gnu/m4/m4-1.4.19.tar.gz | tar xz
-cd m4-1.4.19 && ./configure --prefix="$HOME/.local" && make -j2 && make install
-```
-
-Порядок отказов именно такой: сначала не найдётся `cmake`, затем `pip`, затем
-`m4` (внутри configure GMP), и только потом `stddef.h` для `bindgen`. Каждый
-следующий виден лишь после того, как устранён предыдущий.
-
 ## Быстрый старт
 
 ```bash
@@ -84,7 +92,7 @@ cargo run -- scan examples/artifacts/unsafe_division_hint \
 ```bash
 cargo run -- scan <artifact>
 cargo run -- scan <artifact> --format json
-cargo run -- scan <artifact> --dump-smt /tmp/noir-picus-smt
+cargo run -- scan <artifact> --dump-smt /tmp/noir-determinism-smt
 cargo run -- scan <artifact> --fixed public
 cargo run -- scan <artifact> --targets returns
 cargo run -- scan <artifact> --solver cvc5 --theory ff
@@ -164,24 +172,23 @@ cargo run --release -- fuzz target/circuit.json --inputs seed.json --seed 1 --bu
 
 Банк более реалистичных уязвимых цепей лежит в [corpus](corpus/README.md).
 Он моделирует паттерны из Circom/R1CS/zkEVM-аудитов как Noir-артефакты для
-массового запуска адаптера:
+сравнения результатов при одинаковых публичных параметрах:
 
 ```bash
-./target/debug/noir-picus-adapter scan corpus/artifacts/vuln_binary_merkle_selector \
+./target/debug/noir-determinism scan corpus/artifacts/vuln_binary_merkle_selector \
   --fixed public \
   --targets returns
 ```
 
 Для быстрой регрессии используется `bash corpus/check_corpus.sh`. Для
 production-like оценки с medium/large схемами и fixed-вариантами используется
-`bash corpus/check_realistic_corpus.sh`. Для PoC из GitHub Security Advisories
-самого Noir-компилятора используется `bash corpus/check_compiler_regression.sh`;
-это отдельный слой, потому что часть compiler bugs проверяется через
-`nargo execute`, а не через uniqueness scan.
+`bash corpus/check_realistic_corpus.sh`. Проверка `bash corpus/check_compiler_regression.sh`
+охватывает пример Noir #12581 с символическим индексом массива.
+В этих корпусах сравнивают результаты при одинаковых публичных входах.
 
-Навигация по corpus-документации описана в начале [corpus/README.md](corpus/README.md):
-какой `.md` нужен для запуска, публикационного анализа, diversity-обоснования,
-compiler-regression и triage.
+Сценарии ищут `nargo` в `PATH`; путь к другой версии можно передать в `NARGO`.
+`ADAPTER` задаёт путь к бинарнику `noir-determinism`. Переменные диагностики и
+настроек экспериментов используют префикс `NOIR_DETERMINISM_`.
 
 ## Что поддержано
 
@@ -197,7 +204,7 @@ compiler-regression и triage.
 
 ## Как устроена проверка
 
-Три слоя, от дешёвого к дорогому:
+Этапы статического анализа:
 
 1. **Пропагация однозначности** (`src/translate/uniqueness.rs`) — леммы,
    доказывающие, что wire определён однозначно, без солвера. Покрывает идиомы,
@@ -208,22 +215,22 @@ compiler-regression и triage.
 3. **Точный SMT-запрос** — только для целей, где релаксированный запрос нашёл
    расхождение. Только его вердикт становится `unsafe`.
 4. **Сертификат** — обе найденные раскладки witness перепроверяются напрямую по
-   опкодам ACIR, минуя перевод. Сертифицированная находка не может быть
-   артефактом ошибки перевода; `refuted` означает баг в самом инструменте.
+   опкодам ACIR, минуя перевод. Если ACIR отвергает контрпример (`refuted`),
+   результат понижается до `unknown`. Сертификат `incomplete` не подтверждает
+   расхождение.
 
 Обоснование корректности каждого слоя — в [docs/SOUNDNESS.md](docs/SOUNDNESS.md).
 
-## Поиск багов компилятора
+## Проверка сгенерированных цепей
 
-`tools/noir_gen.py` генерирует случайные программы на Noir, `tools/fuzz_campaign.py`
-прогоняет их через `nargo compile` и скан. Сгенерированная программа —
-детерминированная функция своих аргументов, поэтому при `--fixed all-params`
-любой witness с двумя возможными значениями означает, что недоограниченную
-схему выпустил **компилятор**:
+`tools/noir_gen.py` генерирует программы Noir, а `tools/fuzz_campaign.py`
+компилирует их и запускает проверку. В режиме `pure` ожидается однозначный
+возврат при одинаковых параметрах. Неоднозначность вспомогательного значения
+сама по себе не доказывает неоднозначность возврата или ошибку компилятора.
 
 ```bash
 python3 tools/fuzz_campaign.py \
-  --adapter ./target/release/noir-picus-adapter \
+  --adapter ./target/release/noir-determinism \
   --nargo "$(which nargo)" \
   --out findings --mode pure --count 200
 ```

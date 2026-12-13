@@ -92,7 +92,7 @@ At `a = 0` the constraint reads `0 * b == 0`, which every `b` satisfies. The
 compiler is silent on both, on the released 1.0.0-beta.26.
 
 Verified: honest output `0`; forged output `1` for the same inputs;
-`feasible --propagate-only` reports `no-violation (2 of 2 constraints evaluated)`;
+`feasible` reports `no-violation (2 of 2 constraints evaluated)`;
 the control with the output restored to `0` is rejected.
 
 This is also the clearest illustration of what the tool asks. It does not ask
@@ -223,9 +223,9 @@ depend on it.
 | compiler | `nargo compile --force` → exit 0, zero `bug:` lines |
 | honest run | `a = 5` → output `0x05` |
 | forged | same `a = 5` → output `6` |
-| independent re-check | `feasible --propagate-only` on `forged_witness.json` → `no-violation` |
+| independent re-check | `feasible` on `forged_witness.json` → `no-violation` |
 | control | the same witness with the output put back to `5` → `rejected` at opcode 3 |
-| third engine | `noir-picus-adapter scan` (SMT uniqueness query, independent of both the mutation search and constant propagation) → `3 targets — 0 verified, 3 unsafe` |
+| third engine | `noir-determinism scan` (SMT uniqueness query, independent of both the mutation search and constant propagation) → `3 targets — 0 verified, 3 unsafe` |
 
 Three engines with different failure modes agree: a forward mutation search
 finds the second witness, constant propagation accepts it, and the SMT
@@ -236,7 +236,7 @@ uniqueness query proves the output is not unique.
 ```bash
 nargo compile --force     # exit 0, no diagnostics
 nargo execute --force     # output 0x05
-noir-picus-adapter mutate target/*.json --witness target/*.gz --attempts 8
+noir-determinism mutate target/*.json --witness target/*.gz --attempts 8
 ```
 
 ## Versions

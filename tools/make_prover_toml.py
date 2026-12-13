@@ -58,45 +58,6 @@ def value_for(abi_type: dict, rng: random.Random, booleans: list[bool] | None = 
     return "1"
 
 
-# BN254 scalar field, the only field Noir targets today.
-PRIME = 21888242871839275222246405745257275088548364400416034343698204186575808495617
-
-
-def flatten(abi_type: dict, value, out: list[int]) -> None:
-    """Append the field elements a value occupies, in witness order.
-
-    Noir lays the flattened parameters over the first witnesses in declaration
-    order, so walking the ABI in the same order gives the assignment the
-    constraint system sees. That is what the feasibility check needs: it speaks
-    witness indices, not parameter names.
-    """
-    kind = abi_type.get("kind")
-    if kind == "boolean":
-        out.append(1 if value else 0)
-    elif kind == "field":
-        out.append(int(value) % PRIME)
-    elif kind == "integer":
-        # A negative integer is stored as its two's complement *within the
-        # type's width*, not as its residue in the field. Getting this wrong
-        # silently shifts every signed parameter and makes any answer computed
-        # from the layout meaningless.
-        width = abi_type.get("width", 32)
-        out.append(int(value) % (1 << width))
-    elif kind == "string":
-        out.extend(ord(character) for character in value)
-    elif kind == "array":
-        for element in value:
-            flatten(abi_type["type"], element, out)
-    elif kind == "tuple":
-        for field, element in zip(abi_type.get("fields", []), value):
-            flatten(field, element, out)
-    elif kind == "struct":
-        for field in abi_type.get("fields", []):
-            flatten(field["type"], value[field["name"]], out)
-    else:
-        raise ValueError(f"unsupported ABI kind {kind!r}")
-
-
 def render(name: str, value) -> list[str]:
     if isinstance(value, dict):
         lines = [f"[{name}]"]
@@ -111,8 +72,6 @@ def main() -> None:
     parser.add_argument("package", type=pathlib.Path)
     parser.add_argument("--artifact", type=pathlib.Path, required=True)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--emit-witness-map", type=pathlib.Path,
-                        help="also write the inputs as a witness-index -> value JSON map")
     args = parser.parse_args()
 
     abi = json.loads(args.artifact.read_text()).get("abi", {})
@@ -123,18 +82,11 @@ def main() -> None:
     booleans = [bool(args.seed >> bit & 1) for bit in range(16)]
 
     lines: list[str] = []
-    flat: list[int] = []
     for parameter in abi.get("parameters", []):
         value = value_for(parameter["type"], rng, booleans)
         lines.extend(render(parameter["name"], value))
-        if args.emit_witness_map:
-            flatten(parameter["type"], value, flat)
 
     (args.package / "Prover.toml").write_text("\n".join(lines) + "\n")
-    if args.emit_witness_map:
-        args.emit_witness_map.write_text(
-            json.dumps({str(index): str(value) for index, value in enumerate(flat)})
-        )
 
 
 if __name__ == "__main__":

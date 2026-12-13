@@ -10,8 +10,7 @@ use crate::targets::TargetMode;
 use crate::translate::FixedMode;
 
 #[derive(Debug, Parser)]
-#[command(name = "noir-picus-adapter")]
-#[command(about = "Picus adapter for scanning Noir ACIR artifacts")]
+#[command(about)]
 pub(crate) struct Cli {
     #[command(subcommand)]
     pub(crate) command: Command,
@@ -53,7 +52,7 @@ pub(crate) enum Command {
     /// `no-weakening`, with the assignment that shows it (JSON on stdout).
     LabelMutant(LabelMutantArgs),
 
-    /// Ask whether the constraint system accepts a given input assignment.
+    /// Re-check a witness assignment by constant propagation, without SMT.
     Feasible(FeasibleArgs),
 
     /// Print the circuit's parameter witnesses and their values in a witness
@@ -167,33 +166,9 @@ pub(crate) struct FeasibleArgs {
     /// The compiled artifact.
     pub(crate) artifact: PathBuf,
 
-    /// JSON object mapping ACIR witness index to a decimal value, for every
-    /// circuit parameter.
+    /// Witness-index to decimal value JSON map, as written by `mutate --emit-witness`.
     #[arg(long)]
     pub(crate) inputs: String,
-
-    #[arg(long, default_value_t = 20000)]
-    pub(crate) timeout: u64,
-
-    #[arg(long, default_value_t = 16)]
-    pub(crate) max_range_bits: u32,
-
-    /// Stop after constant propagation instead of falling through to the
-    /// solver.
-    ///
-    /// With a full assignment pinned there is nothing to search for: every
-    /// opcode either evaluates or it does not, and propagation settles that in
-    /// milliseconds. The solver stage only exists for partial assignments, and
-    /// on a large circuit it will not finish — so re-checking a complete
-    /// witness needs a way to say "just evaluate it".
-    #[arg(long)]
-    pub(crate) propagate_only: bool,
-
-    #[arg(long, value_enum, default_value = "cvc5")]
-    pub(crate) solver: CliSolverKind,
-
-    #[arg(long, value_enum, default_value = "ff")]
-    pub(crate) theory: CliTheory,
 }
 
 #[derive(Debug, Args)]

@@ -76,7 +76,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
             // Research hook: the full set the static path calls determined,
             // after propagation and refinement. Cross-checked against
             // certified dynamic findings, which must never land in it.
-            if let Some(path) = std::env::var_os("NOIR_PICUS_DUMP_DETERMINED") {
+            if let Some(path) = std::env::var_os("NOIR_DETERMINISM_DUMP_DETERMINED") {
                 let determined = (1..model.witness_wire_limit)
                     .filter(|wire| model.fixed_known_signals.contains(wire))
                     .map(|wire| (wire - 1).to_string())
@@ -357,7 +357,7 @@ fn refine_out_of_process(
 
 fn tempfile() -> std::io::Result<std::fs::File> {
     let path = std::env::temp_dir().join(format!(
-        "noir-picus-refine-{}-{}",
+        "noir-determinism-refine-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

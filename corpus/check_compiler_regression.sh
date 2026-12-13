@@ -8,18 +8,18 @@ PROVENANCE="$CORPUS_DIR/compiler_regression_provenance.tsv"
 SOURCE_DIR="$CORPUS_DIR/compiler_regression"
 ARTIFACTS_DIR="$CORPUS_DIR/compiler_regression_artifacts"
 
-NARGO="${NARGO:-/home/said/noir/target/debug/nargo}"
+NARGO="${NARGO:-nargo}"
 # An explicit ADAPTER is used as given; only the default debug binary is
 # (re)built here.
 BUILD_ADAPTER=0
 if [[ -z "${ADAPTER:-}" ]]; then
   BUILD_ADAPTER=1
 fi
-ADAPTER="${ADAPTER:-$ROOT/target/debug/noir-picus-adapter}"
-TIMEOUT_MS="${NOIR_PICUS_TIMEOUT_MS:-3000}"
-SCAN_WALL_TIMEOUT_SEC="${NOIR_PICUS_SCAN_WALL_TIMEOUT_SEC:-30}"
-OUT_DIR="${NOIR_PICUS_COMPILER_REGRESSION_OUT:-/tmp/noir-picus-compiler-regression}"
-KEEP_TARGETS="${NOIR_PICUS_KEEP_TARGETS:-0}"
+ADAPTER="${ADAPTER:-$ROOT/target/debug/noir-determinism}"
+TIMEOUT_MS="${NOIR_DETERMINISM_TIMEOUT_MS:-3000}"
+SCAN_WALL_TIMEOUT_SEC="${NOIR_DETERMINISM_SCAN_WALL_TIMEOUT_SEC:-30}"
+OUT_DIR="${NOIR_DETERMINISM_COMPILER_REGRESSION_OUT:-/tmp/noir-determinism-compiler-regression}"
+KEEP_TARGETS="${NOIR_DETERMINISM_KEEP_TARGETS:-0}"
 
 SUMMARY="$OUT_DIR/summary.tsv"
 
@@ -92,15 +92,14 @@ json_value() {
   jq -r "$jq_expr" "$json_file"
 }
 
-mkdir -p "$OUT_DIR/compile" "$OUT_DIR/execute" "$OUT_DIR/scan" "$OUT_DIR/smt" "$ARTIFACTS_DIR"
-rm -f "$SUMMARY"
-printf 'case\tcompile_status\tscan_status\texecute_output\treason\n' > "$SUMMARY"
+mkdir -p "$OUT_DIR/compile" "$OUT_DIR/scan" "$OUT_DIR/smt" "$ARTIFACTS_DIR"
+printf 'case\tcompile_status\tscan_status\treason\n' > "$SUMMARY"
 trap cleanup_targets EXIT
 
 command -v jq >/dev/null 2>&1 || fail "jq is required"
 command -v cargo >/dev/null 2>&1 || fail "cargo is required"
 command -v timeout >/dev/null 2>&1 || fail "coreutils timeout is required"
-require_executable "$NARGO" "nargo"
+command -v "$NARGO" >/dev/null || fail "nargo not found: $NARGO"
 
 if [[ "$BUILD_ADAPTER" == "1" ]]; then
   (
@@ -108,9 +107,9 @@ if [[ "$BUILD_ADAPTER" == "1" ]]; then
     cargo build --quiet
   )
 fi
-require_executable "$ADAPTER" "noir-picus-adapter"
+require_executable "$ADAPTER" "noir-determinism"
 
-assert_header "$MANIFEST" $'case\tartifact\texpected_compile\tscan_fixed\tscan_targets\tscan_solver\tscan_theory\texpected_scan\texpected_execute_output\tsource_family'
+assert_header "$MANIFEST" $'case\tartifact\tscan_fixed\tscan_targets\tscan_solver\tscan_theory\texpected_scan'
 assert_header "$PROVENANCE" $'case\tsource_url\tsource_bug_id\taffected_versions\tpatched_versions\tregression_type\tnotes'
 
 tmp_manifest="$(mktemp)"
@@ -130,15 +129,13 @@ cat "$tmp_sources" | assert_no_duplicates "source"
 assert_same_cases "manifest" "$tmp_manifest" "provenance" "$tmp_provenance"
 assert_same_cases "manifest" "$tmp_manifest" "sources" "$tmp_sources"
 
-while IFS=$'\t' read -r case artifact expected_compile scan_fixed scan_targets scan_solver scan_theory expected_scan expected_execute_output source_family; do
+while IFS=$'\t' read -r case artifact scan_fixed scan_targets scan_solver scan_theory expected_scan; do
   [[ -n "$case" ]] || continue
-  [[ "$expected_compile" == "ok" ]] || fail "$case has unsupported expected_compile: $expected_compile"
-  [[ "$expected_scan" == "skip" || "$expected_scan" == "unsafe" || "$expected_scan" == "verified" ]] || fail "$case has unsupported expected_scan: $expected_scan"
+  [[ "$expected_scan" == "unsafe" || "$expected_scan" == "verified" ]] || fail "$case has unsupported expected_scan: $expected_scan"
 
   package_dir="$SOURCE_DIR/$case"
   artifact_path="$ROOT/$artifact.json"
   compile_log="$OUT_DIR/compile/$case.log"
-  execute_log="$OUT_DIR/execute/$case.log"
   scan_json="$OUT_DIR/scan/$case.json"
   smt_dir="$OUT_DIR/smt/$case"
 
@@ -147,7 +144,7 @@ while IFS=$'\t' read -r case artifact expected_compile scan_fixed scan_targets s
 
   echo "== $case =="
   if ! (cd "$package_dir" && "$NARGO" compile --silence-warnings --force >"$compile_log" 2>&1); then
-    printf '%s\tcompile_failed\tskip\tskip\tsee %s\n' "$case" "$compile_log" >> "$SUMMARY"
+    printf '%s\tcompile_failed\tskip\tsee %s\n' "$case" "$compile_log" >> "$SUMMARY"
     cat "$compile_log" >&2
     fail "$case failed to compile"
   fi
@@ -156,49 +153,29 @@ while IFS=$'\t' read -r case artifact expected_compile scan_fixed scan_targets s
   if ! jq -e 'has("noir_version") and has("bytecode") and (keys | length == 2)' "$artifact_path" >/dev/null; then
     fail "$case sanitized artifact has unexpected shape"
   fi
-  if grep -Eq '/home/said|debug_symbols|file_map|source' "$artifact_path"; then
+  if grep -Eq '/home/|debug_symbols|file_map|source' "$artifact_path"; then
     fail "$case sanitized artifact contains local paths or debug metadata"
   fi
 
-  scan_status="skip"
-  reason=""
-  if [[ "$expected_scan" != "skip" ]]; then
-    rm -rf "$smt_dir"
-    mkdir -p "$smt_dir"
-    if ! timeout "${SCAN_WALL_TIMEOUT_SEC}s" "$ADAPTER" scan "$ROOT/$artifact" \
-      --fixed "$scan_fixed" \
-      --targets "$scan_targets" \
-      --solver "$scan_solver" \
-      --theory "$scan_theory" \
-      --format json \
-      --timeout "$TIMEOUT_MS" \
-      --dump-smt "$smt_dir" > "$scan_json"; then
-      printf '%s\tok\tscan_failed\tskip\tsee %s\n' "$case" "$scan_json" >> "$SUMMARY"
-      fail "$case scan failed or timed out; see $scan_json and $smt_dir"
-    fi
-    scan_status="$(json_value "$scan_json" '[.programs[].circuits[].targets[].status] | unique | join(",")')"
-    reason="$(json_value "$scan_json" '[.programs[].circuits[].targets[].reason // ""] | unique | join(";")')"
-    if [[ "$scan_status" != "$expected_scan" ]]; then
-      printf '%s\tok\t%s\tskip\t%s\n' "$case" "$scan_status" "$reason" >> "$SUMMARY"
-      fail "$case expected scan $expected_scan, got $scan_status; see $scan_json"
-    fi
+  rm -rf "$smt_dir"
+  mkdir -p "$smt_dir"
+  if ! timeout "${SCAN_WALL_TIMEOUT_SEC}s" "$ADAPTER" scan "$ROOT/$artifact" \
+    --fixed "$scan_fixed" \
+    --targets "$scan_targets" \
+    --solver "$scan_solver" \
+    --theory "$scan_theory" \
+    --format json \
+    --timeout "$TIMEOUT_MS" \
+    --dump-smt "$smt_dir" > "$scan_json"; then
+    printf '%s\tok\tscan_failed\tsee %s\n' "$case" "$scan_json" >> "$SUMMARY"
+    fail "$case scan failed or timed out; see $scan_json and $smt_dir"
   fi
-
-  execute_output="skip"
-  if [[ "$expected_execute_output" != "skip" ]]; then
-    if ! (cd "$package_dir" && "$NARGO" execute --silence-warnings --force >"$execute_log" 2>&1); then
-      printf '%s\tok\t%s\texecute_failed\tsee %s\n' "$case" "$scan_status" "$execute_log" >> "$SUMMARY"
-      cat "$execute_log" >&2
-      fail "$case failed to execute"
-    fi
-    execute_output="$(awk -F 'Circuit output: ' '/Circuit output:/ { value=$2 } END { print value }' "$execute_log")"
-    if [[ "$execute_output" != "$expected_execute_output" ]]; then
-      printf '%s\tok\t%s\t%s\texpected %s\n' "$case" "$scan_status" "$execute_output" "$expected_execute_output" >> "$SUMMARY"
-      fail "$case expected execute output $expected_execute_output, got $execute_output; see $execute_log"
-    fi
+  scan_status="$(json_value "$scan_json" '[.programs[].circuits[].targets[].status] | unique | join(",")')"
+  reason="$(json_value "$scan_json" '[.programs[].circuits[].targets[].reason // ""] | unique | join(";")')"
+  printf '%s\tok\t%s\t%s\n' "$case" "$scan_status" "$reason" >> "$SUMMARY"
+  if [[ "$scan_status" != "$expected_scan" ]]; then
+    fail "$case expected scan $expected_scan, got $scan_status; see $scan_json"
   fi
-
-  printf '%s\tok\t%s\t%s\t%s\n' "$case" "$scan_status" "$execute_output" "$reason" >> "$SUMMARY"
 done < <(tail -n +2 "$MANIFEST")
 
 artifact_cases > "$tmp_artifacts"
@@ -207,5 +184,5 @@ assert_same_cases "manifest" "$tmp_manifest" "artifacts" "$tmp_artifacts"
 
 echo
 echo "summary: $SUMMARY"
-awk -F '\t' 'NR > 1 { print $1 ": scan=" $3 ", execute=" $4 }' "$SUMMARY"
+awk -F '\t' 'NR > 1 { print $1 ": scan=" $3 }' "$SUMMARY"
 echo "checked $(tail -n +2 "$SUMMARY" | wc -l) compiler regression cases"

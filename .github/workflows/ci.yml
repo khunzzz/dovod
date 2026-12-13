@@ -77,4 +77,4 @@ jobs:
       - name: Corpus regression
         run: bash corpus/check_corpus.sh
         env:
-          ADAPTER: ./target/release/noir-picus-adapter
+          ADAPTER: ./target/release/noir-determinism

@@ -1,20 +1,8 @@
 #!/usr/bin/env python3
-"""Compiler-soundness fuzzing campaign for the Noir ACIR pipeline.
+"""Scan generated Noir programs for non-unique targets at fixed parameters.
 
-For every generated program the campaign runs:
-
-    noir_gen.py -> nargo compile -> noir-picus-adapter scan
-
-with `--fixed all-params`, i.e. every declared parameter is shared between the
-two self-composition copies. A generated program is a total deterministic
-function of its parameters, so ACIR that admits two witness assignments which
-agree on all parameters and disagree on a target is underconstrained *by the
-compiler*, not by the programmer. Every `unsafe` verdict is therefore a
-candidate Noir compiler soundness bug rather than a property of the source.
-
-Findings are stored with everything needed to reproduce and to file upstream:
-the generator seed and command line, the Noir source, the compiled artifact and
-the scanner report.
+An ambiguous internal target need not affect the return. A pair with different
+returns refutes output uniqueness, but does not identify the cause.
 """
 
 from __future__ import annotations
@@ -159,16 +147,14 @@ def run_case(args, seed: int, work: pathlib.Path) -> CaseResult:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--adapter", required=True, help="path to noir-picus-adapter")
+    parser.add_argument("--adapter", required=True, help="path to noir-determinism")
     parser.add_argument("--nargo", required=True, help="path to nargo")
     parser.add_argument("--out", type=pathlib.Path, required=True, help="findings directory")
     parser.add_argument("--work", type=pathlib.Path, default=None, help="scratch directory")
     parser.add_argument(
         "--mode", choices=["pure", "hints", "field", "control"], default="control"
     )
-    # `returns` is the sharp filter: a hint that is under-constrained but never
-    # reaches a public output cannot be exploited, and every one that can does
-    # show up as a non-unique return value.
+    # Internal targets answer a different question from return uniqueness.
     parser.add_argument(
         "--targets", choices=["returns", "brillig-outputs", "all"], default="returns"
     )

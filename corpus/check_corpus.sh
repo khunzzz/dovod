@@ -8,17 +8,17 @@ PROVENANCE="$CORPUS_DIR/provenance.tsv"
 VULNERABLE_DIR="$CORPUS_DIR/vulnerable"
 ARTIFACTS_DIR="$CORPUS_DIR/artifacts"
 
-NARGO="${NARGO:-/home/said/noir/target/debug/nargo}"
+NARGO="${NARGO:-nargo}"
 # An explicit ADAPTER is used as given; only the default debug binary is
 # (re)built here.
 BUILD_ADAPTER=0
 if [[ -z "${ADAPTER:-}" ]]; then
   BUILD_ADAPTER=1
 fi
-ADAPTER="${ADAPTER:-$ROOT/target/debug/noir-picus-adapter}"
-TIMEOUT_MS="${NOIR_PICUS_TIMEOUT_MS:-3000}"
-OUT_DIR="${NOIR_PICUS_CORPUS_OUT:-/tmp/noir-picus-corpus}"
-KEEP_TARGETS="${NOIR_PICUS_KEEP_TARGETS:-0}"
+ADAPTER="${ADAPTER:-$ROOT/target/debug/noir-determinism}"
+TIMEOUT_MS="${NOIR_DETERMINISM_TIMEOUT_MS:-3000}"
+OUT_DIR="${NOIR_DETERMINISM_CORPUS_OUT:-/tmp/noir-determinism-corpus}"
+KEEP_TARGETS="${NOIR_DETERMINISM_KEEP_TARGETS:-0}"
 
 SUMMARY="$OUT_DIR/summary.tsv"
 
@@ -98,7 +98,7 @@ trap cleanup_targets EXIT
 
 command -v jq >/dev/null 2>&1 || fail "jq is required"
 command -v cargo >/dev/null 2>&1 || fail "cargo is required"
-require_executable "$NARGO" "nargo"
+command -v "$NARGO" >/dev/null || fail "nargo not found: $NARGO"
 
 if [[ "$BUILD_ADAPTER" == "1" ]]; then
   (
@@ -106,7 +106,7 @@ if [[ "$BUILD_ADAPTER" == "1" ]]; then
     cargo build --quiet
   )
 fi
-require_executable "$ADAPTER" "noir-picus-adapter"
+require_executable "$ADAPTER" "noir-determinism"
 
 assert_header "$MANIFEST" $'case\tartifact\tfixed\ttargets\texpected\tsource_family'
 assert_header "$PROVENANCE" $'case\toriginal_dsl\tproject\tsource_url\tsource_bug_id\toriginal_bug_path\ttranslation_notes'
@@ -156,7 +156,7 @@ while IFS=$'\t' read -r case artifact fixed targets expected source_family; do
     fail "$case sanitized artifact has unexpected shape"
   fi
 
-  if grep -Eq '/home/said|debug_symbols|file_map|source' "$artifact_path"; then
+  if grep -Eq '/home/|debug_symbols|file_map|source' "$artifact_path"; then
     fail "$case sanitized artifact contains local paths or debug metadata"
   fi
 

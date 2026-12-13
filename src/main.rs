@@ -1,5 +1,5 @@
 fn main() {
-    if let Err(report) = noir_picus_adapter::run() {
+    if let Err(report) = noir_determinism::run() {
         eprintln!("{report:#}");
         std::process::exit(1);
     }

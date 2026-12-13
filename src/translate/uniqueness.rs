@@ -216,7 +216,7 @@ impl Form {
 
 /// Which lemmas propagation may use, for ablation studies.
 ///
-/// `NOIR_PICUS_LEMMAS` takes a comma-separated subset of `single` (one unknown
+/// `NOIR_DETERMINISM_LEMMAS` takes a comma-separated subset of `single` (one unknown
 /// with an invertible coefficient, including symbolic non-zero ones),
 /// `euclid` (division with remainder), `condzero` (the `IsZero` case split)
 /// and `blackbox` (a black box with determined inputs), or `all` / `none`.
@@ -235,7 +235,7 @@ impl LemmaSet {
     fn from_env() -> Self {
         static CACHE: std::sync::OnceLock<LemmaSet> = std::sync::OnceLock::new();
         *CACHE.get_or_init(|| {
-            let Ok(spec) = std::env::var("NOIR_PICUS_LEMMAS") else {
+            let Ok(spec) = std::env::var("NOIR_DETERMINISM_LEMMAS") else {
                 return Self::ALL;
             };
             let spec = spec.trim().to_ascii_lowercase();

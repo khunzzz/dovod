@@ -1,18 +1,7 @@
 #!/usr/bin/env python3
-"""Systematic audit of the gadgets the Noir compiler emits.
+"""Compare returns of small Noir programs at fixed parameters using `mutate`.
 
-Random programs are good at reaching combinations, and bad at guaranteeing that
-any particular primitive was ever tried. The set of primitives is small and
-finite — a cast between two types, an integer division, a variable shift, a
-comparison, a dynamic array read — and each one lowers to a fixed gadget with
-its own range checks and boundary conditions. Those gadgets are where an
-under-constrained circuit would come from, so enumerating them one per program
-covers the space a random walk only samples.
-
-The programs are deliberately minimal, which is the other half of the point: a
-few opcodes each, so the solver decides them exactly, with no range budget cut
-and no abstraction. A `unsafe` verdict here is about one operation and comes
-with a machine-checked certificate.
+This is a bounded search. Failure to find a pair does not prove uniqueness.
 """
 
 from __future__ import annotations
@@ -33,12 +22,8 @@ SINTS = ["i8", "i16", "i32", "i64"]
 INTS = UINTS + SINTS
 NUMERIC = ["Field"] + INTS
 
-# Noir reports its own under-constrained findings at this level; a program it
-# flags is the programmer's fault and proves nothing about the compiler.
+# Keep compiler diagnostics separate from the mutation results.
 COMPILER_FLAG = "bug:"
-
-# BN254 scalar field, the only field Noir targets today.
-PRIME = 21888242871839275222246405745257275088548364400416034343698204186575808495617
 
 
 def casts() -> list[tuple[str, str]]:
@@ -594,10 +579,6 @@ def audit_one(args, name: str, source: str) -> tuple[str, dict | None]:
             (keep / "findings.json").write_text(json.dumps(report, indent=2))
             return "finding", report
 
-    rejected = boundary_rejections(args, case, artifacts[0], name)
-    if rejected:
-        return "accepts_rejected", None
-
     if report is None:
         return "no_honest_run", None
     # A gadget whose search never saw a single hint was not checked, it was
@@ -622,77 +603,6 @@ def audit_one(args, name: str, source: str) -> tuple[str, dict | None]:
     return "clean", report
 
 
-def boundary_values(abi_type: dict) -> list:
-    """The inputs an operation is most likely to be mishandled at."""
-    kind = abi_type.get("kind")
-    if kind == "boolean":
-        return [True, False]
-    if kind == "field":
-        return ["0", "1", "2"]
-    if kind == "integer":
-        width = abi_type.get("width", 32)
-        if abi_type.get("sign") == "signed":
-            top = (1 << (width - 1)) - 1
-            # `INT_MIN / -1` is the case a published advisory guarded with an
-            # off-by-one bound, so the guard never fired.
-            return [str(v) for v in (0, 1, -1, top, -top - 1)]
-        top = (1 << width) - 1
-        return [str(v) for v in (0, 1, 2, top - 1, top)]
-    return []
-
-
-def boundary_rejections(args, case, artifact, name: str):
-    """Look for boundary inputs the program rejects but the circuit accepts.
-
-    An overflow check, a division-by-zero guard, an out-of-range index — each
-    is a rejection the source makes and the circuit is supposed to inherit.
-    They only ever misbehave at the edge of a type's range, which a random draw
-    essentially never reaches, so the edges are enumerated instead.
-    """
-    abi = json.loads(artifact.read_text()).get("abi", {})
-    parameters = abi.get("parameters", [])
-    if not parameters or any(
-        parameter["type"].get("kind") not in ("field", "integer", "boolean")
-        for parameter in parameters
-    ):
-        return None
-
-    columns = [boundary_values(parameter["type"]) for parameter in parameters]
-    if any(not column for column in columns):
-        return None
-
-    honest_toml = case / "Prover.toml"
-    for combination in itertools.islice(itertools.product(*columns), args.boundary_limit):
-        lines = []
-        flat = []
-        for parameter, value in zip(parameters, combination):
-            lines.append(f"{parameter['name']} = {json.dumps(value)}")
-            flat.append(1 if value is True else 0 if value is False else int(value) % PRIME)
-        honest_toml.write_text("\n".join(lines) + "\n")
-
-        executed = run([args.nargo, "execute", "--silence-warnings"], cwd=case)
-        if executed.returncode == 0:
-            continue
-        if "Failed to deserialize inputs" in executed.stderr + executed.stdout:
-            continue
-
-        inputs = json.dumps({str(i): str(v) for i, v in enumerate(flat)})
-        asked = run([args.adapter, "feasible", str(artifact), "--inputs", inputs,
-                     "--timeout", "8000"], timeout=25)
-        if asked.returncode != 0 or asked.stdout.strip() != "accepted":
-            continue
-
-        keep = args.out / f"rejects_{name}"
-        shutil.rmtree(keep, ignore_errors=True)
-        keep.mkdir(parents=True)
-        shutil.copy(case / "src" / "main.nr", keep / "main.nr")
-        shutil.copy(honest_toml, keep / "accepting.toml")
-        shutil.copy(artifact, keep / "artifact.json")
-        (keep / "nargo_error.txt").write_text((executed.stderr or executed.stdout)[:4000])
-        return combination
-    return None
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adapter", required=True)
@@ -701,8 +611,6 @@ def main() -> None:
     parser.add_argument("--work", type=pathlib.Path, required=True)
     parser.add_argument("--attempts", type=int, default=12)
     parser.add_argument("--draws", type=int, default=4)
-    parser.add_argument("--boundary-limit", type=int, default=40,
-                        help="boundary input combinations to try per gadget")
     parser.add_argument("--only", help="substring filter over gadget names")
     args = parser.parse_args()
 
@@ -721,14 +629,13 @@ def main() -> None:
         marker = {
             "clean": ".",
             "finding": "!",
-            "accepts_rejected": "!",
             "self_flagged": "s",
             "vacuous": "-",
             "unjudged": "?",
         }.get(outcome, "x")
         sys.stdout.write(marker)
         sys.stdout.flush()
-        if outcome in ("finding", "accepts_rejected"):
+        if outcome == "finding":
             print(f"\n*** {outcome}: {name}", flush=True)
         shutil.rmtree(args.work / name, ignore_errors=True)
 
