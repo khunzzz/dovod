@@ -1,40 +1,13 @@
-# Noir regression: uniqueness of an array-dependent return
+# Noir #12581: однозначен ли возврат `main` при переменном индексе массива?
 
-[Noir #12581](https://github.com/noir-lang/noir/issues/12581) is a regression
-for `scan`, not a test of the output of one execution. Both parameters are
-public, so `--fixed public` holds every parameter equal in the two copies.
+В [примере на Noir](compiler_regression/compiler_symbolic_array_index_brillig_output/src/main.nr) у `main` два параметра: `x` и индекс `idx`. Оба публичные. Поэтому здесь `--fixed public` и `--fixed all-params` задают одно и то же условие: в двух сравниваемых раскладках совпадают и `x`, и `idx`.
 
-`bash corpus/check_compiler_regression.sh` compiles the package, sanitizes
-the artifact and checks the return status against `compiler_regression_manifest.tsv`.
-The source and version of the original observation are recorded in
-`compiler_regression_provenance.tsv`.
+Проверяют значение, которое возвращает `main`, а не результат одного запуска программы. Чтобы судить о возврате, анализатору нужно учесть, как чтение по переменному индексу связывает элемент массива с выходом Brillig. Пока адаптер не поддерживал операции памяти ACIR (`MemoryInit` и `MemoryOp`), он отвечал `unsupported`. После добавления поддержки в [историческом прогоне](RESEARCH_REPORT.md) получили `unsafe`.
 
-## Why Picus Initially Missed #12581
+## Что относится к какой версии
 
-The symbolic-array-index PoC compiled to this ACIR shape:
+- [Исходное сообщение Noir #12581](https://github.com/noir-lang/noir/issues/12581) относится к `1.0.0-beta.20`. При [сборе примера](compiler_regression_provenance.tsv) версия исправления была неизвестна.
+- В [манифесте](compiler_regression_manifest.tsv) указаны `cvc5`, теория `nia`, цель `returns` и ожидаемый статус `unsafe`.
+- [Сохранённый артефакт](compiler_regression_artifacts/compiler_symbolic_array_index_brillig_output.json) собран на `1.0.0-rc.4`. [Сценарий](check_compiler_regression.sh) компилирует пример заново выбранным `nargo`, а не сравнивает версии компилятора.
 
-```text
-BRILLIG CALL ... outputs: [w3]
-INIT b0 = [w3, w0, w0, w0]
-READ w4 = b0[w1]
-ASSERT w4 = w0
-ASSERT w2 = w3
-```
-
-Before this pass the adapter marked `MemoryInit` and `MemoryOp` as unsupported,
-so the return target was `unsupported` instead of `unsafe`.
-
-The adapter now translates ACIR memory reads and writes:
-
-- `MemoryInit` creates symbolic memory-block state.
-- `READ value = block[index]` becomes one-hot selector constraints:
-  selector booleanity, exactly-one selector, `index = sum(i * selector_i)`, and
-  `value = sum(cell_i * selector_i)`.
-- `WRITE block[index] = value` updates the symbolic block state with fresh cell
-  wires so later reads depend on the write.
-
-With this support, the #12581 case scans `unsafe` with `--solver cvc5 --theory
-nia`. The finite-field query is currently much slower on this memory/selectors
-shape, so the compiler-regression manifest records the solver/theory per scan
-case.
-
+По одному статусу нельзя установить, какой компонент стал причиной расхождения и в какой версии его исправили.

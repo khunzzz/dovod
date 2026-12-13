@@ -1,44 +1,36 @@
-# Примеры
+# Учебные примеры
 
-В `examples/artifacts` лежат очищенные ACIR JSON: только `noir_version` и
-`bytecode`, без debug symbols и локальных путей. Их можно запускать сразу после
-клона репозитория.
+Начните с двух вариантов одной программы. В обоих подсказка Brillig вычисляет
+`y = x + 1`. Разница в том, требует ли цепь, чтобы это равенство выполнялось.
+
+- [Без проверки](unsafe_unconstrained/src/main.nr) программа возвращает
+  результат подсказки. Само вычисление не закрепляет значение `y` в цепи.
+- [С проверкой](verified_unconstrained/src/main.nr) есть `assert(y == x + 1)`.
+  При одном и том же `x` выход уже не может различаться.
+
+## Запуск
+
+Выполните из корня репозитория. Готовые файлы в [artifacts/](artifacts/)
+позволяют обойтись без `nargo`.
 
 ```bash
-cargo run -- scan examples/artifacts/unsafe_division_hint \
-  --targets returns \
-  --fixed all-params
+cargo run -- scan examples/artifacts/unsafe_unconstrained.json --fixed all-params --targets returns
+cargo run -- scan examples/artifacts/verified_unconstrained.json --fixed all-params --targets returns
 ```
 
-Еще несколько запусков:
+## Что ожидать при проверке возврата
 
-```bash
-cargo run -- scan examples/artifacts/verified_division_hint \
-  --targets returns \
-  --fixed all-params
+| Пример | Что сравниваем при одинаковых входах | Ожидаемый статус |
+|---|---|---|
+| `unsafe_unconstrained` | Результат подсказки без проверки | `unsafe` |
+| `verified_unconstrained` | Значение `x + 1` | `verified` |
+| `unsafe_division_hint` | Частное без связи с числителем | `unsafe` |
+| `verified_division_hint` | Частное при ненулевом делителе и проверенном равенстве | `verified` |
+| `unsafe_auth_flag` | Флаг, для которого разрешены и `0`, и `1` | `unsafe` |
+| `unsafe_private_airdrop_nullifier` | Идентификатор заявки из подсказки | `unsafe` |
+| `verified_private_airdrop_nullifier` | Идентификатор, вычисленный из параметров в самой цепи | `verified` |
 
-cargo run -- scan examples/artifacts/unsafe_auth_flag \
-  --targets returns \
-  --fixed all-params
-
-cargo run -- scan examples/artifacts/unsafe_private_airdrop_nullifier \
-  --targets returns \
-  --fixed all-params
-
-cargo run -- scan examples/artifacts/verified_private_airdrop_nullifier \
-  --targets returns \
-  --fixed all-params
-```
-
-## Ожидаемые результаты
-
-| Пример | Результат |
-| --- | --- |
-| `unsafe_division_hint` | `unsafe` для возвращаемого quotient |
-| `verified_division_hint` | `verified` для возвращаемого quotient |
-| `unsafe_auth_flag` | `unsafe` для возвращаемого auth flag |
-| `unsafe_private_airdrop_nullifier` | `unsafe` для возвращаемого nullifier |
-| `verified_private_airdrop_nullifier` | `verified` для возвращаемого nullifier |
-
-Если пересобираете артефакты сами, используйте тот же Noir revision, что и
-`acir` dependency в `Cargo.toml`. ACIR serialization меняется между версиями.
+Это ожидания для выбранного выхода, не оценка всей программы. Как проверить,
+подтвердился ли контрпример, описано в [разборе статусов](../docs/SOUNDNESS.md).
+При пересборке примеров используйте версию Noir, совместимую с `acir` из
+[Cargo.toml](../Cargo.toml).

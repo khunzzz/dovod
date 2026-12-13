@@ -1,61 +1,23 @@
-# Corpus Failure Triage
+# Если проверка корпуса остановилась
 
-`check_corpus.sh` is the acceptance gate for the micro corpus.
-`check_realistic_corpus.sh` is the acceptance gate for the medium/large
-realistic corpus. A failing case should be analyzed as an
-instrument-or-fixture mismatch, not papered over.
+Сначала откройте `summary.tsv` нужного запуска. Сценарии останавливаются при первой ошибке, поэтому сводка может быть неполной. Если последней строки нет, смотрите сообщение самого сценария: например, списки пакетов и строк манифеста сверяются ещё до компиляции.
 
-Diagnostic files are written under `/tmp/noir-determinism-corpus` by default:
+| Сценарий | Каталог по умолчанию | Переменная для смены каталога |
+| --- | --- | --- |
+| [check_corpus.sh](check_corpus.sh) | `/tmp/noir-determinism-corpus` | `NOIR_DETERMINISM_CORPUS_OUT` |
+| [check_realistic_corpus.sh](check_realistic_corpus.sh) | `/tmp/noir-determinism-realistic-corpus` | `NOIR_DETERMINISM_REALISTIC_OUT` |
+| [check_compiler_regression.sh](check_compiler_regression.sh) | `/tmp/noir-determinism-compiler-regression` | `NOIR_DETERMINISM_COMPILER_REGRESSION_OUT` |
 
-- `compile/<case>.log`
-- `scan/<case>.json`
-- `verbose/<case>.txt`
-- `smt/<case>/*.smt2`
-- `summary.tsv`
+В первых двух сводках итог записан в `status`. В третьей отдельно указаны `compile_status` и `scan_status`. Для парных примеров имя файла складывается из `case` и `variant` через `_`, для остальных это просто `case`.
 
-The realistic gate writes the same shape under
-`/tmp/noir-determinism-realistic-corpus`. Its summary also includes wire count,
-original constraint count, target count, and elapsed scan time.
+## Как различить причины
 
-## Status Guide
+| Что видно | Что это значит и где смотреть |
+| --- | --- |
+| `compile_failed` | До анализа дело не дошло. Причина в `compile/<имя>.log`. Версия `nargo` должна быть совместима с версией ACIR адаптера. |
+| `scan_failed` | Процесс завершился с ошибкой или превысил лимит времени. Парный и компиляторный сценарии отмечают это отдельно. `scan/<имя>.json` может быть пустым. Это не ответ `unknown`. |
+| Нет целей или статус пуст | В `scan/<имя>.json` проверьте список `targets`. Пустой список не означает `verified`. |
+| `unsupported` или `unknown` | Смотрите `reason` у каждой цели и `unsupported_reasons` у схемы в JSON. Парный сценарий отклоняет и непустой `unsupported_reasons` при ожидаемом статусе цели. |
+| Статус отличается от ожидаемого | Сопоставьте вариант, версию артефакта, режим фиксации входов и выбранные цели с [манифестом и описанием примера](README.md). Одно расхождение ещё не указывает, ошибся анализатор или автор модели. |
 
-`verified`: the Noir miniport probably overconstrains the returned witness.
-Compare `src/main.nr` with `provenance.tsv`, identify the assertion or fixed
-input that makes the return unique, then either remove that accidental binding
-or document why the source bug is no longer represented.
-
-`unsupported`: inspect `verbose/<case>.txt` for unsupported ACIR opcodes on the
-target dependency component. If the opcode is central to the source bug, improve
-the analyzer translator and add focused Rust tests. If it is incidental heavy
-machinery, replace it with a lightweight Noir substitute and update
-`provenance.tsv`.
-
-`unknown`: inspect SMT size and shape in `smt/<case>`. Prefer reducing heavy
-hash/lookup/permutation substitutes while preserving the vulnerable boundary. If
-the query is small, investigate solver/theory handling in the analyzer.
-
-`unsafe on fixed`: this is a false positive in the scanner or in fixed-witness
-treatment. Compare the vulnerable/fixed Noir delta, confirm the missing
-constraint is present, then inspect translated constraints and target discovery.
-Analyzer fixes need focused Rust tests before rerunning the corpus gates.
-
-`no targets`: ensure the vulnerable witness is returned from `main` and that the
-manifest row uses `targets=returns`. If the target should be a Brillig output,
-add explicit scanner support and tests before changing corpus policy.
-
-`compile_failed`: fix Noir syntax/type errors first. Use a `nargo` matching the
-ACIR revision in `Cargo.toml`, either on `PATH` or via `NARGO`.
-
-`artifact mismatch`: regenerate the artifact from the matching source package
-and keep only `{ "noir_version", "bytecode" }`. Artifacts must not include local
-paths, debug symbols, file maps, or source text.
-
-## Policy
-
-Do not weaken a fixture only to make the scanner pass. The original vulnerable
-constraint/witness chain must remain recognizable in `src/main.nr` and
-`provenance.tsv`.
-
-If a miniport needs an unsupported ACIR opcode, prefer improving the analyzer when
-that opcode is semantically central. For analyzer changes, add focused Rust tests
-before re-running the full corpus gate.
+Сводка объединяет разные статусы целей через запятую. Подробности по каждой цели есть в JSON. В `smt/<имя>/` лежат запросы, если они формировались. Первые два сценария отдельно запускают `scan --verbose` и пишут `verbose/<имя>.txt`; это не журнал того вызова, из которого получена сводка.
