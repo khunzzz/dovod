@@ -61,6 +61,21 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
             let mut model =
                 translate::build_model_with_calls(circuit, model_options, &deterministic_calls);
             let mut refinement = refine::RefinementStats::default();
+            let mut proofs = std::collections::BTreeMap::new();
+            if args.quadratic_proof {
+                let outputs: Vec<_> = discovered_targets
+                    .iter()
+                    .filter(|t| {
+                        t.category == targets::TargetCategory::Output
+                            && !model.is_trivially_determined(t.witness)
+                    })
+                    .map(|t| t.witness)
+                    .collect();
+                proofs = translate::quadratic::prove(circuit, &model.input_indices, &outputs);
+                for &w in proofs.keys() {
+                    model.mark_determined(translate::target_signal(w));
+                }
+            }
             // Refinement only ever moves witnesses into the determined set, so
             // when every target is already there (or there are none) it cannot
             // change a verdict and its whole budget would be spent for nothing.
@@ -111,7 +126,25 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                 } else {
                     model.unsupported_reasons_for_target(witness)
                 };
-                let mut target_report = if args.no_solve && !trivially_determined {
+                let mut target_report = if let Some(factors) = proofs.remove(&witness) {
+                    let mut result = TargetReport::from_solver(
+                        target,
+                        report::SolverOutcome {
+                            status: report::TargetStatus::Verified,
+                            decided_by: report::DecidedBy::QuadraticProof,
+                            query_orig_constraint_count: Some(0),
+                            query_alt_constraint_count: Some(0),
+                            reason: Some(
+                                "output is a polynomial in fixed inputs (degree at most two)"
+                                    .into(),
+                            ),
+                            counterexample: None,
+                            certificate: None,
+                        },
+                    );
+                    result.quadratic_proof = factors;
+                    result
+                } else if args.no_solve && !trivially_determined {
                     TargetReport::not_solved(target)
                 } else if trivially_determined || target_unsupported_reasons.is_empty() {
                     // A solver failure is confined to its own target: a batch
@@ -241,7 +274,11 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
     }
 
     let report = ScanReport {
-        schema_version: REPORT_SCHEMA_VERSION,
+        schema_version: if args.quadratic_proof {
+            report::QUADRATIC_SCHEMA_VERSION
+        } else {
+            REPORT_SCHEMA_VERSION
+        },
         tool_version: env!("CARGO_PKG_VERSION"),
         artifact: args.artifact.display().to_string(),
         noir_version,

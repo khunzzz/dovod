@@ -10,6 +10,7 @@ use crate::targets::{Target, TargetCategory, TargetOrigin};
 /// Bumped whenever the JSON shape changes incompatibly, so downstream
 /// tooling can refuse a report it does not understand.
 pub(crate) const REPORT_SCHEMA_VERSION: u32 = 3;
+pub(crate) const QUADRATIC_SCHEMA_VERSION: u32 = 4;
 
 #[derive(Debug, Serialize)]
 pub(crate) struct ScanReport {
@@ -218,6 +219,8 @@ pub(crate) struct TargetReport {
     /// `verified` from a propagation short-circuit are very different claims,
     /// and benchmarks must not mix them.
     pub(crate) decided_by: DecidedBy,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) quadratic_proof: Vec<crate::translate::quadratic::Factor>,
     #[serde(skip_serializing_if = "Option::is_none")]
     // Number of constraints sent to the per-target SMT query after slicing.
     // Compare with CircuitReport::*_constraint_count to see how much was cut.
@@ -277,6 +280,8 @@ pub(crate) enum DecidedBy {
     FixedInput,
     /// Linear propagation proved the target determined, no solver call.
     LinearPropagation,
+    /// Positive polynomial identity over the original AssertZero rows.
+    QuadraticProof,
     /// No verdict was computed (unsupported opcode, or an error).
     NotDecided,
 }
@@ -329,6 +334,7 @@ impl TargetReport {
             category: target.category,
             status: outcome.status,
             decided_by: outcome.decided_by,
+            quadratic_proof: Vec::new(),
             query_orig_constraint_count: outcome.query_orig_constraint_count,
             query_alt_constraint_count: outcome.query_alt_constraint_count,
             reason: outcome.reason,
@@ -378,6 +384,7 @@ impl TargetReport {
             category: target.category,
             status: TargetStatus::Unsupported,
             decided_by: DecidedBy::NotDecided,
+            quadratic_proof: Vec::new(),
             query_orig_constraint_count: None,
             query_alt_constraint_count: None,
             reason: Some(reason),

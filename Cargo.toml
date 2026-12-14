@@ -10,6 +10,10 @@ license = "MIT OR Apache-2.0"
 name = "fixtures"
 path = "experiments/generators/fixtures.rs"
 
+[[example]]
+name = "positive_quadratic"
+path = "experiments/positive_quadratic/generate.rs"
+
 [dependencies]
 base64 = "0.22"
 clap = { version = "4", features = ["derive", "env"] }

@@ -71,6 +71,73 @@ fn nonlinear_assert_zero_moves_linear_terms_to_rhs() {
     assert_eq!(rhs_terms[0].var, "x4");
 }
 
+// x=w0, t=w1, u=w2, y=w3. For t²=t and u=x+t we have y=x².
+fn quadratic_example() -> Circuit<FieldElement> {
+    let (x, t, u, y) = (Witness(0), Witness(1), Witness(2), Witness(3));
+    let one = FieldElement::one();
+    let mut bit = Expression::default();
+    bit.push_multiplication_term(one, t, t);
+    bit.push_addition_term(-one, t);
+    let mut shift = Expression::default();
+    shift.push_addition_term(one, u);
+    shift.push_addition_term(-one, x);
+    shift.push_addition_term(-one, t);
+    let mut out = Expression::default();
+    out.push_addition_term(one, y);
+    out.push_multiplication_term(-one, u, u);
+    out.push_multiplication_term(one + one, x, t);
+    out.push_addition_term(one, t);
+    Circuit {
+        public_parameters: PublicInputs([x].into_iter().collect()),
+        return_values: PublicInputs([y].into_iter().collect()),
+        opcodes: vec![bit, shift, out]
+            .into_iter()
+            .map(Opcode::AssertZero)
+            .collect(),
+        ..Circuit::default()
+    }
+}
+
+#[test]
+fn quadratic_output_identity() {
+    let c = quadratic_example();
+    let model = build_model(&c, ModelOptions::default());
+    assert!(!model.is_trivially_determined(Witness(3)));
+    let results = super::quadratic::prove(
+        &c,
+        &model.input_indices,
+        &[Witness(3), Witness(1), Witness(2)],
+    );
+    assert_eq!(results.len(), 1);
+    assert_eq!(results[&Witness(3)].len(), 5);
+}
+
+#[test]
+fn quadratic_does_not_assume_boolean_or_free_input() {
+    let mut c = quadratic_example();
+    let x = picus_wire(Witness(0));
+    let out = [Witness(3)];
+    assert!(super::quadratic::prove(&c, &[0].into(), &out).is_empty());
+    c.opcodes.remove(0);
+    assert!(super::quadratic::prove(&c, &[0, x].into(), &out).is_empty());
+}
+
+#[test]
+fn quadratic_is_bounded_and_respects_order_and_coefficients() {
+    let mut c = quadratic_example();
+    c.opcodes.reverse();
+    let fixed = [0, picus_wire(Witness(0))].into();
+    let out = [Witness(3)];
+    assert!(super::quadratic::prove(&c, &fixed, &out).contains_key(&out[0]));
+    if let Opcode::AssertZero(e) = &mut c.opcodes[0] {
+        e.push_addition_term(FieldElement::one(), Witness(1));
+    }
+    assert!(super::quadratic::prove(&c, &fixed, &out).is_empty());
+    let mut large = quadratic_example();
+    large.opcodes.resize(1024, large.opcodes[0].clone());
+    assert!(super::quadratic::prove(&large, &fixed, &out).is_empty());
+}
+
 #[test]
 fn witness_zero_shifts_to_picus_wire_one() {
     assert_eq!(picus_wire(Witness(0)), 1);

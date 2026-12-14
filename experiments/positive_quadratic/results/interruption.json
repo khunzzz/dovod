@@ -1,0 +1,26 @@
+{
+  "reason": "external command deadline 400s, not a per-case verdict",
+  "prefix_rows": 1627,
+  "prefix_hash": "5a4f6b5c0d59d2ec22f0f37670bf8baabe64d81da60d178afcabfc5498b11e8b",
+  "first_unrecorded": [
+    "normal",
+    9,
+    "B_5",
+    "base"
+  ],
+  "incomplete_pair": [
+    [
+      "normal",
+      9,
+      "B_5",
+      "proof"
+    ],
+    [
+      "normal",
+      9,
+      "B_5",
+      "base"
+    ]
+  ],
+  "note": "First unrecorded process may have started before interruption. No prior results replaced."
+}

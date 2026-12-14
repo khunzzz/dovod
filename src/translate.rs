@@ -36,6 +36,7 @@ mod expr;
 mod ir;
 mod known;
 mod memory;
+pub(crate) mod quadratic;
 mod range;
 mod uniqueness;
 mod wires;

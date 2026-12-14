@@ -136,6 +136,11 @@ pub(crate) struct ScanArgs {
     #[arg(long)]
     pub(crate) no_solve: bool,
 
+    /// Try a bounded degree-two identity proof for small arithmetic outputs.
+    /// Opt-in: JSON schema 4 adds quadratic_proof evidence.
+    #[arg(long)]
+    pub(crate) quadratic_proof: bool,
+
     /// Widest `RANGE` still expanded into an exact bit decomposition.
     ///
     /// Wider ranges are dropped, which is a relaxation: `verified` stays sound
