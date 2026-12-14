@@ -1,0 +1,60 @@
+{
+  "C": {
+    "alt_checks": 10382272,
+    "cases": 20384,
+    "empty": 1149,
+    "no": 5472,
+    "ties": 74436,
+    "yes": 14912
+  },
+  "P": {
+    "cases": 156,
+    "strict": 124
+  },
+  "Q_stored": {
+    "Q_matches": 7983,
+    "profile_matches": 39915
+  },
+  "W_stored": {
+    "cases": 3403,
+    "feasible": 2661,
+    "naive_worse": 224,
+    "profile_tests": 26610,
+    "weight_tests": 13305
+  },
+  "alts": 1095616,
+  "binary_W": {
+    "alt": 33600,
+    "cases": 1216,
+    "free": 4800,
+    "no": 256,
+    "yes": 960
+  },
+  "construct": {
+    "no": 2766,
+    "queries": 18264,
+    "tamper_rejections": 15498,
+    "yes": 15498
+  },
+  "extra": {
+    "D_1_1": 7,
+    "D_1_2": 14,
+    "D_2_1": 8,
+    "D_3_1": 9,
+    "D_4_1": 12,
+    "alt": 35,
+    "cases": 1,
+    "free": 5,
+    "no": 0,
+    "yes": 1
+  },
+  "orbit": {
+    "cases": 11264,
+    "errors": 0,
+    "staircases": 1152
+  },
+  "ties_by_r": {
+    "0": 64356,
+    "1": 10080
+  }
+}

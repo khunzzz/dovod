@@ -1,0 +1,304 @@
+{
+  "4": {
+    "C": {
+      "D_above_d_by_n_r": {
+        "2,2": 864,
+        "3,3": 768,
+        "4,4": 192
+      },
+      "alternatives": 778176,
+      "hist": {
+        "0": 1024,
+        "1": 960,
+        "2": 9408,
+        "4": 960
+      },
+      "max_cap": 12,
+      "other": {
+        "nonconstant_image": 720,
+        "nontrivial_yes": 960
+      },
+      "ties_by_n_r": {
+        "0,0": 51456,
+        "1,1": 9216,
+        "2,1": 864
+      },
+      "totals": {
+        "alt_checks": 6374592,
+        "alt_deg_0": 37056,
+        "alt_deg_1": 148224,
+        "alt_deg_2": 592896,
+        "cases": 16384,
+        "empty": 1024,
+        "fixed_checks": 101184,
+        "free_no_checks": 33984,
+        "free_yes_checks": 101184,
+        "no": 4032,
+        "supports": 256,
+        "systems": 2112,
+        "ties": 61536,
+        "yes": 12352
+      }
+    },
+    "P": {
+      "pairs": 10476,
+      "totals": {
+        "all_free": 21,
+        "between": 2700,
+        "cases": 78,
+        "edges": 327,
+        "inputs": 2184,
+        "joint_basis": 87,
+        "joint_nonzero": 38,
+        "local_nonzero": 66,
+        "pair_intersection_points": 432,
+        "strict_saving": 62,
+        "triple_points": 24,
+        "values": 6480,
+        "within": 7776
+      }
+    }
+  },
+  "5": {
+    "C": {
+      "D_above_d_by_n_r": {
+        "2,2": 800,
+        "3,2": 120,
+        "3,3": 480,
+        "4,3": 80
+      },
+      "alternatives": 317440,
+      "hist": {
+        "0": 160,
+        "1": 120,
+        "2": 800,
+        "3": 1000,
+        "4": 200,
+        "5": 200,
+        "6": 80
+      },
+      "max_cap": 15,
+      "other": {
+        "nonconstant_image": 200,
+        "nontrivial_yes": 260
+      },
+      "ties_by_n_r": {
+        "0,0": 12900
+      },
+      "totals": {
+        "alt_checks": 4007680,
+        "alt_deg_0": 10240,
+        "alt_deg_1": 51200,
+        "alt_deg_2": 256000,
+        "cases": 4000,
+        "empty": 125,
+        "fixed_checks": 32320,
+        "free_no_checks": 19680,
+        "free_yes_checks": 32320,
+        "no": 1440,
+        "supports": 32,
+        "systems": 416,
+        "ties": 12900,
+        "yes": 2560
+      }
+    },
+    "P": {
+      "pairs": 25110,
+      "totals": {
+        "all_free": 21,
+        "between": 4860,
+        "cases": 78,
+        "edges": 327,
+        "inputs": 3534,
+        "joint_basis": 87,
+        "joint_nonzero": 38,
+        "local_nonzero": 66,
+        "pair_intersection_points": 540,
+        "strict_saving": 62,
+        "triple_points": 24,
+        "values": 12150,
+        "within": 20250
+      }
+    }
+  },
+  "F9": {
+    "D": 6,
+    "delta": [
+      0,
+      4,
+      8
+    ],
+    "ranks": [
+      0,
+      1,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3
+    ]
+  },
+  "constructor": {
+    "cases": {
+      "development": {
+        "no": 2766,
+        "no_but_U": 0,
+        "producers": 984,
+        "queries": 18264,
+        "yes": 15498
+      },
+      "formal_extra": {
+        "no": 3328,
+        "no_but_U": 2656,
+        "producers": 372,
+        "queries": 11904,
+        "yes": 8576
+      }
+    },
+    "example": 5,
+    "loop_counts": {
+      "8": 44,
+      "16": 152,
+      "32": 560,
+      "64": 2144,
+      "128": 8384
+    },
+    "negative_encoding": "not a polynomial identity",
+    "probes": [
+      {
+        "B": [
+          0,
+          1
+        ],
+        "D0": 2,
+        "L": 2,
+        "M": [
+          0,
+          0,
+          1
+        ],
+        "P": [
+          0,
+          0,
+          1
+        ],
+        "f": [
+          0,
+          0,
+          1
+        ],
+        "h": [],
+        "nonzero": 15,
+        "p": 2,
+        "ties": 1
+      },
+      {
+        "B": [
+          1,
+          1,
+          1
+        ],
+        "D0": 3,
+        "L": 4,
+        "M": [
+          1,
+          1,
+          1
+        ],
+        "P": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "f": [
+          0,
+          1
+        ],
+        "h": [
+          0,
+          1
+        ],
+        "nonzero": 15,
+        "p": 2,
+        "ties": 0
+      },
+      {
+        "B": [
+          1
+        ],
+        "D0": 0,
+        "L": 0,
+        "M": [
+          1
+        ],
+        "P": [
+          0,
+          0,
+          1
+        ],
+        "f": [],
+        "h": [],
+        "nonzero": 15,
+        "p": 2,
+        "ties": 1
+      },
+      {
+        "B": [
+          0,
+          4,
+          1
+        ],
+        "D0": 4,
+        "L": 4,
+        "M": [
+          0,
+          4,
+          0,
+          1
+        ],
+        "P": [
+          0,
+          0,
+          1
+        ],
+        "f": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "h": [
+          0,
+          1
+        ],
+        "nonzero": 624,
+        "p": 5,
+        "ties": 4
+      }
+    ]
+  },
+  "pin": "fe464ab99465972d8074213be9c1095c7a3fcdd4beabbc276dac8f15161ae243",
+  "python": "3.14.9",
+  "replay": {
+    "cert_min": {
+      "identical_bytes": true,
+      "sha256": "1c150ea6b6717e35e8e058cde1c6141f3e348ddd8e349762068489cd44a1965e"
+    },
+    "construct": {
+      "identical_bytes": true,
+      "sha256": "45843e17a25c402848b0bb8375a75e4a63a8a95d9975fcfc97b52be98b035969"
+    },
+    "control": {
+      "identical_bytes": true,
+      "sha256": "dc784db2b9b19ac49da30c7569509b4ab2e656db3b88940155a0e6ea60ec72ae"
+    },
+    "patches": {
+      "identical_bytes": true,
+      "sha256": "620080ed82f02784e13fcb2e7bb3166be8a428bfdea77bf1a8f64e857ee9c2f3"
+    }
+  }
+}

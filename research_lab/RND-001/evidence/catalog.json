@@ -1,0 +1,220 @@
+[
+  {
+    "file": "pdf/01-QED2.pdf",
+    "scope": "core",
+    "source": "https://www.cs.utexas.edu/~isil/qed.pdf",
+    "sha256": "4c631d11bf529fb9429d09da20b5e97aa63b20d80c2a24ca3fb470f0c3d7ad83",
+    "bytes": 528993,
+    "pages": 23,
+    "header": "168 Automated Detection of Under-Constrained Circuits in Zero-Knowledge Proofs SHANKARA PAILOOR∗, Ve",
+    "version_on_cover": []
+  },
+  {
+    "file": "pdf/02-ZEQUAL.pdf",
+    "scope": "core",
+    "source": "https://www.cs.utexas.edu/~isil/zequal.pdf",
+    "sha256": "bbed45be555e27e66d38102fd64fa180e672da7f2d05d5591347f8ba0a82b3b4",
+    "bytes": 789854,
+    "pages": 23,
+    "header": "Automated Verification of Consistency in Zero-Knowledge Proof Circuits Jon Stephens1,2 , Shankara Pa",
+    "version_on_cover": []
+  },
+  {
+    "file": "pdf/03-NAVe.pdf",
+    "scope": "core",
+    "source": "https://arxiv.org/pdf/2601.09372v1",
+    "sha256": "a802a72a50e15d97c39af77905e800c12a41cab76d9f322a3156561ab69db0f0",
+    "bytes": 518842,
+    "pages": 18,
+    "header": "Formally Verifying Noir Zero Knowledge Programs with NA Ve Pedro Antonino and Namrata Jain The Block",
+    "version_on_cover": [
+      "arXiv:2601.09372v1"
+    ]
+  },
+  {
+    "file": "pdf/04-ACL2.pdf",
+    "scope": "core",
+    "source": "https://arxiv.org/pdf/2311.08858v1",
+    "sha256": "2b6b850dabecd888c124f874e8cd47c8f03536ff5fdfbdb4f309f293492c2a9d",
+    "bytes": 247102,
+    "pages": 19,
+    "header": "A. Coglio, S. Swords (Eds.): 18th ACL2 Workshop (ACL2-2023) EPTCS 393, 2023, pp. 94–112, doi:10.4204",
+    "version_on_cover": []
+  },
+  {
+    "file": "pdf/05-CLAP.pdf",
+    "scope": "core",
+    "source": "https://arxiv.org/pdf/2405.12115v2",
+    "sha256": "d269f455ff741e8930dbc71e81b29b9b8883976ea1104c0ed37a5d97eb534791",
+    "bytes": 922252,
+    "pages": 16,
+    "header": "CLAP: a Semantic-Preserving Optimizing eDSL for Plonkish Proof Systems Marco Stronati Matter Labs De",
+    "version_on_cover": [
+      "arXiv:2405.12115v2"
+    ]
+  },
+  {
+    "file": "pdf/2304.07648v1.pdf",
+    "scope": "archive",
+    "source": "https://arxiv.org/pdf/2304.07648v1",
+    "sha256": "e6f21a032f1bcc6575fe4db1345db4f0a0e7f30aa6a7571d2abe14b34a020dc9",
+    "bytes": 543239,
+    "pages": 18,
+    "header": "Certifying Zero-Knowledge Circuits with Reﬁnement Types Junrui Liu University of California, Santa B",
+    "version_on_cover": [
+      "arXiv:2304.07648v1"
+    ]
+  },
+  {
+    "file": "pdf/2403.15676.pdf",
+    "scope": "comparison",
+    "source": "https://arxiv.org/pdf/2403.15676",
+    "sha256": "c7aaa348ee0095bce02327af5565d31116b061f113a2a9f3693906f7a022ec45",
+    "bytes": 959431,
+    "pages": 26,
+    "header": "AC4: Algebraic Computation Checker for Circuit Constraints in Zero-Knowledge Proofs Qizhe Yang2, Box",
+    "version_on_cover": [
+      "arXiv:2403.15676v5"
+    ]
+  },
+  {
+    "file": "pdf/2407.21169v1.pdf",
+    "scope": "archive",
+    "source": "https://arxiv.org/pdf/2407.21169v1",
+    "sha256": "7b340ccf8ddbbe5a3bda560d4c0a428e875bad8b191085d0647e295fc7ff2860",
+    "bytes": 827988,
+    "pages": 10,
+    "header": "An SMT-LIB Theory of Finite Fields Thomas Hader1, Alex Ozdemir 2 1TU Wien, Favoritenstraße 9-11, 104",
+    "version_on_cover": [
+      "arXiv:2407.21169v1"
+    ]
+  },
+  {
+    "file": "pdf/2504.11961.pdf",
+    "scope": "archive",
+    "source": "https://arxiv.org/pdf/2504.11961",
+    "sha256": "be520f0f54d8b496a8eb15c1eff7928f59364f7a4264660cad435d6b529ff411",
+    "bytes": 1122902,
+    "pages": 19,
+    "header": "ZKFUZZ: Foundation and Framework for Effective Fuzzing of Zero-Knowledge Circuits Hideaki Takahashi,",
+    "version_on_cover": [
+      "arXiv:2504.11961v3"
+    ]
+  },
+  {
+    "file": "pdf/2604.26709.pdf",
+    "scope": "archive",
+    "source": "https://arxiv.org/pdf/2604.26709",
+    "sha256": "57fcf8684d3bb98ed1b5542fbc9f936a6e1a3b2b5ac2dc8a03268140ca64ba30",
+    "bytes": 273978,
+    "pages": 23,
+    "header": "An Eﬀective Orchestral Approach to Satisﬁability Modulo Prime Fields Miguel Isabel 1, Enric Rodrígue",
+    "version_on_cover": [
+      "arXiv:2604.26709v1"
+    ]
+  },
+  {
+    "file": "pdf/2609.10149.pdf",
+    "scope": "archive",
+    "source": "https://arxiv.org/pdf/2609.10149",
+    "sha256": "cc73f80254950196ded071bd3909f5b2e10f87548aca9fb0fc7e965345195a1d",
+    "bytes": 793671,
+    "pages": 17,
+    "header": "Sound Debloating of Redundant Checks in Zero-Knowledge Machine-Learning Circuits∗ Zhantong Xue Hong ",
+    "version_on_cover": [
+      "arXiv:2609.10149v1"
+    ]
+  },
+  {
+    "file": "pdf/2609.15020.pdf",
+    "scope": "archive",
+    "source": "https://arxiv.org/pdf/2609.15020",
+    "sha256": "aa04e62dadfc0c561ec89c04a4411ae2ef99e5dc5ceed48b55de48fb82ab1b33",
+    "bytes": 1173294,
+    "pages": 21,
+    "header": "Efficient Branch-and-Bound Testing and Verification of zkVMs Hideaki Takahashi Columbia University N",
+    "version_on_cover": [
+      "arXiv:2609.15020v1"
+    ]
+  },
+  {
+    "file": "pdf/eprint-2023-091.pdf",
+    "scope": "archive",
+    "source": "https://opencryptology.org/2023/091.pdf",
+    "sha256": "db481e1b66e7b9cedd2798be3e94af2b2db85a3559b7436f722d8d2c0022d69d",
+    "bytes": 1022918,
+    "pages": 29,
+    "header": "Available CAV Evaluation Artifact Satisfiability Modulo Finite Fields Alex Ozdemir1, Gereon Kremer1,",
+    "version_on_cover": []
+  },
+  {
+    "file": "pdf/eprint-2023-1051.pdf",
+    "scope": "archive",
+    "source": "https://opencryptology.org/2023/1051.pdf",
+    "sha256": "2d7c178ca8196906ea1964c13ff6ac7aa0562b9a91e47a0c9ef4dba7c57fe4c3",
+    "bytes": 1240887,
+    "pages": 15,
+    "header": "Automated Analysis of Halo2 Circuits Fatemeh Heidari Soureshjani1,2, Mathias Hall-Andersen 3, Mohamm",
+    "version_on_cover": []
+  },
+  {
+    "file": "pdf/eprint-2023-190.pdf",
+    "scope": "archive",
+    "source": "https://opencryptology.org/2023/190.pdf",
+    "sha256": "bf53649b8b20b5b119e90b16136aa22f93bdf5620e041a5ee0eb6597de97de3f",
+    "bytes": 438823,
+    "pages": 17,
+    "header": "Practical Security Analysis of Zero-Knowledge Proof Circuits Hongbo Wen hongbowen@ucsb.edu UCSB Jon ",
+    "version_on_cover": []
+  },
+  {
+    "file": "pdf/eprint-2023-512.pdf",
+    "scope": "extended",
+    "source": "https://opencryptology.org/2023/512.pdf",
+    "sha256": "b0fbbe28abda1adf6b4a036afc06bff45e39e46c486b5cfdb5bc8d10c657b54d",
+    "bytes": 964461,
+    "pages": 25,
+    "header": "168 Automated Detection of Under-Constrained Circuits in Zero-Knowledge Proofs SHANKARA PAILOOR∗, Ve",
+    "version_on_cover": []
+  },
+  {
+    "file": "pdf/eprint-2023-547.pdf",
+    "scope": "archive",
+    "source": "https://opencryptology.org/2023/547.pdf",
+    "sha256": "35c42073da7e390f87b5e93469315d22f8e4fa2fcd354f0cf33823df141d9a56",
+    "bytes": 519260,
+    "pages": 19,
+    "header": "Certifying Zero-Knowledge Circuits with Refinement Types Junrui Liu University of California, Santa ",
+    "version_on_cover": []
+  },
+  {
+    "file": "pdf/eprint-2024-572.pdf",
+    "scope": "archive",
+    "source": "https://opencryptology.org/2024/572.pdf",
+    "sha256": "9aef27d445c9321230f2f9784218756d41c96dc37d98f4231cbfbaa899949c99",
+    "bytes": 1083167,
+    "pages": 28,
+    "header": "Available CAV Evaluation Artifact Reusable CAV Evaluation Artifact Split Gröbner Bases for Satisfiab",
+    "version_on_cover": []
+  },
+  {
+    "file": "pdf/eprint-2025-2204.pdf",
+    "scope": "archive",
+    "source": "https://opencryptology.org/2025/2204.pdf",
+    "sha256": "f77593a976102826cd8de7fedd9690a89200a39e962cfb5eb4e51fdaefbd7186",
+    "bytes": 1849998,
+    "pages": 25,
+    "header": "Consistency Verification for Zero-Knowledge Virtual Machines on Circuit-Irrelevant Representation Ji",
+    "version_on_cover": []
+  },
+  {
+    "file": "pdf/eprint-2025-916.pdf",
+    "scope": "extended",
+    "source": "https://opencryptology.org/2025/916.pdf",
+    "sha256": "5061fa34958cee7411b017610dd43f42c08bf9736efbbc67231201f27b08df17",
+    "bytes": 898165,
+    "pages": 32,
+    "header": "Automated Verification of Consistency in Zero-Knowledge Proof Circuits Jon Stephens1,2 , Shankara Pa",
+    "version_on_cover": []
+  }
+]

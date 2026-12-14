@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": 1,
+      "url": "http://www.math.clemson.edu/~keyj/Key/KMM2_elsRR.pdf",
+      "title": "J. D. Key, T. P. McDonough, V. C. Mavron. Information sets and partial permutation decoding for codes from finite geometries — Preprint 21 May 2005",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "is an information set for C.",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "url": "https://arxiv.org/pdf/1704.07083v1",
+      "title": "N. Coxon. Fast systematic encoding of multiplicity codes — 1704.07083v1",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "Then there exists a unique polynomial",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "url": "https://neidinger.net/SIAMRevMultiPolyInt.pdf",
+      "title": "R. D. Neidinger. Multivariate Polynomial Interpolation in Newton Forms — SIAM Review 61(2), 361–381 (2019)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "there exists a unique interpolating polynomial",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "url": "https://arxiv.org/pdf/1509.00279v1",
+      "title": "D. Augot, F. Levy-dit-Vehel, C. M. Ngô. Information Sets of Multiplicity Codes — 1509.00279v1",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "J.D. Key et al. [7] gave information sets for Reed-Muller",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "url": "https://arxiv.org/pdf/1102.2471v3",
+      "title": "Z. Li, S. Zhang, T. Dong. Finite Sets of Affine Points with Unique Associated Monomial Order Quotient Bases — 1102.2471v3",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "a ﬁeld of characteristic zero",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "url": "https://personal.math.vt.edu/gmatthews/Polar_decreasing.pdf",
+      "title": "E. Camps, H. H. López, G. L. Matthews, E. Sarmiento. Polar Decreasing Monomial-Cartesian Codes — author PDF, undated, 11 pp.",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "In this case the evaluation map evS is injective",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "url": "https://arxiv.org/pdf/math/0202081v1",
+      "title": "T. Panov, N. Ray, R. Vogt. Colimits, Stanley-Reisner algebras, and loop spaces — math/0202081v1",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "By construction, there are algebra isomorphisms",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "url": "https://arxiv.org/pdf/1112.0283v1",
+      "title": "J. Berg, M. Wakefield. Skeleton Simplicial Evaluation Codes — 1112.0283v1",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "For binary simplicial evaluation codes the dimension",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "url": "https://msp.org/pjm/2016/281-2/pjm-v281-n2-p03-p.pdf",
+      "title": "S. Gilbert, J. Tymoczko, S. Viel. Generalized Splines on Arbitrary Graphs — Pacific J. Math. 281(2), 2016, DOI 10.2140/pjm.2016.281.333",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "label each vertex of the graph G by a (possibly distinct) R-module",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "url": "https://arxiv.org/pdf/1306.0801v2",
+      "title": "S. Gilbert, S. Polster, J. Tymoczko. Generalized splines on arbitrary graphs — 1306.0801v2",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "If G can be written as a union of spanning trees",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "url": "https://arxiv.org/pdf/1807.11515v2",
+      "title": "K. Anders, A. S. Crans, B. Foster-Greenwood, B. Mellor, J. Tymoczko. Graphs admitting only constant splines — 1807.11515v2",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "the spanning trees Ti need not be disjoint (or even distinct).",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "url": "https://etna.ricam.oeaw.ac.at/vol.44.2015/pp230-249.dir/pp230-249.pdf",
+      "title": "C. Hofreither, U. Langer, C. Pechstein. BEM-based Finite Element Tearing and Interconnecting Methods — ETNA 44 (2015), 230–249",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "only a minimal set of constraints is introduced in order to ensure continuity",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "url": "https://www.numa.uni-linz.ac.at/publications/List/2013/2013-03.pdf",
+      "title": "C. Hofreither, U. Langer, C. Pechstein. BEM-based Finite Element Tearing and Interconnecting Methods — NuMa-Report 2013-03, May 2013",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "In the nodal basis,B has exactly two non-zero contributions",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "url": "https://web.cs.ucla.edu/~zaniolo/papers/tods81.PDF",
+      "title": "C. Zaniolo, M. A. Melkanoff. On the Design of Relational Database Schemata — ACM TODS 6(1), 1–47 (1981)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "for any pair of tuples",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "url": "https://arxiv.org/pdf/2009.09488v1",
+      "title": "A. Atserias, P. G. Kolaitis. Consistency, Acyclicity, and Positive Semirings — 2009.09488v1",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "A join tree for a hypergraph H is an undirected tree",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "url": "https://arxiv.org/pdf/1210.4661v1",
+      "title": "J. N. Oliveira. Functions as types or the “Hoare logic” of functional dependencies — 1210.4661v1",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "but also a necessary condition",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "url": "https://arxiv.org/pdf/1709.05376v1",
+      "title": "C. Engels, A. Behrend, S. Brass. A Rule-Based Approach to Analyzing Database Schema Objects with Datalog — 1709.05376v1",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "if they match on common instances",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "url": "https://homepages.inf.ed.ac.uk/wenfei/papers/vldb08.pdf",
+      "title": "W. Fan, S. Ma, Y. Hu, J. Liu, Y. Wu. Propagating Functional Dependencies with Conditions — VLDB 2008 author PDF, 12 pp.",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "for any source D that satisﬁes Σ",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "url": "https://arxiv.org/pdf/2006.06953v2",
+      "title": "A. Haak, A. Meier, F. Müller, H. Vollmer. Enumerating Teams in First-Order Team Logics — 2006.06953v2",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "This is the idea of functional dependency in the database setting.",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "url": "https://arxiv.org/pdf/2605.31269v1",
+      "title": "T. Barlag, N. Fröhlich, M. Hannula, P. G. Kolaitis, J. Kontinen, A. Meier, J. Väänänen. Aspects of Coherence in Dependence Logic — 2605.31269v1",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "every dependence atoms is2-coherent",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "url": "https://arxiv.org/pdf/1206.1282v3",
+      "title": "V. M. Prabhakaran, M. M. Prabhakaran. Assisted Common Information with an Application to Secure Two-Party Sampling — 1206.1282v3",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "over the set of connected components in this graph",
+          "added": "2026-12-14"
+        }
+      ]
+    }
+  ]
+}

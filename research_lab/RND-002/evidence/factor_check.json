@@ -1,0 +1,30 @@
+[
+ {
+  "q": 2,
+  "monomial_columns": 20,
+  "reduced": 2,
+  "forced_zero": 10,
+  "scalar_tests": 20
+ },
+ {
+  "q": 3,
+  "monomial_columns": 108,
+  "reduced": 21,
+  "forced_zero": 27,
+  "scalar_tests": 324
+ },
+ {
+  "q": 4,
+  "monomial_columns": 448,
+  "reduced": 112,
+  "forced_zero": 56,
+  "scalar_tests": 2688
+ },
+ {
+  "q": 5,
+  "monomial_columns": 1600,
+  "reduced": 445,
+  "forced_zero": 100,
+  "scalar_tests": 16000
+ }
+]

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://arxiv.org/pdf/1311.3284v2",
+      "title": "I. Tamo, A. Barg — A family of optimal locally recoverable codes (1311.3284v2, 2014)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "becomes a commutative algebra with identity",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "url": "https://arxiv.org/pdf/2110.08354v2",
+      "title": "V. Neiger, B. Salvy, É. Schost, G. Villard — Faster Modular Composition (2110.08354v2, 2023)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "the inverse modular composition asks for a polynomial𝑔 of least degree",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "url": "https://arxiv.org/pdf/2107.11916v1",
+      "title": "Grönkvist, Leffler, Torstensson, Ufnarovski — Describing subalgebras of K[x] using derivatives (2107.11916v1)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "We call this operation subduction.",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "url": "https://arxiv.org/pdf/2604.21948v1",
+      "title": "Hellus, Hübl, Rechenauer — Numerical semigroups with a_e = 2g + 1 (2604.21948v1)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "ByAp(S)we denote the Apéry–set ofS",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "url": "https://arxiv.org/pdf/2603.24404v1",
+      "title": "Leffler — Describing Multivariate Polynomial Subalgebras Using Equations (2603.24404v1)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "3.6 Subalgebra Conditions and SAGBI Bases",
+          "added": "2026-12-14"
+        }
+      ]
+    }
+  ]
+}

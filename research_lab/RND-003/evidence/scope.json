@@ -1,0 +1,8 @@
+{
+  "right_relations": 16,
+  "domain_disagreements": 0,
+  "support_disagreements": 12,
+  "boolean_queries": 256,
+  "local_disagreements": 64,
+  "global_disagreements": 0
+}

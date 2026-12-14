@@ -1,0 +1,261 @@
+[
+  {
+    "path": "sources/2306.03605.pdf",
+    "url": "https://arxiv.org/pdf/2306.03605",
+    "sha256": "26730a03831dd8a8005e39d15cf679b5b1b7a9f7cfd3d95cdad48085139cb059",
+    "pages": 36,
+    "size": 755697
+  },
+  {
+    "path": "sources/1304.4626.pdf",
+    "url": "https://arxiv.org/pdf/1304.4626",
+    "sha256": "e062f769765620e8512b60479e5363c69bd3b2c500d0f4c7de9e8f0241efe520",
+    "pages": 61,
+    "size": 999732
+  },
+  {
+    "path": "sources/1309.3752.pdf",
+    "url": "https://arxiv.org/pdf/1309.3752",
+    "sha256": "db4549995676389d55e7e97abe494f8fde9094409f0adb7f867cd9f4680b98ac",
+    "pages": 14,
+    "size": 418322
+  },
+  {
+    "path": "sources/1005.4178.pdf",
+    "url": "https://arxiv.org/pdf/1005.4178",
+    "sha256": "5eae41de6b5ababdeda3df8335617ed61ede178e7dfee85420dfe91222249fa6",
+    "pages": 20,
+    "size": 365549
+  },
+  {
+    "path": "sources/1608.01654.pdf",
+    "url": "https://arxiv.org/pdf/1608.01654",
+    "sha256": "675316100be8eda2ea9e6776c55ea26fea395b7c312bdd78a247d4e8374f9d6a",
+    "pages": 31,
+    "size": 708794
+  },
+  {
+    "path": "sources/2107.11916.pdf",
+    "url": "https://arxiv.org/pdf/2107.11916",
+    "sha256": "359152e9e24885acefc5f0cac6c681005e93cf12e621c0be4f123105fa1ecb87",
+    "pages": 162,
+    "size": 634674
+  },
+  {
+    "path": "sources/1512.07735.pdf",
+    "url": "https://arxiv.org/pdf/1512.07735",
+    "sha256": "f6ecbe944b3c4be5c122026a64fa41b4251b5de7c82a86bf7afb7253e37fd4dd",
+    "pages": 30,
+    "size": 768566
+  },
+  {
+    "path": "sources/hiper.pdf",
+    "url": "https://www.cs.cornell.edu/fbs/publications/Hyperproperties.pdf",
+    "sha256": "78505be37758a8b3912586ec804db331adb2b41cd7b19eec1e1fd4b6b8fd5ab6",
+    "pages": 55,
+    "size": 359073
+  },
+  {
+    "path": "sources/prov.pdf",
+    "url": "https://web.cs.ucdavis.edu/~green/papers/pods07.pdf",
+    "sha256": "74e092702db58518afeaf909e1d3380848165b2cb9ae75dc6822b04f66aa5be0",
+    "pages": 10,
+    "size": 262241
+  },
+  {
+    "path": "sources/eprint-2023-091.pdf",
+    "url": "https://opencryptology.org/2023/091.pdf",
+    "sha256": "db481e1b66e7b9cedd2798be3e94af2b2db85a3559b7436f722d8d2c0022d69d",
+    "pages": 29,
+    "size": 1022918
+  },
+  {
+    "path": "sources/L1/0705.2439v1.pdf",
+    "url": "https://arxiv.org/pdf/0705.2439v1",
+    "sha256": "6f19abffe5b83e6e620b35641f37bb455b0e99234f92bc2168950e2f81f59321",
+    "pages": 10,
+    "size": 132302
+  },
+  {
+    "path": "sources/L1/1005.4178v2.pdf",
+    "url": "https://arxiv.org/pdf/1005.4178v2",
+    "sha256": "5eae41de6b5ababdeda3df8335617ed61ede178e7dfee85420dfe91222249fa6",
+    "pages": 20,
+    "size": 365549
+  },
+  {
+    "path": "sources/L1/1304.4626v4.pdf",
+    "url": "https://arxiv.org/pdf/1304.4626v4",
+    "sha256": "e062f769765620e8512b60479e5363c69bd3b2c500d0f4c7de9e8f0241efe520",
+    "pages": 61,
+    "size": 999732
+  },
+  {
+    "path": "sources/L1/2306.03605v2.pdf",
+    "url": "https://arxiv.org/pdf/2306.03605v2",
+    "sha256": "26730a03831dd8a8005e39d15cf679b5b1b7a9f7cfd3d95cdad48085139cb059",
+    "pages": 36,
+    "size": 755697
+  },
+  {
+    "path": "sources/L1/2106.08923v2.pdf",
+    "url": "https://arxiv.org/pdf/2106.08923v2",
+    "sha256": "2b315f39fbfb2c8e12b582faad151063ec94579b2aa705a3028bf6eaf929e3c6",
+    "pages": 15,
+    "size": 209277
+  },
+  {
+    "path": "sources/L1/1907.06019v2.pdf",
+    "url": "https://arxiv.org/pdf/1907.06019v2",
+    "sha256": "a2fcea0e7d14c1f5efb3c9d4d2b16a833e3e9c511de153892ff8aa1c4a100b55",
+    "pages": 29,
+    "size": 403841
+  },
+  {
+    "path": "sources/L1/2108.12687v2.pdf",
+    "url": "https://arxiv.org/pdf/2108.12687v2",
+    "sha256": "befd375f261b1c75ba7b156c1315e345a89b0424889585affe789c111840352c",
+    "pages": 22,
+    "size": 263610
+  },
+  {
+    "path": "sources/L1/1309.3752v1.pdf",
+    "url": "https://arxiv.org/pdf/1309.3752v1",
+    "sha256": "db4549995676389d55e7e97abe494f8fde9094409f0adb7f867cd9f4680b98ac",
+    "pages": 14,
+    "size": 418322
+  },
+  {
+    "path": "sources/L1/2405.00778v2.pdf",
+    "url": "https://arxiv.org/pdf/2405.00778v2",
+    "sha256": "eec1f095409ebfe765b0a09cb8e96b975006073d9e41f99850d83954afef9121",
+    "pages": 23,
+    "size": 559307
+  },
+  {
+    "path": "sources/L1/2006.16998v1.pdf",
+    "url": "https://arxiv.org/pdf/2006.16998v1",
+    "sha256": "e53e0a96c4798ef1bfa8f912ed9bd8ecb9891b0d065db98e2e574fe241899aac",
+    "pages": 36,
+    "size": 493294
+  },
+  {
+    "path": "sources/L1/1211.1505v1.pdf",
+    "url": "https://arxiv.org/pdf/1211.1505v1",
+    "sha256": "26a214e72d440e11c83e8d062a22456bda5b6e8050e4321a5d2772c6b929065a",
+    "pages": 36,
+    "size": 401294
+  },
+  {
+    "path": "sources/L1/1311.3284v2.pdf",
+    "url": "https://arxiv.org/pdf/1311.3284v2",
+    "sha256": "843e9c27155f163bb7c25187d8ea2efea5170ad208aaf3c33e43cd50c3bbae79",
+    "pages": 16,
+    "size": 283922
+  },
+  {
+    "path": "sources/L1/1806.11492v2.pdf",
+    "url": "https://arxiv.org/pdf/1806.11492v2",
+    "sha256": "1b7e9349a661f14cd5895ace7b9edd17161c3ba887efbfa3d2575b8d24b0c8a3",
+    "pages": 19,
+    "size": 258372
+  },
+  {
+    "path": "sources/L1/2411.11054v1.pdf",
+    "url": "https://arxiv.org/pdf/2411.11054v1",
+    "sha256": "5f70306bb61332663fd91e87cbc34fb299862b3e159324df033e185c18bcdba2",
+    "pages": 11,
+    "size": 561600
+  },
+  {
+    "path": "sources/L1/2306.03605v1.pdf",
+    "url": "https://arxiv.org/pdf/2306.03605v1",
+    "sha256": "ced959d4818a492a8e9ceefdd4e8b28a4a623a82f572a211537bc97baa72f07d",
+    "pages": 34,
+    "size": 518337
+  },
+  {
+    "path": "sources/L2/uni.pdf",
+    "url": "https://arxiv.org/pdf/2107.11916v1",
+    "sha256": "359152e9e24885acefc5f0cac6c681005e93cf12e621c0be4f123105fa1ecb87",
+    "pages": 162,
+    "size": 634674
+  },
+  {
+    "path": "sources/L2/gen.pdf",
+    "url": "https://arxiv.org/pdf/2604.21948v1",
+    "sha256": "3a3ffe2dd96b82458d3d0a2d62ac1290055ea492ad971650458ab15ebf02b848",
+    "pages": 14,
+    "size": 443261
+  },
+  {
+    "path": "sources/L2/gns.pdf",
+    "url": "https://arxiv.org/pdf/1907.02461v2",
+    "sha256": "f68ab9bf935b00ef000d3aa7b1200bf5e47bd46441a7a9b76f16553f036a69a3",
+    "pages": 17,
+    "size": 195931
+  },
+  {
+    "path": "sources/L2/multi.pdf",
+    "url": "https://arxiv.org/pdf/2603.24404v1",
+    "sha256": "de4080e96b6f3eaee2e7459aa125e12f32216d1e249a5c4a8bfaf2696009e22a",
+    "pages": 34,
+    "size": 451782
+  },
+  {
+    "path": "sources/L2/gk.pdf",
+    "url": "https://arxiv.org/pdf/1206.1282v3",
+    "sha256": "63c8254cc3fa3a5b5d362c94d4855352c52cab9e6c65bbb6e6fcafe810074700",
+    "pages": 26,
+    "size": 1231327
+  },
+  {
+    "path": "sources/L2/fd.pdf",
+    "url": "https://arxiv.org/pdf/2103.13331v1",
+    "sha256": "24c0434ae8da57f1d892474139e9a1cb3ef33c701cd4c2317551a94594f1a755",
+    "pages": 39,
+    "size": 1129061
+  },
+  {
+    "path": "sources/L2/prov.pdf",
+    "url": "https://dl.icdst.org/pdfs/files/b763fd21b18878fd8ccc39ce43053a2a.pdf",
+    "sha256": "74e092702db58518afeaf909e1d3380848165b2cb9ae75dc6822b04f66aa5be0",
+    "pages": 10,
+    "size": 262241
+  },
+  {
+    "path": "sources/L2/lin.pdf",
+    "url": "https://arxiv.org/pdf/2412.07986v1",
+    "sha256": "ab022c950745683036b3cf7b41e17a18cadf3a565c68e0663e4c5614b6d2c68a",
+    "pages": 35,
+    "size": 460778
+  },
+  {
+    "path": "sources/L2/ai.pdf",
+    "url": "https://arxiv.org/pdf/1608.01654v2",
+    "sha256": "675316100be8eda2ea9e6776c55ea26fea395b7c312bdd78a247d4e8374f9d6a",
+    "pages": 31,
+    "size": 708794
+  },
+  {
+    "path": "sources/L2/rel.pdf",
+    "url": "https://software.imdea.org/~gbarthe/__introrelver.pdf",
+    "sha256": "0003bd1d8ea2c51410d11c4cd3cb8c74a4ab1d600aaf33b7e7dc2b38b37a6fb2",
+    "pages": 101,
+    "size": 703137
+  },
+  {
+    "path": "sources/L2/syn.pdf",
+    "url": "https://www8.cs.fau.de/ext/milius/publications/files/amu_syntactic_2018.pdf",
+    "sha256": "e96b4bd9323b332eec497f988070071c91ab5b51db33e823a4ee8cc3ec9c86d3",
+    "pages": 34,
+    "size": 529682
+  },
+  {
+    "path": "sources/L2/rh.pdf",
+    "url": "https://arxiv.org/pdf/2612.08364v1",
+    "sha256": "1a09dce916ef4945cec699cc192f59342e0a13063720305c3e928e5ba1eaf6c0",
+    "pages": 35,
+    "size": 787218
+  }
+]

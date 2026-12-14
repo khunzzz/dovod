@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://0xparc.org/blog/ecne",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 2,
+      "url": "https://0xparc.org/index.5c51a276.js",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 3,
+      "url": "https://github.com/franklynwang/EcneProject",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 4,
+      "url": "https://hackmd.io/@ONwIGWrPRcutB_-IRIqcUQ/HkENkNtec",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 5,
+      "url": "https://www.cs.utexas.edu/~isil/qed.pdf",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 6,
+      "url": "https://api.crossref.org/works/10.1145/3591282",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 7,
+      "url": "https://eprint.iacr.org/2023/512",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 8,
+      "url": "https://zenodo.org/records/7776035",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 9,
+      "url": "https://raw.githubusercontent.com/Veridise/Picus/main/README.md",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 10,
+      "url": "https://github.com/chyanju/picus",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 11,
+      "url": "https://link.springer.com/chapter/10.1007/978-3-031-98668-0_16",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 12,
+      "url": "https://www.cs.utexas.edu/~isil/zequal.pdf",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 13,
+      "url": "https://eprint.iacr.org/2025/916",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 14,
+      "url": "https://arxiv.org/html/2601.09372v1",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 15,
+      "url": "https://arxiv.org/abs/2601.09372",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 16,
+      "url": "https://arxiv.org/pdf/2311.08858",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 17,
+      "url": "https://arxiv.org/abs/2311.08858",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 18,
+      "url": "https://api.crossref.org/works/10.1109/SP54263.2024.00133",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 19,
+      "url": "https://costa.fdi.ucm.es/web/publications.php",
+      "title": "",
+      "accessed": "2026-12-13"
+    },
+    {
+      "id": 20,
+      "url": "https://github.com/costa-group/circom_civer",
+      "title": "",
+      "accessed": "2026-12-13"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "p": 2,
+    "m": 2,
+    "n": 0,
+    "d": 3,
+    "Q_matches": 192,
+    "profile_matches": 960
+  },
+  {
+    "p": 2,
+    "m": 2,
+    "n": 1,
+    "d": 3,
+    "Q_matches": 384,
+    "profile_matches": 1920
+  },
+  {
+    "p": 2,
+    "m": 2,
+    "n": 2,
+    "d": 3,
+    "Q_matches": 576,
+    "profile_matches": 2880
+  },
+  {
+    "p": 2,
+    "m": 2,
+    "n": 3,
+    "d": 3,
+    "Q_matches": 1152,
+    "profile_matches": 5760
+  },
+  {
+    "p": 2,
+    "m": 3,
+    "n": 2,
+    "d": 2,
+    "Q_matches": 576,
+    "profile_matches": 2880
+  },
+  {
+    "p": 3,
+    "m": 2,
+    "n": 2,
+    "d": 2,
+    "Q_matches": 5103,
+    "profile_matches": 25515
+  }
+]

@@ -1,0 +1,440 @@
+{
+  "inputs_sha256": {
+    "PROTOCOL.md": "5e5377e6e889e64bf47b2d81cb808170c6480dd62aa8d997b2d17e7ce4aab0d0",
+    "01_THEOREM.md": "5165e9d42c29be1c0b475d08edcc5abb2f8605a2e3d3dc7fdf5564bda5bb2835"
+  },
+  "reading_scope": "Selected passages on indicated pages (physical PDF, one-based), not exhaustive. Abstract history and withdrawal checks: arXiv; DOI metadata from arXiv or exact title matches in Crossref (publication locator only, no assumption of identical text). PDF title checked manually. In v1 record vs is restricted to the selected version; see v2 for full history.",
+  "records": [
+    {
+      "title": "A tight bound on the collection of edges in MSTs of induced subgraphs",
+      "vs": [
+        "1"
+      ],
+      "wd": false,
+      "doi": [
+        "10.48550/arXiv.0705.2439"
+      ],
+      "path": "0705.2439v1.pdf",
+      "url": "https://arxiv.org/pdf/0705.2439v1",
+      "version": "0705.2439v1",
+      "sha256": "6f19abffe5b83e6e620b35641f37bb455b0e99234f92bc2168950e2f81f59321",
+      "size": 132302,
+      "retrieved": "2026-12-13T22:50:32.207562+00:00",
+      "n": 10,
+      "crossref": [
+        {
+          "title": [
+            "A tight bound on the collection of edges in MSTs of induced subgraphs"
+          ],
+          "DOI": "10.1016/j.jctb.2008.08.008",
+          "published": {
+            "date-parts": [
+              [
+                2009,
+                3
+              ]
+            ]
+          }
+        }
+      ],
+      "scope_pdf_extracts": "2–4",
+      "id": 1,
+      "abs_url": "https://arxiv.org/abs/0705.2439"
+    },
+    {
+      "title": "Optimal Exact-Regenerating Codes for Distributed Storage at the MSR and MBR Points via a Product-Matrix Construction",
+      "vs": [
+        "1",
+        "2"
+      ],
+      "wd": false,
+      "doi": [
+        "10.1109/TIT.2011.2159049",
+        "10.48550/arXiv.1005.4178"
+      ],
+      "path": "1005.4178v2.pdf",
+      "url": "https://arxiv.org/pdf/1005.4178v2",
+      "version": "1005.4178v2",
+      "sha256": "5eae41de6b5ababdeda3df8335617ed61ede178e7dfee85420dfe91222249fa6",
+      "size": 365549,
+      "retrieved": "2026-12-13T22:50:32.689734+00:00",
+      "n": 20,
+      "scope_pdf_extracts": "7–8,16,18–19",
+      "id": 2,
+      "abs_url": "https://arxiv.org/abs/1005.4178"
+    },
+    {
+      "title": "Efficient Computation of Representative Sets with Applications in Parameterized and Exact Algorithms",
+      "vs": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "wd": false,
+      "doi": [
+        "10.48550/arXiv.1304.4626"
+      ],
+      "path": "1304.4626v4.pdf",
+      "url": "https://arxiv.org/pdf/1304.4626v4",
+      "version": "1304.4626v4",
+      "sha256": "e062f769765620e8512b60479e5363c69bd3b2c500d0f4c7de9e8f0241efe520",
+      "size": 999732,
+      "retrieved": "2026-12-13T22:50:32.405011+00:00",
+      "n": 61,
+      "crossref": [
+        {
+          "title": [
+            "Efficient Computation of Representative Sets with Applications in Parameterized and Exact Algorithms"
+          ],
+          "DOI": "10.1137/1.9781611973402.10",
+          "published": {
+            "date-parts": [
+              [
+                2013,
+                12,
+                18
+              ]
+            ]
+          }
+        }
+      ],
+      "scope_pdf_extracts": "9,12–13",
+      "id": 3,
+      "abs_url": "https://arxiv.org/abs/1304.4626"
+    },
+    {
+      "title": "Representative set statements for delta-matroids and the Mader delta-matroid",
+      "vs": [
+        "1",
+        "2"
+      ],
+      "wd": false,
+      "doi": [
+        "10.48550/arXiv.2306.03605"
+      ],
+      "path": "2306.03605v2.pdf",
+      "url": "https://arxiv.org/pdf/2306.03605v2",
+      "version": "2306.03605v2",
+      "sha256": "26730a03831dd8a8005e39d15cf679b5b1b7a9f7cfd3d95cdad48085139cb059",
+      "size": 755697,
+      "retrieved": "2026-12-13T22:50:32.356663+00:00",
+      "n": 36,
+      "crossref": [
+        {
+          "title": [
+            "Representative set statements for delta-matroids and the Mader delta-matroid"
+          ],
+          "DOI": "10.1137/1.9781611977912.31",
+          "published": {
+            "date-parts": [
+              [
+                2024,
+                1
+              ]
+            ]
+          }
+        }
+      ],
+      "scope_pdf_extracts": "12–13",
+      "id": 4,
+      "abs_url": "https://arxiv.org/abs/2306.03605"
+    },
+    {
+      "title": "Bar-and-joint rigidity on the moment curve coincides with cofactor rigidity on a conic",
+      "vs": [
+        "1",
+        "2"
+      ],
+      "wd": false,
+      "doi": [
+        "10.48550/arXiv.2106.08923",
+        "10.5070/C63160428"
+      ],
+      "path": "2106.08923v2.pdf",
+      "url": "https://arxiv.org/pdf/2106.08923v2",
+      "version": "2106.08923v2",
+      "sha256": "2b315f39fbfb2c8e12b582faad151063ec94579b2aa705a3028bf6eaf929e3c6",
+      "size": 209277,
+      "retrieved": "2026-12-13T22:50:34.293956+00:00",
+      "n": 15,
+      "scope_pdf_extracts": "1,3,6",
+      "id": 5,
+      "abs_url": "https://arxiv.org/abs/2106.08923"
+    },
+    {
+      "title": "Combinatorics in the exterior algebra and the Bollob\\'{a}s Two Families Theorem",
+      "vs": [
+        "1",
+        "2"
+      ],
+      "wd": false,
+      "doi": [
+        "10.1112/jlms.12484",
+        "10.48550/arXiv.1907.06019"
+      ],
+      "path": "1907.06019v2.pdf",
+      "url": "https://arxiv.org/pdf/1907.06019v2",
+      "version": "1907.06019v2",
+      "sha256": "a2fcea0e7d14c1f5efb3c9d4d2b16a833e3e9c511de153892ff8aa1c4a100b55",
+      "size": 403841,
+      "retrieved": "2026-12-13T22:50:36.291574+00:00",
+      "n": 29,
+      "scope_pdf_extracts": "19–20",
+      "id": 6,
+      "abs_url": "https://arxiv.org/abs/1907.06019"
+    },
+    {
+      "title": "Visible Rank and Codes with Locality",
+      "vs": [
+        "1",
+        "2"
+      ],
+      "wd": false,
+      "doi": [
+        "10.48550/arXiv.2108.12687"
+      ],
+      "path": "2108.12687v2.pdf",
+      "url": "https://arxiv.org/pdf/2108.12687v2",
+      "version": "2108.12687v2",
+      "sha256": "befd375f261b1c75ba7b156c1315e345a89b0424889585affe789c111840352c",
+      "size": 263610,
+      "retrieved": "2026-12-13T22:50:37.104627+00:00",
+      "n": 22,
+      "scope_pdf_extracts": "3,9–10",
+      "id": 7,
+      "abs_url": "https://arxiv.org/abs/2108.12687"
+    },
+    {
+      "title": "Novel Repair-by-Transfer Codes and Systematic Exact-MBR Codes with Lower Complexities and Smaller Field Sizes",
+      "vs": [
+        "1"
+      ],
+      "wd": false,
+      "doi": [
+        "10.48550/arXiv.1309.3752"
+      ],
+      "path": "1309.3752v1.pdf",
+      "url": "https://arxiv.org/pdf/1309.3752v1",
+      "version": "1309.3752v1",
+      "sha256": "db4549995676389d55e7e97abe494f8fde9094409f0adb7f867cd9f4680b98ac",
+      "size": 418322,
+      "retrieved": "2026-12-13T22:50:40.692637+00:00",
+      "n": 14,
+      "crossref": [
+        {
+          "title": [
+            "Novel Repair-by-Transfer Codes and Systematic Exact-MBR Codes with Lower Complexities and Smaller Field Sizes"
+          ],
+          "DOI": "10.1109/tpds.2013.2297109",
+          "published": {
+            "date-parts": [
+              [
+                2014,
+                12
+              ]
+            ]
+          }
+        }
+      ],
+      "scope_pdf_extracts": "4–7,13",
+      "id": 8,
+      "abs_url": "https://arxiv.org/abs/1309.3752"
+    },
+    {
+      "title": "Rigidity matroids and linear algebraic matroids with applications to matrix completion and tensor codes",
+      "vs": [
+        "1",
+        "2"
+      ],
+      "wd": false,
+      "doi": [
+        "10.48550/arXiv.2405.00778"
+      ],
+      "path": "2405.00778v2.pdf",
+      "url": "https://arxiv.org/pdf/2405.00778v2",
+      "version": "2405.00778v2",
+      "sha256": "eec1f095409ebfe765b0a09cb8e96b975006073d9e41f99850d83954afef9121",
+      "size": 559307,
+      "retrieved": "2026-12-13T22:50:42.504920+00:00",
+      "n": 23,
+      "crossref": [
+        {
+          "title": [
+            "Rigidity Matroids and Linear Algebraic Matroids with Applications to Matrix Completion and Tensor Codes"
+          ],
+          "DOI": "10.1007/s00493-026-00208-z",
+          "published": {
+            "date-parts": [
+              [
+                2026,
+                3,
+                20
+              ]
+            ]
+          }
+        }
+      ],
+      "scope_pdf_extracts": "2,6–8",
+      "id": 9,
+      "abs_url": "https://arxiv.org/abs/2405.00778"
+    },
+    {
+      "title": "Multilinear Algebra for Minimum Storage Regenerating Codes",
+      "vs": [
+        "1"
+      ],
+      "wd": false,
+      "doi": [
+        "10.1007/s00200-021-00526-3",
+        "10.48550/arXiv.2006.16998"
+      ],
+      "path": "2006.16998v1.pdf",
+      "url": "https://arxiv.org/pdf/2006.16998v1",
+      "version": "2006.16998v1",
+      "sha256": "e53e0a96c4798ef1bfa8f912ed9bd8ecb9891b0d065db98e2e574fe241899aac",
+      "size": 493294,
+      "retrieved": "2026-12-13T22:50:42.926687+00:00",
+      "n": 36,
+      "scope_pdf_extracts": "3,8,22,29",
+      "id": 10,
+      "abs_url": "https://arxiv.org/abs/2006.16998"
+    },
+    {
+      "title": "Solving weighted and counting variants of connectivity problems parameterized by treewidth deterministically in single exponential time",
+      "vs": [
+        "1"
+      ],
+      "wd": false,
+      "doi": [
+        "10.48550/arXiv.1211.1505"
+      ],
+      "path": "1211.1505v1.pdf",
+      "url": "https://arxiv.org/pdf/1211.1505v1",
+      "version": "1211.1505v1",
+      "sha256": "26a214e72d440e11c83e8d062a22456bda5b6e8050e4321a5d2772c6b929065a",
+      "size": 401294,
+      "retrieved": "2026-12-13T22:50:45.402655+00:00",
+      "n": 36,
+      "scope_pdf_extracts": "18–20,33–34",
+      "id": 11,
+      "abs_url": "https://arxiv.org/abs/1211.1505"
+    },
+    {
+      "title": "A family of optimal locally recoverable codes",
+      "vs": [
+        "1",
+        "2"
+      ],
+      "wd": false,
+      "doi": [
+        "10.1109/TIT.2014.2321280",
+        "10.48550/arXiv.1311.3284"
+      ],
+      "path": "1311.3284v2.pdf",
+      "url": "https://arxiv.org/pdf/1311.3284v2",
+      "version": "1311.3284v2",
+      "sha256": "843e9c27155f163bb7c25187d8ea2efea5170ad208aaf3c33e43cd50c3bbae79",
+      "size": 283922,
+      "retrieved": "2026-12-13T22:52:13.579781+00:00",
+      "n": 16,
+      "scope_pdf_extracts": "4–5",
+      "id": 12,
+      "abs_url": "https://arxiv.org/abs/1311.3284"
+    },
+    {
+      "title": "Constructions of Locally Recoverable Codes which are Optimal",
+      "vs": [
+        "1",
+        "2"
+      ],
+      "wd": false,
+      "doi": [
+        "10.1109/TIT.2019.2939464",
+        "10.48550/arXiv.1806.11492"
+      ],
+      "path": "1806.11492v2.pdf",
+      "url": "https://arxiv.org/pdf/1806.11492v2",
+      "version": "1806.11492v2",
+      "sha256": "1b7e9349a661f14cd5895ace7b9edd17161c3ba887efbfa3d2575b8d24b0c8a3",
+      "size": 258372,
+      "retrieved": "2026-12-13T22:52:12.975663+00:00",
+      "n": 19,
+      "scope_pdf_extracts": "2,4",
+      "id": 13,
+      "abs_url": "https://arxiv.org/abs/1806.11492"
+    },
+    {
+      "title": "Connectivity Certificate against Bounded-Degree Faults: Simpler, Better and Supporting Vertex Faults",
+      "vs": [
+        "1"
+      ],
+      "wd": false,
+      "doi": [
+        "10.48550/arXiv.2411.11054"
+      ],
+      "path": "2411.11054v1.pdf",
+      "url": "https://arxiv.org/pdf/2411.11054v1",
+      "version": "2411.11054v1",
+      "sha256": "5f70306bb61332663fd91e87cbc34fb299862b3e159324df033e185c18bcdba2",
+      "size": 561600,
+      "retrieved": "2026-12-13T22:52:13.190585+00:00",
+      "n": 11,
+      "crossref": [
+        {
+          "title": [
+            "Connectivity Certificate against Bounded-Degree Faults: Simpler, Better and Supporting Vertex Faults"
+          ],
+          "DOI": "10.1137/1.9781611978315.28",
+          "published": {
+            "date-parts": [
+              [
+                2025,
+                1
+              ]
+            ]
+          }
+        }
+      ],
+      "scope_pdf_extracts": "2–5",
+      "id": 14,
+      "abs_url": "https://arxiv.org/abs/2411.11054"
+    },
+    {
+      "title": "Representative set statements for delta-matroids and the Mader delta-matroid",
+      "vs": [
+        "1"
+      ],
+      "wd": false,
+      "doi": [
+        "10.48550/arXiv.2306.03605"
+      ],
+      "path": "2306.03605v1.pdf",
+      "url": "https://arxiv.org/pdf/2306.03605v1",
+      "version": "2306.03605v1",
+      "sha256": "ced959d4818a492a8e9ceefdd4e8b28a4a623a82f572a211537bc97baa72f07d",
+      "size": 518337,
+      "retrieved": "2026-12-13T22:52:12.739221+00:00",
+      "n": 34,
+      "crossref": [
+        {
+          "title": [
+            "Representative set statements for delta-matroids and the Mader delta-matroid"
+          ],
+          "DOI": "10.1137/1.9781611977912.31",
+          "published": {
+            "date-parts": [
+              [
+                2024,
+                1
+              ]
+            ]
+          }
+        }
+      ],
+      "scope_pdf_extracts": "12",
+      "id": 15,
+      "abs_url": "https://arxiv.org/abs/2306.03605"
+    }
+  ]
+}

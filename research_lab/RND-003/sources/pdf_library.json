@@ -1,0 +1,344 @@
+[
+  {
+    "path": "sources/Lalpha/gen.pdf",
+    "url": "https://arxiv.org/pdf/2604.21948v1",
+    "title": "Hellus, Hübl, Rechenauer — Numerical semigroups with a_e = 2g + 1 (2604.21948v1)",
+    "master_id": 6,
+    "size": 443261,
+    "sha256": "3a3ffe2dd96b82458d3d0a2d62ac1290055ea492ad971650458ab15ebf02b848",
+    "pages": 14
+  },
+  {
+    "path": "sources/Lalpha/mc.pdf",
+    "url": "https://arxiv.org/pdf/2110.08354v2",
+    "title": "V. Neiger, B. Salvy, É. Schost, G. Villard — Faster Modular Composition (2110.08354v2, 2023)",
+    "master_id": 4,
+    "size": 1475842,
+    "sha256": "85769abf1168cd97bb2e158a025ffa438c31d1a35d9f68e89cbe84b3aba7cc05",
+    "pages": 78
+  },
+  {
+    "path": "sources/Lalpha/multi.pdf",
+    "url": "https://arxiv.org/pdf/2603.24404v1",
+    "title": "Leffler — Describing Multivariate Polynomial Subalgebras Using Equations (2603.24404v1)",
+    "master_id": 7,
+    "size": 451782,
+    "sha256": "de4080e96b6f3eaee2e7459aa125e12f32216d1e249a5c4a8bfaf2696009e22a",
+    "pages": 34
+  },
+  {
+    "path": "sources/Lalpha/tb.pdf",
+    "url": "https://arxiv.org/pdf/1311.3284v2",
+    "title": "I. Tamo, A. Barg — A family of optimal locally recoverable codes (1311.3284v2, 2014)",
+    "master_id": 3,
+    "size": 283922,
+    "sha256": "843e9c27155f163bb7c25187d8ea2efea5170ad208aaf3c33e43cd50c3bbae79",
+    "pages": 16
+  },
+  {
+    "path": "sources/Lalpha/uni.pdf",
+    "url": "https://arxiv.org/pdf/2107.11916v1",
+    "title": "Grönkvist, Leffler, Torstensson, Ufnarovski — Describing subalgebras of K[x] using derivatives (2107.11916v1)",
+    "master_id": 5,
+    "size": 634674,
+    "sha256": "359152e9e24885acefc5f0cac6c681005e93cf12e621c0be4f123105fa1ecb87",
+    "pages": 162
+  },
+  {
+    "path": "sources/Lbeta/aug.pdf",
+    "url": "https://arxiv.org/pdf/1509.00279v1",
+    "title": "D. Augot, F. Levy-dit-Vehel, C. M. Ngô. Information Sets of Multiplicity Codes",
+    "master_id": null,
+    "size": 124389,
+    "sha256": "661b18ee114b74bbb2f470e18774d7e9fe9ae7f94a491333c75aa43256f13114",
+    "pages": 6
+  },
+  {
+    "path": "sources/Lbeta/bw.pdf",
+    "url": "https://arxiv.org/pdf/1112.0283v1",
+    "title": "J. Berg, M. Wakefield. Skeleton Simplicial Evaluation Codes",
+    "master_id": 10,
+    "size": 374530,
+    "sha256": "9122564a0d28721e295e501a22ca8bb6de801f86d195424a80b296db9259887c",
+    "pages": 16
+  },
+  {
+    "path": "sources/Lbeta/coh.pdf",
+    "url": "https://arxiv.org/pdf/2605.31269v1",
+    "title": "T. Barlag, N. Fröhlich, M. Hannula, P. G. Kolaitis, J. Kontinen, A. Meier, J. Väänänen. Aspects of Coherence in Dependence Logic",
+    "master_id": 17,
+    "size": 672920,
+    "sha256": "3bd2d4587a1624815e606d50ceb99560a65238df08bcdbb4030fc5491473dad0",
+    "pages": 17
+  },
+  {
+    "path": "sources/Lbeta/cox.pdf",
+    "url": "https://arxiv.org/pdf/1704.07083v1",
+    "title": "N. Coxon. Fast systematic encoding of multiplicity codes",
+    "master_id": 9,
+    "size": 339300,
+    "sha256": "1d98273f56d8f94eba0a7622a6c01fdf5b5406eee5b704d14563e4107b094c5c",
+    "pages": 24
+  },
+  {
+    "path": "sources/Lbeta/crt.pdf",
+    "url": "https://arxiv.org/pdf/1807.11515v2",
+    "title": "K. Anders, A. S. Crans, B. Foster-Greenwood, B. Mellor, J. Tymoczko. Graphs admitting only constant splines",
+    "master_id": 12,
+    "size": 369217,
+    "sha256": "aec23dcb800e63054275bda2b34eaa316e9f6c852c87d17ccf0ceb4e11fabce1",
+    "pages": 19
+  },
+  {
+    "path": "sources/Lbeta/derived.pdf",
+    "url": "https://arxiv.org/pdf/1709.05376v1",
+    "title": "C. Engels, A. Behrend, S. Brass. A Rule-Based Approach to Analyzing Database Schema Objects with Datalog",
+    "master_id": null,
+    "size": 403352,
+    "sha256": "982fe7be5a5ec271d19310481c898d685673e62c39871d0afaafab4ea58f71a4",
+    "pages": 15
+  },
+  {
+    "path": "sources/Lbeta/fd.pdf",
+    "url": "https://web.cs.ucla.edu/~zaniolo/papers/tods81.PDF",
+    "title": "C. Zaniolo, M. A. Melkanoff. On the Design of Relational Database Schemata",
+    "master_id": null,
+    "size": 3431181,
+    "sha256": "d602226f641121eed3de4f190de3ce7301401564ad17602dab64f2ae1a35f63d",
+    "pages": 47
+  },
+  {
+    "path": "sources/Lbeta/feti.pdf",
+    "url": "https://www.numa.uni-linz.ac.at/publications/List/2013/2013-03.pdf",
+    "title": "C. Hofreither, U. Langer, C. Pechstein. BEM-based Finite Element Tearing and Interconnecting Methods",
+    "master_id": null,
+    "size": 772880,
+    "sha256": "5383bc6f21b222b95018920dc126af8b61873ae920f20ca04499af18d3a67323",
+    "pages": 25
+  },
+  {
+    "path": "sources/Lbeta/fetij.pdf",
+    "url": "https://etna.ricam.oeaw.ac.at/vol.44.2015/pp230-249.dir/pp230-249.pdf",
+    "title": "C. Hofreither, U. Langer, C. Pechstein. BEM-based Finite Element Tearing and Interconnecting Methods",
+    "master_id": 13,
+    "size": 397257,
+    "sha256": "34967ab29c7e0daab8edf0a2324f6ff7f07041ee721a3016af7b8e3acd34fd14",
+    "pages": 20
+  },
+  {
+    "path": "sources/Lbeta/gk.pdf",
+    "url": "https://arxiv.org/pdf/1206.1282v3",
+    "title": "V. M. Prabhakaran, M. M. Prabhakaran. Assisted Common Information with an Application to Secure Two-Party Sampling",
+    "master_id": 18,
+    "size": 1231327,
+    "sha256": "63c8254cc3fa3a5b5d362c94d4855352c52cab9e6c65bbb6e6fcafe810074700",
+    "pages": 26
+  },
+  {
+    "path": "sources/Lbeta/kmm.pdf",
+    "url": "http://www.math.clemson.edu/~keyj/Key/KMM2_elsRR.pdf",
+    "title": "J. D. Key, T. P. McDonough, V. C. Mavron. Information sets and partial permutation decoding for codes from finite geometries",
+    "master_id": 8,
+    "size": 228844,
+    "sha256": "c40721915cc74d4bbb61b7a972c6b806a1fce623352c39e112b9e4b787c9f6f0",
+    "pages": 17
+  },
+  {
+    "path": "sources/Lbeta/li.pdf",
+    "url": "https://arxiv.org/pdf/1102.2471v3",
+    "title": "Z. Li, S. Zhang, T. Dong. Finite Sets of Affine Points with Unique Associated Monomial Order Quotient Bases",
+    "master_id": null,
+    "size": 184932,
+    "sha256": "67032c247b8d7ca9d525199623de05a470ebc0201b91e2fe335b73c385130db2",
+    "pages": 12
+  },
+  {
+    "path": "sources/Lbeta/olive.pdf",
+    "url": "https://arxiv.org/pdf/1210.4661v1",
+    "title": "J. N. Oliveira. Functions as types or the “Hoare logic” of functional dependencies",
+    "master_id": 15,
+    "size": 268097,
+    "sha256": "8f8c15e478abd66fd38d5e3bc0428d447df9c0f4840b32528949eb397275a35f",
+    "pages": 17
+  },
+  {
+    "path": "sources/Lbeta/polar.pdf",
+    "url": "https://personal.math.vt.edu/gmatthews/Polar_decreasing.pdf",
+    "title": "E. Camps, H. H. López, G. L. Matthews, E. Sarmiento. Polar Decreasing Monomial-Cartesian Codes",
+    "master_id": null,
+    "size": 376767,
+    "sha256": "247e515e75aeb5a9208e1a31f9cdc268d680d30f7d7b1128668bbec281852c1a",
+    "pages": 11
+  },
+  {
+    "path": "sources/Lbeta/rel.pdf",
+    "url": "https://arxiv.org/pdf/2009.09488v1",
+    "title": "A. Atserias, P. G. Kolaitis. Consistency, Acyclicity, and Positive Semirings",
+    "master_id": 14,
+    "size": 421288,
+    "sha256": "6342a9ae39f56f827666106545c32035d6dfcb347efc1f1d2bfda346722ccdd4",
+    "pages": 39
+  },
+  {
+    "path": "sources/Lbeta/spl.pdf",
+    "url": "https://arxiv.org/pdf/1306.0801v2",
+    "title": "S. Gilbert, S. Polster, J. Tymoczko. Generalized splines on arbitrary graphs",
+    "master_id": null,
+    "size": 350964,
+    "sha256": "c8dfdfbad397540a3bf6e849b20b5a8344e1a6e065480ed50e8000f65e28a327",
+    "pages": 26
+  },
+  {
+    "path": "sources/Lbeta/spljournal.pdf",
+    "url": "https://msp.org/pjm/2016/281-2/pjm-v281-n2-p03-p.pdf",
+    "title": "S. Gilbert, J. Tymoczko, S. Viel. Generalized Splines on Arbitrary Graphs",
+    "master_id": 11,
+    "size": 469314,
+    "sha256": "f0ccb73289754f7a6c3e458a68065361f7fc64ecbb4931ae7005699eaeea2acc",
+    "pages": 36
+  },
+  {
+    "path": "sources/Lbeta/two.pdf",
+    "url": "https://arxiv.org/pdf/2006.06953v2",
+    "title": "A. Haak, A. Meier, F. Müller, H. Vollmer. Enumerating Teams in First-Order Team Logics",
+    "master_id": 16,
+    "size": 571990,
+    "sha256": "72a04297ec1d405de36654a6114466349baa3d34517cc91f0d20f23c3c692f92",
+    "pages": 15
+  },
+  {
+    "path": "sources/Lbeta/vldb.pdf",
+    "url": "https://homepages.inf.ed.ac.uk/wenfei/papers/vldb08.pdf",
+    "title": "W. Fan, S. Ma, Y. Hu, J. Liu, Y. Wu. Propagating Functional Dependencies with Conditions",
+    "master_id": null,
+    "size": 260789,
+    "sha256": "ea9cfeb1fd56220460efd7d456bdacbc9c1b12d2dfb09cc98d93c81fa8f6fdba",
+    "pages": 12
+  },
+  {
+    "path": "sources/Lgamma/bez.pdf",
+    "url": "https://www.kybernetika.cz/content/1987/1/44/paper.pdf",
+    "title": "G. Gentili, D. Struppa — Minimal degree solutions of polynomial equations (Kybernetika 23, 1987, № 1)",
+    "master_id": 25,
+    "size": 556996,
+    "sha256": "7c0f7b05b5d5e1ead880b606ba193acda364d418f99116dae61d1b68bf727dac",
+    "pages": 10
+  },
+  {
+    "path": "sources/Lgamma/blv.pdf",
+    "url": "https://cs.uwaterloo.ca/~glabahn/Papers/popovform2006.pdf",
+    "title": "B. Beckermann, G. Labahn, G. Villard — Normal forms for general polynomial matrices (J. Symbolic Computation 41, 2006, 708–737, DOI 10.1016/j.jsc.2006.02.001)",
+    "master_id": 22,
+    "size": 491561,
+    "sha256": "0e1cf247d9d84aad14e308327ddc2f1e1ce832d859ad3008a67fcf405163cf78",
+    "pages": 30
+  },
+  {
+    "path": "sources/Lgamma/mc.pdf",
+    "url": "https://arxiv.org/pdf/2110.08354v2",
+    "title": "V. Neiger, B. Salvy, É. Schost, G. Villard — Faster Modular Composition (2110.08354v2)",
+    "master_id": 4,
+    "size": 1475842,
+    "sha256": "85769abf1168cd97bb2e158a025ffa438c31d1a35d9f68e89cbe84b3aba7cc05",
+    "pages": 78
+  },
+  {
+    "path": "sources/Lgamma/mem.pdf",
+    "url": "https://arxiv.org/pdf/1211.5096v1",
+    "title": "M. Andersson, E. Wulcan — On the effective membership problem for polynomial ideals (1211.5096v1)",
+    "master_id": 26,
+    "size": 282050,
+    "sha256": "0c7acf31233f8883746ac786df0eeb576f56eea04fa5a4dec9b936de41ff2a27",
+    "pages": 17
+  },
+  {
+    "path": "sources/Lgamma/nrs.pdf",
+    "url": "https://arxiv.org/pdf/2003.12468v2",
+    "title": "V. Neiger, J. Rosenkilde, G. Solomatov — Generic Bivariate Multi-point Evaluation, Interpolation and Modular Composition with Precomputation (2003.12468v2, ISSAC 2020)",
+    "master_id": 23,
+    "size": 834002,
+    "sha256": "9fdce743a5183f544df2e2d640e30e6eb2cf2c647b6d89b04aea5faa21cdb488",
+    "pages": 8
+  },
+  {
+    "path": "sources/Lgamma/ns.pdf",
+    "url": "https://arxiv.org/pdf/2611.07280v1",
+    "title": "S. Riis — Degree profiles of uniform polynomial consequences: Linear lower bounds for Nullstellensatz and Polynomial Calculus (2611.07280v1, препринт)",
+    "master_id": 27,
+    "size": 789476,
+    "sha256": "3c8e30656bb0311ca449d5b226847db0b67a3d3e4beba5f0668fba122da88246",
+    "pages": 78
+  },
+  {
+    "path": "sources/Lgamma/vil.pdf",
+    "url": "https://perso.ens-lyon.fr/gilles.villard/BIBLIOGRAPHIE/PDF/vil23.pdf",
+    "title": "G. Villard — Elimination ideal and bivariate resultant over finite fields (ISSAC 2023)",
+    "master_id": 24,
+    "size": 554688,
+    "sha256": "64bdac928c8512a21d4dbc0c2ef5d16a0c0b34b6c62f5e7fefeaebf1f681939e",
+    "pages": 9
+  },
+  {
+    "path": "sources/bs.pdf",
+    "url": "https://www.kybernetika.cz/content/1987/5/360/paper.pdf",
+    "title": "E. Ballico, D. C. Struppa. Minimal degree solutions for the Bezout equation, Kybernetika 23 (1987), 360–364; Theorem 7, PDF pp. 3–4",
+    "master_id": 28,
+    "size": 259870,
+    "sha256": "73250165b7b29dc0d6f3af17fda63020d93823971a6d3052d1b51d84f4d56fa3",
+    "pages": 5
+  },
+  {
+    "path": "sources/gj.pdf",
+    "url": "https://arxiv.org/pdf/1906.00231v2",
+    "title": "André Galligo and Zbigniew Jelonek, Elimination ideals and Bézout relations (2020), PDF pp. 1–2, 5; supplementary comparison",
+    "master_id": null,
+    "size": 109085,
+    "sha256": "41cd60918b1b607a63f7404219516b41daed44a357ff34f5bf1f92040c8ff05d",
+    "pages": 5
+  },
+  {
+    "path": "sources/newton.pdf",
+    "url": "https://neidinger.net/SIAMRevMultiPolyInt.pdf",
+    "title": "R. D. Neidinger. Multivariate Polynomial Interpolation in Newton Forms, SIAM Review 61(2), 361–381 (2019), Definition 1, PDF p. 5",
+    "master_id": 2,
+    "size": 466043,
+    "sha256": "bba48f5732dff461aefd1b997f0d6a8a45b0831ec9a845eab3c46cadec764926",
+    "pages": 21
+  },
+  {
+    "path": "sources/nss.pdf",
+    "url": "https://arxiv.org/pdf/2601.17422v2",
+    "title": "V. Neiger, B. Salvy, É. Schost, G. Villard. Faster modular composition using two relation matrices (2026), Theorem 1.1, p. 2",
+    "master_id": 20,
+    "size": 619101,
+    "sha256": "65c955c35d82b77ef013a03537f782a3b515e1625ce19a1aa8c96557c8cd7095",
+    "pages": 10
+  },
+  {
+    "path": "sources/prv.pdf",
+    "url": "https://arxiv.org/pdf/math/0202081v1",
+    "title": "T. Panov, N. Ray, R. Vogt. Colimits, Stanley-Reisner algebras, and loop spaces (2002), §4, eq. (4.7), PDF p. 12",
+    "master_id": 1,
+    "size": 323846,
+    "sha256": "d34934de16f01c9cd13ba19a521a3c86f4247a495a2e569045485f163ebbc551",
+    "pages": 26
+  },
+  {
+    "path": "sources/short.pdf",
+    "url": "https://thibautverron.github.io/doc/2023-shortrep.pdf",
+    "title": "C. Hofstadler, T. Verron. Short proofs of ideal membership, §2, pp. 1–2 and Corollary 3.8",
+    "master_id": 21,
+    "size": 653476,
+    "sha256": "c951679fdea3cff4daed1369b1b6f92b999a629ab2bccd64acde3f97ee383928",
+    "pages": 9
+  },
+  {
+    "path": "sources/som.pdf",
+    "url": "https://arxiv.org/pdf/alg-geom/9710003v1",
+    "title": "Martín Sombra. A Sparse Effective Nullstellensatz (1997), pp. 2–3, Theorems 2–3",
+    "master_id": 19,
+    "size": 279492,
+    "sha256": "3bd3bf47ec5dc6f6fc3c5369bb2e394292c178abc16a1c203efc4368de6a4545",
+    "pages": 24
+  }
+]

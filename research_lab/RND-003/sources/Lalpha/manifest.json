@@ -1,0 +1,165 @@
+{
+  "inputs": {
+    "groups/A.md": "c5fdfecea7ef23dc1c30f69a45d46bff644f505dc7eb9587237e05b5737fec40",
+    "MISSION.md": "6707438f696de2365fd253d6973c908825e0fe7d119098f057d647b09fedb7e4",
+    "../RND-002/groups/L2.md": "2517ee5ead4386bb5cf1dc6558ccb017889a9598f265b3ffe5e9b11dc360a4b1"
+  },
+  "sources": [
+    {
+      "url": "https://arxiv.org/pdf/1311.3284v2",
+      "actual": "https://arxiv.org/pdf/1311.3284v2",
+      "utc": "2026-12-14T08:42:43.275953+00:00",
+      "bytes": 283922,
+      "sha256": "843e9c27155f163bb7c25187d8ea2efea5170ad208aaf3c33e43cd50c3bbae79",
+      "status": 200,
+      "version": "1311.3284v2",
+      "file": "tb.pdf",
+      "pages": 16,
+      "title": "I. Tamo, A. Barg — A family of optimal locally recoverable codes (1311.3284v2, 2014)",
+      "number": 1,
+      "reading": "§III, Prop. 3.2, Thm 3.3 (12), замечания, (13)–(15), Prop. 3.5 и Cor. 3.6, PDF 4–7; приложение к Thm 2.1, PDF 15",
+      "quote_pdf_page": 6,
+      "excerpt": "tb.excerpt.txt",
+      "excerpt_sha256": "5f66272992e8e8cc2c4ac0895297d0ae1d66b325b25a7df56fbb003634c755e6",
+      "key": "tb",
+      "arxiv_history": "tb.html",
+      "arxiv_history_sha256": "aea3b987e40617f1c94a277963bfbcfb4963f131446eff15bf983e97605dfba1"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2110.08354v2",
+      "actual": "https://arxiv.org/pdf/2110.08354v2",
+      "utc": "2026-12-14T08:42:48.093225+00:00",
+      "bytes": 1475842,
+      "sha256": "85769abf1168cd97bb2e158a025ffa438c31d1a35d9f68e89cbe84b3aba7cc05",
+      "status": 200,
+      "version": "2110.08354v2",
+      "file": "mc.pdf",
+      "pages": 78,
+      "title": "V. Neiger, B. Salvy, É. Schost, G. Villard — Faster Modular Composition (2110.08354v2, 2023)",
+      "number": 2,
+      "reading": "§1.4.2 PDF 8; §4.1.1–4.1.4, Prop. 4.1, Lem. 4.2, Cor. 4.3 PDF 24–26; §5.2.1 (19) PDF 31; §6.1–6.2, Alg. 6.1 (условия) PDF 36–38; библиография PDF 78",
+      "quote_pdf_page": 8,
+      "excerpt": "mc.excerpt.txt",
+      "excerpt_sha256": "10fcca58d1ea555eff55b9ab99a61512d1da8c40286e8b3095a9ea4df2275ad6",
+      "key": "mc",
+      "arxiv_history": "mc.html",
+      "arxiv_history_sha256": "03619997822df60c0284143c1ccb153620d1682a45fae9e9894f766c73c89b14"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2107.11916v1",
+      "actual": "https://arxiv.org/pdf/2107.11916v1",
+      "version": "2107.11916v1",
+      "sha256": "359152e9e24885acefc5f0cac6c681005e93cf12e621c0be4f123105fa1ecb87",
+      "pages": 162,
+      "bytes": 634674,
+      "utc": "2026-12-13T22:50:42.140773+00:00",
+      "file": "uni.pdf",
+      "title": "Grönkvist, Leffler, Torstensson, Ufnarovski — Describing subalgebras of K[x] using derivatives (2107.11916v1)",
+      "arxiv_history": "../RND-002/sources/L2/uni.html",
+      "arxiv_history_sha256": "b8994bb3b19dd341fee9688f31d2f27f2cd3428117abbface566e1bb2b2845a6",
+      "copied_from": "../RND-002/sources/L2/uni.pdf",
+      "number_L2": 1,
+      "number": 3,
+      "reading": "§1.1 и субдукция PDF 9,11; Thm 27 PDF 55–56; Thm 29 PDF 66–67",
+      "quote_pdf_page": 11,
+      "excerpt": "uni.excerpt.txt",
+      "excerpt_sha256": "5e2eed3398f2155f26fabdfb777804cbd33c46af4588a48def57e12dc4e93e53",
+      "key": "uni"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2604.21948v1",
+      "actual": "https://arxiv.org/pdf/2604.21948v1",
+      "version": "2604.21948v1",
+      "sha256": "3a3ffe2dd96b82458d3d0a2d62ac1290055ea492ad971650458ab15ebf02b848",
+      "pages": 14,
+      "bytes": 443261,
+      "utc": "2026-12-13T22:50:42.678337+00:00",
+      "file": "gen.pdf",
+      "title": "Hellus, Hübl, Rechenauer — Numerical semigroups with a_e = 2g + 1 (2604.21948v1)",
+      "arxiv_history": "../RND-002/sources/L2/gen.html",
+      "arxiv_history_sha256": "dde36d03aaf9d494371d5f8c7309ba5ba9ea2557e89da6a12995335408c17f5a",
+      "copied_from": "../RND-002/sources/L2/gen.pdf",
+      "number_L2": 2,
+      "number": 4,
+      "reading": "§2 Lem. 2.1 и Prop. 2.2 PDF 2–3; определение после Cor. 2.6 PDF 4",
+      "quote_pdf_page": 4,
+      "excerpt": "gen.excerpt.txt",
+      "excerpt_sha256": "1d5fe972a39ed8f64ce48f382e515c09a29cc3dd02223f273d65b52d4a167f36",
+      "key": "gen"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2603.24404v1",
+      "actual": "https://arxiv.org/pdf/2603.24404v1",
+      "version": "2603.24404v1",
+      "sha256": "de4080e96b6f3eaee2e7459aa125e12f32216d1e249a5c4a8bfaf2696009e22a",
+      "pages": 34,
+      "bytes": 451782,
+      "utc": "2026-12-13T22:50:41.436302+00:00",
+      "file": "multi.pdf",
+      "title": "Leffler — Describing Multivariate Polynomial Subalgebras Using Equations (2603.24404v1)",
+      "arxiv_history": "../RND-002/sources/L2/multi.html",
+      "arxiv_history_sha256": "130ba3226efe5401cf24d8ea9f31707fa4ac2259ed8f58e06da07280e3764d85",
+      "copied_from": "../RND-002/sources/L2/multi.pdf",
+      "number_L2": 4,
+      "number": 5,
+      "reading": "Предпосылки PDF 2; §3.6 Thm 3.14 и доказательство PDF 10–11",
+      "quote_pdf_page": 10,
+      "excerpt": "multi.excerpt.txt",
+      "excerpt_sha256": "837a431a6f36d6601c7df89c12bd50ff018117cc3fef445665aff5af7dec83b6",
+      "key": "multi"
+    }
+  ],
+  "history": {
+    "tb": {
+      "url": "https://arxiv.org/abs/1311.3284",
+      "actual": "https://arxiv.org/abs/1311.3284",
+      "utc": "2026-12-14T08:42:11.619562+00:00",
+      "bytes": 42327,
+      "sha256": "aea3b987e40617f1c94a277963bfbcfb4963f131446eff15bf983e97605dfba1",
+      "status": 200,
+      "file": "tb.html"
+    },
+    "mc": {
+      "url": "https://arxiv.org/abs/2110.08354",
+      "actual": "https://arxiv.org/abs/2110.08354",
+      "utc": "2026-12-14T08:42:14.646296+00:00",
+      "bytes": 40471,
+      "sha256": "03619997822df60c0284143c1ccb153620d1682a45fae9e9894f766c73c89b14",
+      "status": 200,
+      "file": "mc.html"
+    }
+  },
+  "failures": [
+    [
+      "https://backend.orbit.dtu.dk/ws/portalfiles/portal/395361310/Faster_List_Decoding_of_AG_Codes.pdf",
+      "HTTP Error 403: Forbidden"
+    ],
+    [
+      "https://backend.orbit.dtu.dk/ws/portalfiles/portal/118654468/2014_dcc_multi.pdf",
+      "HTTP Error 403: Forbidden"
+    ],
+    [
+      "https://www.math.uci.edu/~nckaplan/research_files/kaplancountingsemigroups.pdf",
+      "Remote end closed connection without response"
+    ],
+    [
+      "https://repositorio.ufmg.br/server/api/core/bitstreams/a02b3e0d-6e14-4b65-92c1-aed8863daed7/content",
+      "Нет сигнатуры PDF; не использован."
+    ]
+  ],
+  "scope": "Постраничное извлечение pypdf; прочитаны места reading, страницы PDF с единицы. История arXiv tb, mc получена перед PDF; uni, gen, multi — сверены по локальному снимку L2, без нового сетевого обращения. Предупреждения CFF: извлечение отдельных символов ненадёжно. Локаторы копий и входов относительно RND-003, имена сохранённых файлов относительно sources/Lalpha.",
+  "search_topics": [
+    "алгебры разбиений LRC и хорошие многочлены",
+    "Apéry systems, вычисление базиса модулей функций",
+    "weak Popov, row reduction",
+    "инварианты аффинных групп",
+    "обратная модулярная композиция и идеалы отношений",
+    "минимальные степени представлений в идеале с двумя образующими, syzygies",
+    "полугруппы, формула Selmer",
+    "взвешенное деление и корни на слоях"
+  ],
+  "ledger_sha256": "bb08fa76912e9929cc0f9658f0e89ae3ab43e5289ac0d34265683d45ef3d0fba",
+  "report_sha256": "ff185907035a947060d466ed32142652a8b0650e8adc569f82a842e6778f6a53",
+  "file_count_pdf": 5,
+  "total_pages": 304
+}
