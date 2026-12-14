@@ -1,0 +1,155 @@
+{
+  "scope": "RND-006 parallel. Files relative to this manifest. Locators: one-based physical PDF pages, selected passages read, not entire text. IDs refer to local ledger. Supplement links are not additional papers.",
+  "reader": "pypdf 6.21.4; possible font encoding gaps in extracted text",
+  "pdf_count": 5,
+  "distinct_works": 4,
+  "total_pages": 63,
+  "total_bytes": 5911739,
+  "files": [
+    {
+      "file": "wilson23.pdf",
+      "url": "https://cdn.amazon.science/26/3f/333b85294f39b7215955648cb07b/partitioning-strategies-for-distributed-smt-solving.pdf",
+      "bytes": 564247,
+      "sha256": "3d9e26b64c5f49a2b2ed25a923b38f552696d2689422e13fdc48c9eb002941bb",
+      "pages": 10,
+      "retrieved_utc": "2026-12-14T12:02:15.762096+00:00",
+      "title": "Partitioning Strategies for Distributed SMT Solving",
+      "id": 1,
+      "work": "W23",
+      "version": "FMCAD 2023, Amazon Science conference PDF",
+      "authors": "Amalee Wilson; Andres Noetzli; Andrew Reynolds; Byron Cook; Cesare Tinelli; Clark Barrett",
+      "locators": [
+        "2 §II: partition validity",
+        "4–5 §IV Alg. 1, CUBE and SCATTER",
+        "5–6 §V: selection, CPU, timeout, simulation, PAR-2, Table I",
+        "7–9 §VI: portfolio budget, Figs. 4–5, Table II, multijob"
+      ],
+      "quote_pages": [
+        6,
+        5
+      ],
+      "appendix": "No separate appendix identified in this PDF"
+    },
+    {
+      "file": "barrett24.pdf",
+      "url": "https://cdn.amazon.science/6f/f7/caad699b4f369f196d43b66d0e62/smt-d-new-strategies-for-portfolio-based-smt-solving.pdf",
+      "bytes": 1473272,
+      "sha256": "6a45bc829e9981d7dc5d523de04bf76d91ca348e40263338ec0e00b9a2312e86",
+      "pages": 10,
+      "retrieved_utc": "2026-12-14T12:02:16.168304+00:00",
+      "title": "SMT-D: New Strategies for Portfolio-Based SMT Solving",
+      "id": 2,
+      "work": "B24",
+      "version": "FMCAD 2024, pp. 39–48, doi:10.34727/2024/isbn.978-3-85448-065-5_10",
+      "authors": "Clark Barrett; Pei-Wei Chen; Byron Cook; Bruno Dutertre; Robert B. Jones; Nham Le; Andrew Reynolds; Kunal Sheth; Christopher Stephens; Michael W. Whalen",
+      "locators": [
+        "3–4 §III Fig. 1, Algs. 2–3: modified search, broker",
+        "5–6 §§IV–V: guided randomization, processes, lemma filters",
+        "6–9 §VI.A–D: logics, settings, Tables I–III, Figs. 2–6"
+      ],
+      "quote_pages": [
+        5,
+        7
+      ],
+      "appendix": "No separate appendix identified in this PDF"
+    },
+    {
+      "file": "kolarik26.pdf",
+      "url": "https://link.springer.com/content/pdf/10.1007/978-3-032-22752-2_7.pdf",
+      "bytes": 1197349,
+      "sha256": "87639b31be34c95b29483f432b844c627efe241f573b4182d8e9993fb9a1ac3d",
+      "pages": 20,
+      "retrieved_utc": "2026-12-14T12:02:21.826868+00:00",
+      "title": "Parallel SMT Solving via Iterative Tree Partitioning",
+      "id": 3,
+      "work": "K26",
+      "version": "TACAS 2026, LNCS 16505, pp. 130–149, doi:10.1007/978-3-032-22752-2_7",
+      "authors": "Tomáš Kolárik; Antti E.J. Hyvärinen; Seyedmasoud Asadzadeh; Natasha Sharygina",
+      "locators": [
+        "4 §2: runtime distribution",
+        "10 §3 Alg. 5: partition tree",
+        "12 §4: node-local lemmas",
+        "13–17 §§5–6: Table 1, Figs. 1–5, solved counts and budgets",
+        "18 Data Availability Statement"
+      ],
+      "quote_pages": [
+        14,
+        17
+      ],
+      "appendix": "No separate appendix identified in this PDF",
+      "redirect_note": "Publisher redirected with transient cookie query; stable direct PDF request URL recorded, original bytes hashed."
+    },
+    {
+      "file": "wilson23arxiv.pdf",
+      "url": "https://arxiv.org/pdf/2306.05854v1",
+      "bytes": 616522,
+      "sha256": "4109266415f61c890bc105b6da4096db6a3f37ecc3d8e8716ba050bbdf981e41",
+      "pages": 9,
+      "retrieved_utc": "2026-12-14T12:02:39.212741+00:00",
+      "title": "Partitioning Strategies for Distributed SMT Solving (arXiv:2306.05854v1)",
+      "id": 4,
+      "work": "W23",
+      "version": "arXiv:2306.05854v1, 2023-06-08; same research as W23, not a replication",
+      "authors": "Amalee Wilson; Andres Noetzli; Andrew Reynolds; Byron Cook; Cesare Tinelli; Clark Barrett",
+      "locators": [
+        "1: identity and version",
+        "5: simulation and timeout",
+        "8: Fig. 5, multijob and conclusion"
+      ],
+      "quote_pages": [
+        8
+      ],
+      "appendix": "No separate appendix identified in this PDF",
+      "version_url": "https://arxiv.org/abs/2306.05854v1",
+      "history_url": "https://arxiv.org/abs/2306.05854",
+      "withdrawal_check": "No withdrawal notice on abstract page at collection"
+    },
+    {
+      "file": "shapiro26.pdf",
+      "url": "https://arxiv.org/pdf/2606.08852v2",
+      "bytes": 2060349,
+      "sha256": "15f3a128e44e7da71b3b4c35f5496ea9709839e43ce22c475df9fc9232d794a2",
+      "pages": 14,
+      "retrieved_utc": "2026-12-14T12:02:39.813925+00:00",
+      "title": "Parallel SMT Solving via Dynamic Partitioning, Core-Guided Pruning, and Backbone Detection (arXiv:2606.08852v2)",
+      "id": 5,
+      "work": "S26",
+      "version": "arXiv:2606.08852v2, 2026-08-02, FMCAD 2026 header, not verified as publisher copy",
+      "authors": "Ilana Shapiro; Sorin Lerner; Nikolaj Bjørner",
+      "locators": [
+        "2: contributions, artifact",
+        "5: conflict core and sibling resolution",
+        "6–9 §V.A–B: setup and ablations, Tables I–II, Fig. 2",
+        "10–11 Tables III–V: ablations"
+      ],
+      "quote_pages": [
+        7,
+        7
+      ],
+      "appendix": "No separate appendix identified in this PDF",
+      "version_url": "https://arxiv.org/abs/2606.08852v2",
+      "history_url": "https://arxiv.org/abs/2606.08852",
+      "withdrawal_check": "No withdrawal notice on abstract page at collection"
+    }
+  ],
+  "supplement_metadata": [
+    {
+      "id": 6,
+      "url": "https://zenodo.org/records/18330747",
+      "work": "K26",
+      "version": "v2",
+      "locator": "Files",
+      "archive": "tacas26_submission1788.zip",
+      "scope": "Metadata only: no standalone PDF identified in list. Software/data archives outside scope; not downloaded or inspected."
+    },
+    {
+      "id": 7,
+      "url": "https://zenodo.org/records/21755875",
+      "work": "S26",
+      "version": "v4",
+      "locator": "Files",
+      "archive": "FMCAD26_Artifact.tar.zst",
+      "scope": "Metadata only: no standalone PDF identified in list. Software/data archives outside scope; not downloaded or inspected."
+    }
+  ]
+}

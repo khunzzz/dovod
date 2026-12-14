@@ -1,0 +1,37 @@
+{
+  "command": [
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-v"
+  ],
+  "seed": "606013",
+  "exit": 0,
+  "stdout": "paired 0 finished\npaired 1 finished\npaired 2 finished\nstructural 0 finished\nstructural 1 finished\nstructural 2 finished\n",
+  "stderr": "test_equations (test_api.Field.test_equations) ... ok\ntest_plan (test_design.Grid.test_plan) ... ok\ntest_inventory (test_holdout.Holdout.test_inventory) ... ok\ntest_weighted_tree (test_holdout.Holdout.test_weighted_tree) ... ok\ntest_real_mini (test_meter.Gate.test_real_mini) ... ok\ntest_validity_not_equality (test_meter.Gate.test_validity_not_equality) ... ok\ntest_preliminary (test_pilot.Pilot.test_preliminary) ... ok\ntest_exception (test_primes.Primes.test_exception) ... ok\ntest_budget_and_sign (test_review.Guard.test_budget_and_sign) ... ok\ntest_interrupted (test_review.Guard.test_interrupted) ... ok\ntest_trace (test_review.Guard.test_trace) ... ok\ntest_driver (test_run.Run.test_driver) ... ok\ntest_full_standalone_driver (test_run.Run.test_full_standalone_driver) ... ok\ntest_iso (test_run.Run.test_iso) ... ok\ntest_actual_ff (test_smoke.Probe.test_actual_ff) ... ok\ntest_global_obstruction (test_systems.Systems.test_global_obstruction) ... ok\ntest_matching (test_systems.Systems.test_matching) ... ok\ntest_shapes (test_systems.Systems.test_shapes) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 7.997s\n\nOK\n",
+  "sha256": {
+    "design.py": "2345faaeb0b743fd0d744a642d18597762f09d95162ffa4b4c0f1fea46f724ad",
+    "exceptional.py": "08a22c141b156ce9766230eed22991be7b49fd47eef3f305a6c057d2e88492a6",
+    "holdout.py": "b0f861b5d65adaea925c931705f139d4c39fc0c4112e224181e1d4c230a4cb84",
+    "meter.py": "8fd544f8f91a249c9294af9c5925b8f0a496fb9becb8958a19176c62e5fe6cb6",
+    "native.py": "9b4cd5966681bf51d182016efe7b1a19e10492dfc9d1051380fc5fa5a7b7194c",
+    "pilot.py": "67e10d7ef50ede467898097f88ed91e575c6692f1b5737efca2d22ec98679faf",
+    "rules.py": "492e4df2a3784b78c771258bad01080211777f3f47fa3b17a8b31b73f8c5cade",
+    "run6.py": "932acbbb2989da4823017bd75e94385b7dc1ffbaebadc59eee0a1de922435174",
+    "smoke.py": "8442e6504bbf590fed51d30871aca50889981bee7354c0fbaed3ea623edf40f5",
+    "systems.py": "3533cf8b0bee1c29adda88dadbc09d168bf18644ae91ee88632bca34ab9781ed",
+    "tests/test_api.py": "351745c8cec3b906993ac97ed11bba51bf430ede1252ccc4b33b4dfd3f8a3a43",
+    "tests/test_design.py": "b24c8edf5a61998bacd5a444b3a4993ee1bd7bbe5063838026017b101f7bbd17",
+    "tests/test_holdout.py": "db9e7f0c6498bb95674ea8ceee500a05032f81551d09ae5d04bfcac147b941c1",
+    "tests/test_meter.py": "03a6e319b56e5740afb8e3b7046f2faf17c6219f27922deeb0f855f5bf072cef",
+    "tests/test_pilot.py": "ec589ff3ef7dd5848861b88d1acffe2db237b1f29695741bf2f8bb82411de428",
+    "tests/test_primes.py": "8c8f4a101bbc287b992c46e4c9cdfafa9baf83f74ede3bdab82a3f9f6bb61cfc",
+    "tests/test_review.py": "dc095ae20818cf24d08475f111996c80501533832154019054f35e73aee77e24",
+    "tests/test_run.py": "04406f20f20d2da3499b761a4087b160900745eb0fb4f3cde1ad6e02e688b180",
+    "tests/test_smoke.py": "ab404a232d6fcbb979ac0493d1bf11535f7bcae3d1859ed9a481169093ca0608",
+    "tests/test_systems.py": "b3fb72ff797d0a99e4a23a6c1ec5ed892d47f0cd26bbb0d4320029c7d648bdfd"
+  }
+}

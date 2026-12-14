@@ -1,0 +1,330 @@
+[
+  {
+    "n": 2,
+    "p": 5,
+    "T": 1,
+    "r": 3,
+    "inclusion": 3,
+    "difference": 3
+  },
+  {
+    "n": 2,
+    "p": 7,
+    "T": 1,
+    "r": 4,
+    "inclusion": 4,
+    "difference": 4
+  },
+  {
+    "n": 3,
+    "p": 7,
+    "T": 0,
+    "r": 5,
+    "inclusion": 1,
+    "difference": 1
+  },
+  {
+    "n": 2,
+    "p": 11,
+    "T": 1,
+    "r": 6,
+    "inclusion": 2,
+    "difference": 2
+  },
+  {
+    "n": 3,
+    "p": 11,
+    "T": 0,
+    "r": 7,
+    "inclusion": 4,
+    "difference": 4
+  },
+  {
+    "n": 4,
+    "p": 11,
+    "T": 1,
+    "r": 7,
+    "inclusion": 9,
+    "difference": 9
+  },
+  {
+    "n": 5,
+    "p": 11,
+    "T": 0,
+    "r": 8,
+    "inclusion": 7,
+    "difference": 7
+  },
+  {
+    "n": 2,
+    "p": 13,
+    "T": 1,
+    "r": 7,
+    "inclusion": 12,
+    "difference": 12
+  },
+  {
+    "n": 3,
+    "p": 13,
+    "T": 0,
+    "r": 8,
+    "inclusion": 11,
+    "difference": 11
+  },
+  {
+    "n": 4,
+    "p": 13,
+    "T": 1,
+    "r": 8,
+    "inclusion": 11,
+    "difference": 11
+  },
+  {
+    "n": 5,
+    "p": 13,
+    "T": 0,
+    "r": 9,
+    "inclusion": 9,
+    "difference": 9
+  },
+  {
+    "n": 6,
+    "p": 13,
+    "T": 1,
+    "r": 9,
+    "inclusion": 5,
+    "difference": 5
+  },
+  {
+    "n": 2,
+    "p": 17,
+    "T": 1,
+    "r": 9,
+    "inclusion": 6,
+    "difference": 6
+  },
+  {
+    "n": 3,
+    "p": 17,
+    "T": 0,
+    "r": 10,
+    "inclusion": 12,
+    "difference": 12
+  },
+  {
+    "n": 4,
+    "p": 17,
+    "T": 1,
+    "r": 10,
+    "inclusion": 8,
+    "difference": 8
+  },
+  {
+    "n": 5,
+    "p": 17,
+    "T": 0,
+    "r": 11,
+    "inclusion": 16,
+    "difference": 16
+  },
+  {
+    "n": 6,
+    "p": 17,
+    "T": 1,
+    "r": 11,
+    "inclusion": 9,
+    "difference": 9
+  },
+  {
+    "n": 7,
+    "p": 17,
+    "T": 0,
+    "r": 12,
+    "inclusion": 1,
+    "difference": 1
+  },
+  {
+    "n": 8,
+    "p": 17,
+    "T": 1,
+    "r": 12,
+    "inclusion": 2,
+    "difference": 2
+  },
+  {
+    "n": 2,
+    "p": 101,
+    "T": 1,
+    "r": 51,
+    "inclusion": 62,
+    "difference": 62
+  },
+  {
+    "n": 3,
+    "p": 101,
+    "T": 0,
+    "r": 52,
+    "inclusion": 23,
+    "difference": 23
+  },
+  {
+    "n": 4,
+    "p": 101,
+    "T": 1,
+    "r": 52,
+    "inclusion": 44,
+    "difference": 44
+  },
+  {
+    "n": 5,
+    "p": 101,
+    "T": 0,
+    "r": 53,
+    "inclusion": 88,
+    "difference": 88
+  },
+  {
+    "n": 6,
+    "p": 101,
+    "T": 1,
+    "r": 53,
+    "inclusion": 80,
+    "difference": 80
+  },
+  {
+    "n": 7,
+    "p": 101,
+    "T": 0,
+    "r": 54,
+    "inclusion": 59,
+    "difference": 59
+  },
+  {
+    "n": 8,
+    "p": 101,
+    "T": 1,
+    "r": 54,
+    "inclusion": 41,
+    "difference": 41
+  },
+  {
+    "n": 9,
+    "p": 101,
+    "T": 0,
+    "r": 55,
+    "inclusion": 82,
+    "difference": 82
+  },
+  {
+    "n": 10,
+    "p": 101,
+    "T": 1,
+    "r": 55,
+    "inclusion": 7,
+    "difference": 7
+  },
+  {
+    "n": 11,
+    "p": 101,
+    "T": 0,
+    "r": 56,
+    "inclusion": 14,
+    "difference": 14
+  },
+  {
+    "n": 12,
+    "p": 101,
+    "T": 1,
+    "r": 56,
+    "inclusion": 13,
+    "difference": 13
+  },
+  {
+    "n": 2,
+    "p": 65537,
+    "T": 1,
+    "r": 32769,
+    "inclusion": 43686,
+    "difference": 43686
+  },
+  {
+    "n": 3,
+    "p": 65537,
+    "T": 0,
+    "r": 32770,
+    "inclusion": 21835,
+    "difference": 21835
+  },
+  {
+    "n": 4,
+    "p": 65537,
+    "T": 1,
+    "r": 32770,
+    "inclusion": 30601,
+    "difference": 30601
+  },
+  {
+    "n": 5,
+    "p": 65537,
+    "T": 0,
+    "r": 32771,
+    "inclusion": 61202,
+    "difference": 61202
+  },
+  {
+    "n": 6,
+    "p": 65537,
+    "T": 1,
+    "r": 32771,
+    "inclusion": 63606,
+    "difference": 63606
+  },
+  {
+    "n": 7,
+    "p": 65537,
+    "T": 0,
+    "r": 32772,
+    "inclusion": 61675,
+    "difference": 61675
+  },
+  {
+    "n": 8,
+    "p": 65537,
+    "T": 1,
+    "r": 32772,
+    "inclusion": 57839,
+    "difference": 57839
+  },
+  {
+    "n": 9,
+    "p": 65537,
+    "T": 0,
+    "r": 32773,
+    "inclusion": 50141,
+    "difference": 50141
+  },
+  {
+    "n": 10,
+    "p": 65537,
+    "T": 1,
+    "r": 32773,
+    "inclusion": 10119,
+    "difference": 10119
+  },
+  {
+    "n": 11,
+    "p": 65537,
+    "T": 0,
+    "r": 32774,
+    "inclusion": 20238,
+    "difference": 20238
+  },
+  {
+    "n": 12,
+    "p": 65537,
+    "T": 1,
+    "r": 32774,
+    "inclusion": 2968,
+    "difference": 2968
+  }
+]

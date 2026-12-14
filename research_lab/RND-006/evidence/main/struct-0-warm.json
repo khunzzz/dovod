@@ -1,0 +1,1 @@
+{"pid":511353,"affinity":[0],"threads":1,"warmup":{"status":"sat","model":[3],"check_start":1465546431444728,"setup_ns":368689,"build_ns":1627309,"check_ns":536923,"read_ns":93932,"release_ns":293657,"key":-1,"pid":511353,"affinity":[0],"thread_bounds":[1,1],"start":1465546429444850,"end":1465546432373300,"cpu_ns":2931510,"peak_kib":60556,"code":"ok"}}

@@ -1,0 +1,81 @@
+{
+  "version": "This is cvc5 version 1.3.1 [git ea1b484 on branch HEAD]",
+  "pin": "88e0445c1e30739e356aacb34bf664956efaf31c96f4a428e12b78b22a65da6e",
+  "runs": [
+    {
+      "a": 4,
+      "roots": [
+        2,
+        3
+      ],
+      "answer": "sat",
+      "mode": "gb",
+      "args": [
+        "--lang=smt2",
+        "--ff-solver=gb"
+      ],
+      "input": "(set-logic QF_FF)\n(declare-const x (_ FiniteField 5))\n(assert (= (ff.mul x x) #f4m5))\n(check-sat)\n"
+    },
+    {
+      "a": 4,
+      "roots": [
+        2,
+        3
+      ],
+      "answer": "sat",
+      "mode": "split",
+      "args": [
+        "--lang=smt2",
+        "--ff-solver=split"
+      ],
+      "input": "(set-logic QF_FF)\n(declare-const x (_ FiniteField 5))\n(assert (= (ff.mul x x) #f4m5))\n(check-sat)\n"
+    },
+    {
+      "a": 2,
+      "roots": [],
+      "answer": "unsat",
+      "mode": "gb",
+      "args": [
+        "--lang=smt2",
+        "--ff-solver=gb"
+      ],
+      "input": "(set-logic QF_FF)\n(declare-const x (_ FiniteField 5))\n(assert (= (ff.mul x x) #f2m5))\n(check-sat)\n"
+    },
+    {
+      "a": 2,
+      "roots": [],
+      "answer": "unsat",
+      "mode": "split",
+      "args": [
+        "--lang=smt2",
+        "--ff-solver=split"
+      ],
+      "input": "(set-logic QF_FF)\n(declare-const x (_ FiniteField 5))\n(assert (= (ff.mul x x) #f2m5))\n(check-sat)\n"
+    }
+  ],
+  "dry_run": [
+    {
+      "args": [
+        "--lang=smt2",
+        "--use-portfolio",
+        "--portfolio-jobs=2",
+        "--portfolio-dry-run"
+      ],
+      "stdout": "(portfolio \"\" :timeout 0)"
+    },
+    {
+      "args": [
+        "--lang=smt2",
+        "--incremental",
+        "--use-portfolio",
+        "--portfolio-jobs=2",
+        "--portfolio-dry-run"
+      ],
+      "stdout": "(portfolio \"\" :timeout 0)"
+    }
+  ],
+  "reset": [
+    "unsat",
+    "sat"
+  ]
+}

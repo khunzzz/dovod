@@ -1,0 +1,12 @@
+[
+  {
+    "file": "knapsack.pdf",
+    "title": "D. Grigoriev, Complexity of Positivstellensatz Proofs for the Knapsack, p. 6, Prop. 1.1",
+    "actual_url": "https://logic.pdmi.ras.ru/~grigorev/pub/square_knapsack_journal.pdf",
+    "citation_url": "https://logic.pdmi.ras.ru/~grigorev/pub/square_knapsack_journal.pdf",
+    "pages": 17,
+    "bytes": 265724,
+    "sha256": "7d99c66a3d3ee3360068f54ce7501a38db42810ee18a59cffbd1c92d77bb6327",
+    "read": "pp. 1, 4\u20136, (0.7) and Proposition 1.1; rendered from local bytes with pypdfium2"
+  }
+]

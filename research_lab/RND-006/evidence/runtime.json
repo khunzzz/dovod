@@ -1,0 +1,12 @@
+{
+  "tools/cvc5": "88e0445c1e30739e356aacb34bf664956efaf31c96f4a428e12b78b22a65da6e",
+  "tools/cvc5.zip": "dcad9de0827509e8517f60da87f0c4292652627641dbcad8012644b6a982a183",
+  "tools/shared.zip": "f5875e3d82b9bb6a90a8eb60b4bb89fbf6fc3a3c367b06651aa4f57064f0e943",
+  "tools/gpl/lib/libcln.so.6": "9d36d233ccd1afd0d2cfcb8641058f68dc07de28fa2744c0321947f26e8d2940",
+  "tools/gpl/lib/libcvc5.so.1": "9741683847da88a3d883e04767fa935899562198c3f7a180ac25b96ffcad3c46",
+  "tools/gpl/lib/libcvc5parser.so.1": "5f409ca5295c0d900e7da5a9553cb8c781fb33d5e0038fee5d1c33684159afa8",
+  "tools/gpl/lib/libgmpxx.so.4": "acd6cc15e792e46a39604d6b19fe173326d4e5517b36957cfc53cee680b44e33",
+  "tools/gpl/lib/libpoly.so.0": "615603d878a9bd57e0bc721c3ee09eefe4aaba8eb62ca4eaeb1ed19e50e4a866",
+  "tools/gpl/lib/libpolyxx.so.0": "de9c3a8852df73bc7e9b737116d0be5728fd14a67c43dc7a717fb5de049017ff",
+  "tools/gpl/lib/libgmp.so.10": "01d1e5eb222c11f5e0368c3677ba260caaf081336e21f93f3d62976790939d9c"
+}

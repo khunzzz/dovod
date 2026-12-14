@@ -1,0 +1,16 @@
+{
+  "gcc": "15.2.0",
+  "enum_values": [
+    2,
+    116,
+    118
+  ],
+  "api_header_hash": "76d5cd48fc7fed7f70184e96ed1a30dcf959f0e1cc8a54a945e7086096b011e7",
+  "bundled_loaded": {
+    "libgmp.so.10": "01d1e5eb222c11f5e0368c3677ba260caaf081336e21f93f3d62976790939d9c",
+    "libpolyxx.so.0": "de9c3a8852df73bc7e9b737116d0be5728fd14a67c43dc7a717fb5de049017ff",
+    "libpoly.so.0": "615603d878a9bd57e0bc721c3ee09eefe4aaba8eb62ca4eaeb1ed19e50e4a866",
+    "libcln.so.6": "9d36d233ccd1afd0d2cfcb8641058f68dc07de28fa2744c0321947f26e8d2940",
+    "libcvc5.so.1": "9741683847da88a3d883e04767fa935899562198c3f7a180ac25b96ffcad3c46"
+  }
+}

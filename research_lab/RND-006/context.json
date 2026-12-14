@@ -1,0 +1,11 @@
+{
+  "commit": "e017615179bf570bb397af81c326ce675a0ceebb",
+  "sha256": {
+    "docs/research/README.md": "fa1a0fcdb52a45210d14487b3ea5f53fe1451b5347fb03cdf3f04a6a8e8023ba",
+    "docs/ARCHITECTURE.md": "ed5478d03ce4317381c4bce35f9f63ab3ee15e7a81bfbed53afb016e74663c7e",
+    "research_lab/RND-001/FINAL_REPORT.md": "e4705d2bcd42011f17f734b2132e3f82cc1fee5d3e51d51597a2f39f5cd1a528",
+    "research_lab/RND-001/evidence/results.json": "e129b38dd4bf2f55a37c4cf6dcc7079c251a98b35e14960e7bd6d888e6d637d9",
+    "research_lab/RND-005/FINAL_REPORT.md": "376b83a9c76b7c1ae10ea7013917a24faa0f5a711473ad5cc85c7d4d5036aa37",
+    "research_lab/RND-005/evidence/main/summary.csv": "c3993dd10e31eca0ab39a660b0b41fd893863277e5f86d50ebf92ec9ff38618b"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://logic.pdmi.ras.ru/~grigorev/pub/square_knapsack_journal.pdf",
+      "title": "D. Grigoriev, Complexity of Positivstellensatz Proofs for the Knapsack (авторский PDF)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "Proposition 1.1. The Nullstellensatz degree of (0.7) equals n + 1.",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "url": "https://theoryofcomputing.org/articles/v017a010/v017a010.pdf",
+      "title": "Forbes, Shpilka, Tzameret, Wigderson, Proof Complexity Lower Bounds from Algebraic Circuit Complexity (ToC 17:10, 2021)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "Proposition 5.3. Let n ≥ 1 and F be a field with char(F) > n.",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "url": "https://arxiv.org/pdf/1208.3346v2",
+      "title": "Margulies, Onn, Pasechnik, On the Complexity of Hilbert Refutations for Partition (arXiv:1208.3346v2)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "Via Thm. 2, we see that the degree of the certificate is n for n odd, and n − 1 for n even.",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "url": "https://www.doc.ic.ac.uk/~itzamere/IPS_over_Finite_Fields.pdf",
+      "title": "Elbaz, Govindasamy, Lu, Tzameret, Lower Bounds against the Ideal Proof System in Finite Fields (авторский PDF)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "Lemma 19 ([FSTW21] Proposition 5.3). Let n ≥ 1",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "url": "https://link.springer.com/article/10.1007/s00037-001-8192-0",
+      "title": "Springer, Computational Complexity, 10, 139–154 (2001)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "Published: December 2001 Volume 10 , pages 139–154 ( 2001 )",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "url": "https://arxiv.org/abs/1208.3346",
+      "title": "arXiv, история 1208.3346 и журнальная ссылка",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "J. Symbolic Comp. 66(2015), 70-83",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "url": "https://arxiv.org/abs/2506.17210",
+      "title": "arXiv, история 2506.17210",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "[v1] Fri, 20 Jun 2025 17:58:35 UTC",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "url": "https://arxiv.org/pdf/2506.17210v1",
+      "title": "Elbaz, Govindasamy, Lu, Tzameret, Lower Bounds against the Ideal Proof System in Finite Fields (arXiv:2506.17210v1)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "Lemma 18 ([FSTW21] Proposition 5.3). Let n ≥ 1",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "url": "https://acm-stoc.org/stoc2026/accepted-papers.html",
+      "title": "STOC 2026, Accepted Papers",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "STOC 2026 Accepted Papers Lower Bounds against the Ideal Proof System in Finite Fields",
+          "added": "2026-12-14"
+        }
+      ]
+    }
+  ]
+}

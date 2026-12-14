@@ -1,0 +1,111 @@
+{
+  "sources/algebra/ff23.pdf": {
+    "group": "algebra",
+    "work": "Satisfiability Modulo Finite Fields",
+    "sha256": "db481e1b66e7b9cedd2798be3e94af2b2db85a3559b7436f722d8d2c0022d69d",
+    "bytes": 1022918,
+    "pages": 29
+  },
+  "sources/algebra/split24.pdf": {
+    "group": "algebra",
+    "work": "Split Gröbner Bases for Satisfiability Modulo Finite Fields",
+    "sha256": "9aef27d445c9321230f2f9784218756d41c96dc37d98f4231cbfbaa899949c99",
+    "bytes": 1083167,
+    "pages": 28
+  },
+  "sources/algebra/chordal.pdf": {
+    "group": "algebra",
+    "work": "Exploiting Chordal Structure in Polynomial Ideals: A Gröbner Bases Approach",
+    "sha256": "25c898969c521ac7b6854e4f196fe9e55435dc502bcb6b2e18861fa3a70a2b27",
+    "bytes": 1283705,
+    "pages": 40
+  },
+  "sources/algebra/dell.pdf": {
+    "group": "algebra",
+    "work": "Solving Polynomial Equations Over Finite Fields",
+    "sha256": "9288d345186b867c01b4958c7faca5d638c6cb3cc62bed8895e60ed413e45e4d",
+    "bytes": 503849,
+    "pages": 25
+  },
+  "sources/parallel/wilson23.pdf": {
+    "group": "parallel",
+    "work": "W23",
+    "sha256": "3d9e26b64c5f49a2b2ed25a923b38f552696d2689422e13fdc48c9eb002941bb",
+    "bytes": 564247,
+    "pages": 10
+  },
+  "sources/parallel/barrett24.pdf": {
+    "group": "parallel",
+    "work": "B24",
+    "sha256": "6a45bc829e9981d7dc5d523de04bf76d91ca348e40263338ec0e00b9a2312e86",
+    "bytes": 1473272,
+    "pages": 10
+  },
+  "sources/parallel/kolarik26.pdf": {
+    "group": "parallel",
+    "work": "K26",
+    "sha256": "87639b31be34c95b29483f432b844c627efe241f573b4182d8e9993fb9a1ac3d",
+    "bytes": 1197349,
+    "pages": 20
+  },
+  "sources/parallel/wilson23arxiv.pdf": {
+    "group": "parallel",
+    "work": "W23",
+    "sha256": "4109266415f61c890bc105b6da4096db6a3f37ecc3d8e8716ba050bbdf981e41",
+    "bytes": 616522,
+    "pages": 9
+  },
+  "sources/parallel/shapiro26.pdf": {
+    "group": "parallel",
+    "work": "S26",
+    "sha256": "15f3a128e44e7da71b3b4c35f5496ea9709839e43ce22c475df9fc9232d794a2",
+    "bytes": 2060349,
+    "pages": 14
+  },
+  "sources/knapsack.pdf": {
+    "group": "novelty",
+    "work": "Grigoriev",
+    "sha256": "7d99c66a3d3ee3360068f54ce7501a38db42810ee18a59cffbd1c92d77bb6327",
+    "bytes": 265724,
+    "pages": 17
+  },
+  "sources/novelty/fstw-toc-2021.pdf": {
+    "group": "novelty",
+    "work": "FSTW",
+    "sha256": "0924f55ae6b93695515a58cc74c76cc5830bd12c35a489665b0634c547bedb92",
+    "bytes": 762652,
+    "pages": 88
+  },
+  "sources/novelty/mop-1208.3346v2.pdf": {
+    "group": "novelty",
+    "work": "MOP",
+    "sha256": "94604b0e1fa47eb84077c901f05c6eb0fffbbbabeddac76b5f8edc3d9e3c5126",
+    "bytes": 510112,
+    "pages": 16
+  },
+  "sources/novelty/eglt-author.pdf": {
+    "group": "novelty",
+    "work": "EGLT",
+    "sha256": "015a71a9ba3b6e6b262ebba39d54c1fc1499df0a2ade3d6e7390703f2f1a3c0c",
+    "bytes": 770541,
+    "pages": 44
+  },
+  "sources/novelty/eglt-2506.17210v1.pdf": {
+    "group": "novelty",
+    "work": "EGLT",
+    "sha256": "d7656e9a9a360f00f085d79a13dfb09cfdaf27dd7699747bfb35b8058ce75c5a",
+    "bytes": 842416,
+    "pages": 39
+  },
+  "sources/extension/icalp25.pdf": {
+    "file": "icalp25.pdf",
+    "sha256": "db078e8e244753ad618d04ed5d36e14599fae9b025f12733fdcdf1463b9a2096",
+    "pages": 20,
+    "bytes": 1036542,
+    "title": "New Bounds for the Ideal Proof System in Positive Characteristic",
+    "url": "https://drops.dagstuhl.de/storage/00lipics/lipics-vol334-icalp2025/LIPIcs.ICALP.2025.22/LIPIcs.ICALP.2025.22.pdf",
+    "locator": "§2, PDF 12–13, Lemma 19",
+    "work": "BLRS",
+    "group": "extension"
+  }
+}

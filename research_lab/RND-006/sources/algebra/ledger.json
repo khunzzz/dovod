@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://opencryptology.org/2023/091/versions/20251217T054455Z.pdf",
+      "title": "Satisfiability Modulo Finite Fields",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "If V(⟨B⟩) = ∅ then FindZero returns ⊥; otherwise, it returns a member ofV(⟨B⟩).",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "url": "https://opencryptology.org/2024/572/versions/20260428T172000Z.pdf",
+      "title": "Split Gröbner Bases for Satisfiability Modulo Finite Fields",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "Each run gets one CPU, 8GB memory, and a time limit of 300 seconds.",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "url": "https://arxiv.org/pdf/1411.1745v2",
+      "title": "Exploiting Chordal Structure in Polynomial Ideals: A Gröbner Bases Approach",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "We assume that each (maximal) ˆHj is q-dominated.",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "url": "https://arxiv.org/pdf/2410.20162v1",
+      "title": "Solving Polynomial Equations Over Finite Fields",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "To emphasize, q and d are treated as constants for this algorithm, and its running time is given asymptotically in n.",
+          "added": "2026-12-14"
+        }
+      ]
+    }
+  ]
+}
