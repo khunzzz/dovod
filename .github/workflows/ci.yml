@@ -75,6 +75,6 @@ jobs:
       - run: cargo build --release
 
       - name: Corpus regression
-        run: bash corpus/check_corpus.sh
+        run: bash experiments/datasets/corpus/check_corpus.sh
         env:
           ADAPTER: ./target/release/noir-determinism

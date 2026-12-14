@@ -9,7 +9,7 @@ use picus_smt::{
 };
 
 use crate::{
-    dynamic::certify::{self, Certificate, CertificateStatus, WitnessValues},
+    certify::{self, Certificate, CertificateStatus, WitnessValues},
     report::{Counterexample, DecidedBy, SolverOutcome, TargetReport, TargetStatus, WitnessPair},
     targets::Target,
     translate::{AcirPicusModel, field_modulus, target_signal},

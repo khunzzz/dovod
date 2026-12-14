@@ -1,11 +1,10 @@
 """Local reconstruction checks. Only stdlib. No analyzer runs, no network.
-Run from any directory inside the pinned repository: python3 research_lab/RND-001/evidence/verify.py
+Run from the repository root: python3 research_lab/RND-001/evidence/verify.py
 """
 import sys, json, hashlib, re, subprocess, zipfile
 from pathlib import Path
 E = Path(__file__).resolve().parent
 D = E.parent
-repo = D.parents[1]
 def sha(data): return hashlib.sha256(data).hexdigest()
 def check(x,msg):
     if not x: raise ValueError(msg)
@@ -29,8 +28,17 @@ check(all(url in bib for url in refs.values()),'bib urls')
 check(bib.count('{')==bib.count('}'),'bib braces')
 print('report chapters and appendices:',len(expected),'source locators:',len(refs),'agent notes:',6)
 inputs=(E/'inputs.sha256').read_text().splitlines()
-for row in inputs:
-    h,path=row.split('  ',1);check(sha((repo/path).read_bytes())==h,path)
+# Manifest names refer to the original snapshot, not the current project layout.
+local = {
+    'docs/research/labels.tsv': E/'labels.tsv',
+    'docs/research/results.json': E/'results.json',
+    'research_lab/RND-001/MISSION.md': D/'MISSION.md',
+}
+with zipfile.ZipFile(E/'documents.zip') as documents:
+    for row in inputs:
+        h,path=row.split('  ',1)
+        data = local[path].read_bytes() if path in local else documents.read(path)
+        check(sha(data)==h,path)
 for script in ('relations','recount','review_checks'):
     result=subprocess.run([sys.executable,'-B',str(E/(script+'.py'))],capture_output=True,text=True,check=True)
     check(json.loads(result.stdout)==json.loads((E/(script+'.json')).read_text()),script)

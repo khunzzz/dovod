@@ -8,6 +8,7 @@
 - [Устройство анализатора и карта модулей](docs/ARCHITECTURE.md)
 - [Смысл вердиктов и ограничения](docs/SOUNDNESS.md)
 - [Предмет НИР и план](docs/research/README.md)
+- [Эксперименты](experiments/) · [Теория](research_lab/README.md)
 
 ## Что важно сохранить при изменениях
 
@@ -30,7 +31,7 @@
 При изменении перевода обновляйте тесты в `src/translate/tests.rs`.
 Если меняется множество допустимых решений, проверяйте его отдельно в
 `src/translate/soundness_tests.rs`. Для видимых пользователю изменений
-сверяйтесь с [примерами](examples/README.md) и [корпусом](corpus/README.md).
+сверяйтесь с [примерами](examples/README.md) и [корпусом](experiments/datasets/corpus/README.md).
 
 [CI](.github/workflows/ci.yml) выполняет:
 
@@ -39,7 +40,7 @@ cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test --release
 cargo build --release
-ADAPTER=./target/release/noir-determinism bash corpus/check_corpus.sh
+ADAPTER=./target/release/noir-determinism bash experiments/datasets/corpus/check_corpus.sh
 ```
 
 Последняя команда пересобирает программы Noir. Нужен совместимый `nargo`

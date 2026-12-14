@@ -1,7 +1,7 @@
 """Recount stored results only. Does not load or run any project executable."""
 from pathlib import Path
 import csv, json, collections, statistics
-D=Path(__file__).resolve().parents[3]/'docs/research'
+D=Path(__file__).resolve().parent
 L=list(csv.DictReader((D/'labels.tsv').open(encoding='utf-8'),delimiter='\t'))
 J=json.loads((D/'results.json').read_text(encoding='utf-8'))
 labels={t['case']:t for t in L}

@@ -6,6 +6,10 @@ edition = "2024"
 rust-version = "1.89.0"
 license = "MIT OR Apache-2.0"
 
+[[example]]
+name = "fixtures"
+path = "experiments/generators/fixtures.rs"
+
 [dependencies]
 base64 = "0.22"
 clap = { version = "4", features = ["derive", "env"] }
@@ -21,10 +25,7 @@ git = "https://github.com/noir-lang/noir.git"
 rev = "9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
 package = "acir"
 
-# Concrete execution: the ACVM runs Brillig hints and evaluates black boxes
-# (Poseidon2, SHA-256, ...) so the dynamic path can follow a value through a
-# hash and the certificate can check one. Same revision as `acir`, so both
-# resolve to the one `acir` crate.
+# Certificate validation evaluates black-box operations on the same ACIR revision.
 [dependencies.acvm]
 git = "https://github.com/noir-lang/noir.git"
 rev = "9cdc6086c58086e35cd2ff3ff3f18d42112277f3"

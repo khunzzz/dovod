@@ -1,2 +1,0 @@
-case	artifact	scan_fixed	scan_targets	scan_solver	scan_theory	expected_scan
-compiler_symbolic_array_index_brillig_output	corpus/compiler_regression_artifacts/compiler_symbolic_array_index_brillig_output	public	returns	cvc5	nia	unsafe

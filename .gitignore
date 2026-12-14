@@ -2,6 +2,7 @@
 **/target/
 examples/smt/
 .z3-trace
+/experiments/results/latest.json
 
 # Python runtime caches
 __pycache__/

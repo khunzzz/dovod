@@ -3,8 +3,8 @@ use std::collections::BTreeMap;
 use color_eyre::eyre::Result;
 use serde::{Deserialize, Serialize};
 
+use crate::certify::{Certificate, CertificateStatus};
 use crate::debug_info::SourceLocation;
-use crate::dynamic::certify::{Certificate, CertificateStatus};
 use crate::targets::{Target, TargetCategory, TargetOrigin};
 
 /// Bumped whenever the JSON shape changes incompatibly, so downstream
@@ -401,9 +401,7 @@ impl ScanReport {
         Ok(())
     }
 
-    /// Non-zero when the scan found something a caller should act on. Lets a
-    /// CI job or a fuzzing driver branch on the process exit code instead of
-    /// parsing JSON.
+    /// Let CI distinguish errors and reported differences without parsing JSON.
     pub(crate) fn exit_code(&self) -> i32 {
         if self.summary.error > 0 {
             return 2;

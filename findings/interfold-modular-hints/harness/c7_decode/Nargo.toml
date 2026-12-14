@@ -1,7 +1,0 @@
-[package]
-name = "c7_decode"
-type = "bin"
-authors = ["harness"]
-
-[dependencies]
-lib = { path = "../../../lib" }

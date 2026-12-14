@@ -51,7 +51,7 @@ pub(crate) use wires::{circuit_witnesses, opcode_wires};
 use bitwise::{BitwiseCall, BitwiseOp, bitwise_constraint_group};
 use determinism::{call_determinism_group, determinism_constraint_group};
 use expr::expression_to_ir;
-use known::{infer_constant_signals, infer_constant_signals_from};
+use known::infer_constant_signals;
 use memory::memory_constraint_group;
 use range::{allocate_range_aux_wires, range_constraints};
 use uniqueness::infer_fixed_known_signals;
@@ -164,24 +164,6 @@ struct ConstraintGroup {
     wires: Vec<usize>,
     orig_range: Range<usize>,
     alt_range: Range<usize>,
-}
-
-/// How much of the circuit a given assignment actually decides.
-pub(crate) fn constraint_coverage(
-    circuit: &Circuit<FieldElement>,
-    constants: &BTreeMap<usize, BigUint>,
-) -> (usize, usize) {
-    known::constraint_coverage(circuit, constants)
-}
-
-/// Derive constants from a witness assignment and report the first violation.
-pub(crate) fn evaluate_with_inputs(
-    circuit: &Circuit<FieldElement>,
-    seed: &BTreeMap<usize, BigUint>,
-) -> (BTreeMap<usize, BigUint>, Option<String>) {
-    let constants = infer_constant_signals_from(circuit, seed);
-    let violation = known::first_violated_constraint(circuit, &constants);
-    (constants, violation)
 }
 
 pub(crate) fn build_model(
