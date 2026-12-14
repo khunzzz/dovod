@@ -1,0 +1,228 @@
+{
+ "A": [
+  [
+   0,
+   3,
+   1
+  ]
+ ],
+ "B": [
+  0,
+  21888242871839275222246405745257275088548364400416034343698204186575808495616,
+  0,
+  1
+ ],
+ "M": [
+  0,
+  21888242871839275222246405745257275088548364400416034343698204186575808495616,
+  0,
+  0,
+  0,
+  1
+ ],
+ "P": [
+  0,
+  0,
+  1
+ ],
+ "Q": [
+  [
+   0,
+   2,
+   1
+  ],
+  [
+   1,
+   0,
+   1
+  ]
+ ],
+ "a": 2,
+ "cost": 8,
+ "even": [
+  0,
+  0,
+  0,
+  0,
+  1
+ ],
+ "f": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1
+ ],
+ "family": "mono",
+ "group": "II",
+ "h": [
+  0,
+  0,
+  1
+ ],
+ "holdout": false,
+ "id": "II_2_mono_4",
+ "j": 4,
+ "observations": [
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "ref": 0,
+   "x": 0,
+   "z": 0
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "ref": 1,
+   "x": 1,
+   "z": 1
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "ref": 1,
+   "x": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "z": 4407920970296243842541313971887945403937097133418418784715
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "ref": 1,
+   "x": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "z": 21888242871839275217838484774961031246007050428528088939761107053157389710902
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "ref": 1,
+   "x": 1,
+   "z": 21888242871839275222246405745257275088548364400416034343698204186575808495616
+  }
+ ],
+ "ordinary": [
+  0,
+  0,
+  1
+ ],
+ "status": "ok",
+ "variants": {
+  "A": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     },
+     {
+      "name": "z",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "private"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: [w1]\npublic parameters: [w0]\nreturn values: [w2]\nASSERT w0 = w1*w1\nASSERT w3 = w0*w0\nASSERT w1 = w1*w3\nASSERT w2 = w3*w3\n\n\n",
+   "acir_sha256": "b70fae41f0722712b61ee8b4d1926ebf2a8a366dc60e51e5c555c58067eb98ce",
+   "bytecode": "H4sIAAAAAAAA/7XPLQ6DQBAF4Bn2IsjWtekJmqZJVVPZNKloUgSCnywY5N6AYQkageIABDwXwSExeAIHYIGE0ZP3vcciSjLrZ9qxyK+eZ3D/Y3BHkqx1mD9EpKjWT/8nb87psXzdCyHe38OlfQSVS7eml934pwyC1TLAEpntICNbIuMGWblmklX9NLVMSEBaGA5hodIZ+gEAAA==",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 4            | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "d46f602dd9755d29ecf6130671611318e48dde4d7b651c4152c46d23ab464dc2",
+   "ops": 4,
+   "size": 506,
+   "source": "fn main(x: pub Field, z: Field) -> pub Field {\n    assert(z*z == x);\n    assert((x * x) * z == z);\n    (((z * z) * (z * z)) * ((z * z) * (z * z)))\n}\n"
+  },
+  "B": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     },
+     {
+      "name": "z",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "private"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: [w1]\npublic parameters: [w0]\nreturn values: [w2]\nASSERT w0 = w1*w1\nASSERT w3 = w0*w0\nASSERT w1 = w1*w3\nASSERT w4 = w0*w3\nASSERT w2 = w0*w4\n\n\n",
+   "acir_sha256": "c6bae3d6883016ca5264fa713d125159933e4976786400a3503c56b4f4a2039a",
+   "bytecode": "H4sIAAAAAAAA/7XRMQqDQBAF0BnXg1gmXUJOEEIgVUgZAikCsUgRldXGcm/guGhtYeUBRHsvYmdpYy9ewF0Fpx7mzeezmNL8//k5iSjOvm/z4GVzV5JsLJgfRKS4sQ7fO2+P2b56XEshnu/dqbuFtUeXdpD9tKc8BItlAB2ZbSAj05Fxi8xasrlCVjZoTrLqP0MtExKQEUUjx25NOnQCAAA=",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 5            | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "63f20897bb2b087a19b03158db3cd8d816dc66894439624c11fdf6e8e3daadcb",
+   "ops": 5,
+   "size": 628,
+   "source": "fn main(x: pub Field, z: Field) -> pub Field {\n    assert(z*z == x);\n    assert((x * x) * z == z);\n    (((x * x) * x) * x)\n}\n"
+  },
+  "C": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     },
+     {
+      "name": "z",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "private"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: [w1]\npublic parameters: [w0]\nreturn values: [w2]\nASSERT w0 = w1*w1\nASSERT w3 = w0*w0\nASSERT w1 = w1*w3\nASSERT w2 = w3\n\n\n",
+   "acir_sha256": "8bdd1a5fb1a7a8cbd4101d4f7a38e8a53a2a85a2762537117c05208acbffae59",
+   "bytecode": "H4sIAAAAAAAA/7XPPQqDQBQE4Pfci1gmXUJOEEIgVUgZAikCsbDwh9XGcm+wb1esLaw8gGjvRewsbezFC/gDOvUwH8MUJZnzs91Y5NcgsHj4sbinSdcmTAcRSdXm6f/kzTk9lq97IcT7e7i0j6jy6db0uht7s0OwWgZYIrMdZGRLZFwpS6XmaWOby4QEZEg5AHOfX/j5AQAA",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 4            | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "5c36a657567b89f8984bbdb2a89a8863247bc391767a9f82fec885fbdeeae584",
+   "ops": 4,
+   "size": 505,
+   "source": "fn main(x: pub Field, z: Field) -> pub Field {\n    assert(z*z == x);\n    assert((x * x) * z == z);\n    (x * x)\n}\n"
+  }
+ }
+}

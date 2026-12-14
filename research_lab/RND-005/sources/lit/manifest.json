@@ -1,0 +1,116 @@
+{
+  "scope": "4 первичные работы и 1 карточка версии. Пути относительно каталога манифеста. PDF-листы с 1, указаны проверенные фрагменты, не сплошное чтение. Цитаты по порядку ledger.json; null — HTML. Фактический URL сохранён до нормализации ledger.",
+  "files": [
+    {
+      "id": 1,
+      "title": "R. P. Brent — The Parallel Evaluation of General Arithmetic Expressions (1974)",
+      "request_url": "https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf",
+      "actual_url": "https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf",
+      "status": 200,
+      "retrieved_utc": "2026-12-14T10:26:02.449039+00:00",
+      "bytes": 392533,
+      "sha256": "17548bc480968bc0255562d73e33590df7d92a431e9219074d90c2ec44744756",
+      "pdf_pages": 6,
+      "file": "brent1974.pdf",
+      "edition": "Journal of the ACM 21(2), April 1974, 201–206. Скан журнальной публикации, копия ANU.",
+      "locations": [
+        "PDF 1 = p. 201, §1: единичная стоимость, передача и память исключены",
+        "PDF 4 = p. 204, §4, Lemma 2 + proof: t + (q − t)/p"
+      ],
+      "quote_pdf_pages": [
+        1,
+        4
+      ],
+      "doi": "10.1145/321812.321815",
+      "metadata_url": "https://api.crossref.org/works/10.1145/321812.321815"
+    },
+    {
+      "id": 2,
+      "title": "G. M. Amdahl — Validity of the single processor approach to achieving large scale computing capabilities (1967)",
+      "request_url": "https://www.cs.cmu.edu/~18742/papers/Amdahl1967.pdf",
+      "actual_url": "https://www.cs.cmu.edu/~18742/papers/Amdahl1967.pdf",
+      "status": 200,
+      "retrieved_utc": "2026-12-14T10:26:01.501268+00:00",
+      "bytes": 338900,
+      "sha256": "e8b483867db2e90f6edbcb7cc65e26141dbd243f8411e9898a152753ee59d156",
+      "pdf_pages": 4,
+      "file": "amdahl1967.pdf",
+      "edition": "AFIPS Spring Joint Computer Conference 1967. Копия CMU с печатной с. 483; см. первые три листа, у 4-го нет извлечённого текста. Не позднейшая перепечатка.",
+      "locations": [
+        "PDF 1 = p. 483, Introduction, абзац The first characteristic: последовательные издержки и верхняя граница",
+        "PDF 2: абзац If alternatively: условная оценка конфликтов общей памяти"
+      ],
+      "quote_pdf_pages": [
+        1
+      ],
+      "doi": "10.1145/1465482.1465560",
+      "metadata_url": "https://api.crossref.org/works/10.1145/1465482.1465560"
+    },
+    {
+      "id": 3,
+      "title": "T. Kalibera, R. Jones — Rigorous Benchmarking in Reasonable Time (ISMM 2013, corrected copy)",
+      "request_url": "https://kar.kent.ac.uk/33611/45/p63-kaliber.pdf",
+      "actual_url": "https://kar.kent.ac.uk/33611/45/p63-kaliber.pdf",
+      "status": 200,
+      "retrieved_utc": "2026-12-14T10:26:03.214220+00:00",
+      "bytes": 484071,
+      "sha256": "b50fb85079cbaea9524eb202393a60807dd3fc270d91eb80de5dba0faf02dbab",
+      "pdf_pages": 12,
+      "file": "kalibera-jones2013.pdf",
+      "edition": "ISMM 2013, 63–74 — метаданные публикации. Файл KAR 33611/45: Author’s Accepted Manuscript, исправленная версия по записи [5]. Лист 1 — обложка KAR, статья с листа 2.",
+      "locations": [
+        "PDF 1: сведения о редакции; PDF 2: Abstract, уровни повторений",
+        "PDF 5–6: §§6–6.2, Fig. 1, состояния и зависимость; PDF 9: §9.1, уровни",
+        "PDF 10: §§10–10.1, Eq. (5), интервал Филлера для отношения средних"
+      ],
+      "quote_pdf_pages": [
+        5,
+        10
+      ],
+      "doi": "10.1145/2464157.2464160",
+      "metadata_url": "https://api.crossref.org/works/10.1145/2464157.2464160"
+    },
+    {
+      "id": 4,
+      "title": "T. Mytkowicz, A. Diwan, M. Hauswirth, P. F. Sweeney — Producing Wrong Data Without Doing Anything Obviously Wrong! (2009)",
+      "request_url": "https://web.eecs.umich.edu/~weimerw/2022-481F/readings/producing-wrong-data.pdf",
+      "actual_url": "https://web.eecs.umich.edu/~weimerw/2022-481F/readings/producing-wrong-data.pdf",
+      "status": 200,
+      "retrieved_utc": "2026-12-14T10:26:03.003301+00:00",
+      "bytes": 376909,
+      "sha256": "67505bfc1f5a9a442d3ba7f5a5a22e05e55569237def1964a7eab2e7533ee2d6",
+      "pdf_pages": 12,
+      "file": "mytkowicz2009.pdf",
+      "edition": "ASPLOS XIV, 2009, 265–276 по записи ACM/Crossref. Копия University of Michigan без печатных номеров в текстовом слое; тождество вёрстки издательской версии не утверждается.",
+      "locations": [
+        "PDF 4–5: §4.1.1, Fig. 2(a), порядок компоновки",
+        "PDF 5–6: §4.2.1, Fig. 3, окружение UNIX",
+        "PDF 9: §7.1.2, Fig. 7, рандомизация условий"
+      ],
+      "quote_pdf_pages": [
+        5,
+        9
+      ],
+      "doi": "10.1145/1508244.1508275",
+      "metadata_url": "https://api.crossref.org/works/10.1145/1508244.1508275"
+    },
+    {
+      "id": 5,
+      "title": "Kent Academic Repository — 33611 (version note)",
+      "request_url": "https://kar.kent.ac.uk/33611/",
+      "actual_url": "https://kar.kent.ac.uk/33611/",
+      "status": 200,
+      "retrieved_utc": "2026-12-14T10:26:04.202441+00:00",
+      "bytes": 31911,
+      "sha256": "562a86ec27b8c831c51b948f52fd96bd7678493c9881ac6bf81ef204eb5566ad",
+      "file": "kent-record.html",
+      "edition": "KAR 33611, eprints.rev_number=30. Карточка и указание редакции [3], не отдельная научная работа.",
+      "locations": [
+        "HTML: eprints.document_url, eprints.rev_number, NOTE в Abstract"
+      ],
+      "quote_pdf_pages": [
+        null
+      ]
+    }
+  ]
+}

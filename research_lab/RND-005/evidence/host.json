@@ -1,0 +1,11 @@
+{
+ "affinity": [
+  0,
+  1
+ ],
+ "arch": "x86_64",
+ "cpu_count": 2,
+ "memory_bytes": 4100636672,
+ "os": "Linux",
+ "version": "3.14.9 (main, Oct 21 2026, 17:48:02) [Clang 23.1.3 ]"
+}

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf",
+      "title": "R. P. Brent — The Parallel Evaluation of General Arithmetic Expressions (1974)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "The time required for accessing data, storing results, communicating between processors, etc., is ignored.",
+          "added": "2026-12-14"
+        },
+        {
+          "text": "processors which perform arithmetic operations in unit time",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "url": "https://www.cs.cmu.edu/~18742/papers/Amdahl1967.pdf",
+      "title": "G. M. Amdahl — Validity of the single processor approach to achieving large scale computing capabilities (1967)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "The nature of this overhead appears to be sequential",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "url": "https://kar.kent.ac.uk/33611/45/p63-kaliber.pdf",
+      "title": "T. Kalibera, R. Jones — Rigorous Benchmarking in Reasonable Time (ISMM 2013, corrected copy)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "We identify an initialised state and an independent state of benchmark execution.",
+          "added": "2026-12-14"
+        },
+        {
+          "text": "the average of all live measurements from the old system",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "url": "https://web.eecs.umich.edu/~weimerw/2022-481F/readings/producing-wrong-data.pdf",
+      "title": "T. Mytkowicz, A. Diwan, M. Hauswirth, P. F. Sweeney — Producing Wrong Data Without Doing Anything Obviously Wrong! (2009)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "depending on link order, O3 either gives a speedup over O2",
+          "added": "2026-12-14"
+        },
+        {
+          "text": "we generate a large number of experimental setups",
+          "added": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "url": "https://kar.kent.ac.uk/33611",
+      "title": "Kent Academic Repository — 33611 (version note)",
+      "accessed": "2026-12-14",
+      "quotes": [
+        {
+          "text": "NOTE: this version corrects the ISMM 2013 version",
+          "added": "2026-12-14"
+        }
+      ]
+    }
+  ]
+}

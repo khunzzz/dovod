@@ -1,0 +1,392 @@
+{
+ "A": [
+  [
+   0,
+   1,
+   1417305866
+  ],
+  [
+   0,
+   2,
+   1417306856
+  ],
+  [
+   0,
+   3,
+   1460281660
+  ],
+  [
+   0,
+   4,
+   1417305866
+  ],
+  [
+   0,
+   5,
+   1415494472
+  ],
+  [
+   0,
+   6,
+   1460281660
+  ],
+  [
+   0,
+   7,
+   1396269266
+  ],
+  [
+   0,
+   8,
+   1415494472
+  ],
+  [
+   0,
+   9,
+   1331257180
+  ],
+  [
+   0,
+   10,
+   1396269266
+  ],
+  [
+   0,
+   11,
+   963908792
+  ],
+  [
+   0,
+   12,
+   1331257180
+  ],
+  [
+   0,
+   13,
+   453398066
+  ],
+  [
+   0,
+   14,
+   963908792
+  ],
+  [
+   0,
+   15,
+   129096400
+  ],
+  [
+   0,
+   16,
+   453398066
+  ],
+  [
+   0,
+   17,
+   21037592
+  ],
+  [
+   0,
+   18,
+   129096400
+  ],
+  [
+   0,
+   19,
+   1812386
+  ],
+  [
+   0,
+   20,
+   21037592
+  ],
+  [
+   0,
+   21,
+   71920
+  ],
+  [
+   0,
+   22,
+   1812386
+  ],
+  [
+   0,
+   23,
+   992
+  ],
+  [
+   0,
+   24,
+   71920
+  ],
+  [
+   0,
+   25,
+   2
+  ],
+  [
+   0,
+   26,
+   992
+  ],
+  [
+   0,
+   28,
+   2
+  ],
+  [
+   1,
+   0,
+   21888242871839275222246405745257275088548364400416034343698204186574391188761
+  ]
+ ],
+ "B": [
+  0,
+  21888242871839275222246405745257275088548364400416034343698204186575808495616,
+  0,
+  0,
+  1
+ ],
+ "M": [
+  0,
+  21888242871839275222246405745257275088548364400416034343698204186575808495616,
+  0,
+  0,
+  1
+ ],
+ "P": [
+  0,
+  0,
+  1
+ ],
+ "Q": [
+  [
+   0,
+   0,
+   1417306858
+  ],
+  [
+   0,
+   1,
+   1417306856
+  ],
+  [
+   0,
+   2,
+   1460353580
+  ],
+  [
+   1,
+   0,
+   1460353580
+  ],
+  [
+   1,
+   2,
+   1417306856
+  ],
+  [
+   2,
+   0,
+   1417306856
+  ]
+ ],
+ "a": 2,
+ "cost": 32,
+ "even": [
+  2,
+  992,
+  71920,
+  1812384,
+  21036600,
+  129024480,
+  451585680,
+  942871200,
+  1202160780,
+  942871200,
+  451585680,
+  129024480,
+  21036600,
+  1812384,
+  71920,
+  992,
+  2
+ ],
+ "f": [
+  2,
+  0,
+  992,
+  0,
+  71920,
+  0,
+  1812384,
+  0,
+  21036600,
+  0,
+  129024480,
+  0,
+  451585680,
+  0,
+  942871200,
+  0,
+  1202160780,
+  0,
+  942871200,
+  0,
+  451585680,
+  0,
+  129024480,
+  0,
+  21036600,
+  0,
+  1812384,
+  0,
+  71920,
+  0,
+  992,
+  0,
+  2
+ ],
+ "family": "sym",
+ "group": "I",
+ "h": [
+  2,
+  1417306858,
+  1460353580,
+  1417306856
+ ],
+ "holdout": false,
+ "id": "I_2_sym_16",
+ "j": 16,
+ "observations": [
+  {
+   "A": 2,
+   "B": 2,
+   "C": 2,
+   "ref": 2,
+   "x": 0,
+   "z": 0
+  },
+  {
+   "A": 4294967296,
+   "B": 4294967296,
+   "C": 4294967296,
+   "ref": 4294967296,
+   "x": 1,
+   "z": 1
+  },
+  {
+   "A": 189746548606312666327719093148284229276007653943248059196184654842,
+   "B": 189746548606312666327719093148284229276007653943248059196184654842,
+   "C": 189746548606312666327719093148284229276007653943248059196184654842,
+   "ref": 189746548606312666327719093148284229276007653943248059196184654842,
+   "x": 21888242871839275217838484774961031246154997185409878258781734729429964517155,
+   "z": 4407920970296243842393367215006156084916469457145843978461
+  },
+  {
+   "A": 21888242871649528673640093078929555995400080171140026689754956127379580794053,
+   "B": 21888242871649528673640093078929555995400080171140026689754956127379580794053,
+   "C": 21888242871649528673640093078929555995400080171140026689754956127379580794053,
+   "ref": 21888242871649528673640093078929555995400080171140026689754956127379580794053,
+   "x": 4407920970296243842393367215006156084916469457145843978461,
+   "z": 21888242871839275217838484774961031246154997185409878258781734729429964517155
+  }
+ ],
+ "ordinary": [
+  2,
+  1417306858,
+  1460353580,
+  1417306856
+ ],
+ "status": "ok",
+ "variants": {
+  "A": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nASSERT w2 = w0*w0\nASSERT w0 = w2*w2\nASSERT w3 = w2*w2 + 2*w2 + 1\nASSERT w4 = w3*w3\nASSERT w5 = w4*w4\nASSERT w6 = w5*w5\nASSERT w7 = w2*w2 - 2*w2 + 1\nASSERT w8 = w7*w7\nASSERT w9 = w8*w8\nASSERT w10 = w9*w9\nASSERT w1 = w6*w6 + w10*w10\n\n\n",
+   "acir_sha256": "9fcdc17b9dee3aa95b6a853b58c57b0b2e320363eb343b6b2d3705867140efde",
+   "bytecode": "H4sIAAAAAAAA/7XULQ7CQBAF4N1u/09RCQ7CCQghQREkIUGQUIHgJy0G2Rt0dhMMBoHiAAR8L1KHA4NeeoLurJjql36Tl5cVEs637WqzuxT3YZ6n2XGRZnsFqkpY+8cZA1klvfU0q/vX7nM2fhTFfNkZvCen1wFG9U99m5hj/BGzlh0HIzMSWUpjqgmZrxNmzPo6ITC9uAS9uC5G9ghkz8PIPtkW2uSP1hqzhYBgC0GA6SUk6CUMMXJEIEcRRo4tZakQ+/IRoTgG8+PBufm8EhjwsvwDRenl6LwFAAA=",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 11           | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "8fc31ec119663e043c9a2f3820d1b9555d0ea014d6da8f24dbd4b3a9ea82b433",
+   "ops": 11,
+   "size": 1468,
+   "source": "fn main(x: pub Field) -> pub Field {\n    let z = (x * x);\n    assert(z*z == x);\n    ((((((z + 1) * (z + 1)) * ((z + 1) * (z + 1))) * (((z + 1) * (z + 1)) * ((z + 1) * (z + 1)))) * ((((z + 1) * (z + 1)) * ((z + 1) * (z + 1))) * (((z + 1) * (z + 1)) * ((z + 1) * (z + 1))))) * (((((z + 1) * (z + 1)) * ((z + 1) * (z + 1))) * (((z + 1) * (z + 1)) * ((z + 1) * (z + 1)))) * ((((z + 1) * (z + 1)) * ((z + 1) * (z + 1))) * (((z + 1) * (z + 1)) * ((z + 1) * (z + 1)))))) + ((((((z - 1) * (z - 1)) * ((z - 1) * (z - 1))) * (((z - 1) * (z - 1)) * ((z - 1) * (z - 1)))) * ((((z - 1) * (z - 1)) * ((z - 1) * (z - 1))) * (((z - 1) * (z - 1)) * ((z - 1) * (z - 1))))) * (((((z - 1) * (z - 1)) * ((z - 1) * (z - 1))) * (((z - 1) * (z - 1)) * ((z - 1) * (z - 1)))) * ((((z - 1) * (z - 1)) * ((z - 1) * (z - 1))) * (((z - 1) * (z - 1)) * ((z - 1) * (z - 1))))))\n}\n"
+  },
+  "B": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nASSERT w2 = w0*w0\nASSERT w0 = w2*w2\nASSERT w3 = 2*w0*w0 + 992*w0 + 71920\nASSERT w4 = w0*w3 + 1812384\nASSERT w5 = w0*w4 + 21036600\nASSERT w6 = w0*w5 + 129024480\nASSERT w7 = w0*w6 + 451585680\nASSERT w8 = w0*w7 + 942871200\nASSERT w9 = w0*w8 + 1202160780\nASSERT w10 = w0*w9 + 942871200\nASSERT w11 = w0*w10 + 451585680\nASSERT w12 = w0*w11 + 129024480\nASSERT w13 = w0*w12 + 21036600\nASSERT w14 = w0*w13 + 1812384\nASSERT w15 = w0*w14 + 71920\nASSERT w16 = w0*w15 + 992\nASSERT w1 = w0*w16 + 2\n\n\n",
+   "acir_sha256": "a5fd96e9b2a1eb92104fd57639ec213a8bf91f3827eeaa163815350dc4b84b09",
+   "bytecode": "H4sIAAAAAAAA/7XVr28CMRQH8Nc74PgNm1o2g9zcFgxyy0JAESQhQZCAQPAjBwZ5CRJx7SVoBIEEhSIgSfgzEOAIBgyWA0/SvhJa3Xw/bV/bpzM6GNXLtcYGXqzpX7tdNTvFqtl0qLNOAH8QAMrWie9Kztz9DL8W+fTcsgqlz+Q+21226P/u7Jxu0zRhEEjLmoaR4fmyBsCYaJa+BcTqdEEMeTvJV0THnItHEPQxGcrLHozs5QeR30tKXvZiZB8/yJittvKyDyMb/KD3w9iWlw2M7OcHpZKvD9TZj5ED/KDMpNeXlwMYOahiz0GMHFJR5xBGDqu422GMHFHxniMYOariD4ti5JiKfzuGkePixnMnC3tknDLx+gg/6Oi6rk2BEtu+Au/dyItRCAAA",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 17           | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "b113bbb1502da03006c211cb22b68a67c9ef42e7ce5b8bcd4c21d0872e8bd5e0",
+   "ops": 17,
+   "size": 2129,
+   "source": "fn main(x: pub Field) -> pub Field {\n    let z = (x * x);\n    assert(z*z == x);\n    ((((((((((((((((((((((((((((((((2 * x) + 992) * x) + 71920) * x) + 1812384) * x) + 21036600) * x) + 129024480) * x) + 451585680) * x) + 942871200) * x) + 1202160780) * x) + 942871200) * x) + 451585680) * x) + 129024480) * x) + 21036600) * x) + 1812384) * x) + 71920) * x) + 992) * x) + 2)\n}\n"
+  },
+  "C": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nASSERT w2 = w0*w0\nASSERT w0 = w2*w2\nASSERT w3 = 1417306856*w0*w0 + 1460353580*w0 + 1417306858\nASSERT w1 = w0*w3 + 2\n\n\n",
+   "acir_sha256": "2f475288d74490285690c1b680b52325a937f2312f598378d9e612a66ce62855",
+   "bytecode": "H4sIAAAAAAAA/62QrwoCQRjEv92NvsRFBYNis4kIJjEIimBQvGDwD3sWbfsG+30rZoPJBxDt9yLXDosW82o/2L2DmzzMb2YE4fm6nq82J3XrRFEo99NQbg2aOAC3GABSHDSWA5k0L7XHsHdXajKrttL+4bnDbvI1n7+Ne4OgMJnzPGQomTw6LlIAIrdrXGnXIUc74YW9Mu28iwWS/z3mDnpbazUCMq1//moD8R0CAAA=",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 4            | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "b7b5937bcdabab4b0f1de9bbb1c69698f7d6b4e78feb7410899eae50fb7399d2",
+   "ops": 4,
+   "size": 541,
+   "source": "fn main(x: pub Field) -> pub Field {\n    let z = (x * x);\n    assert(z*z == x);\n    ((((((1417306856 * x) + 1460353580) * x) + 1417306858) * x) + 2)\n}\n"
+  }
+ }
+}

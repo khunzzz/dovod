@@ -1,0 +1,9 @@
+{
+  "example": "I_2_sym_4",
+  "original_identity": true,
+  "reduced_identity": true,
+  "formal_ring": "Z[x,y,z,a,b,c,d]",
+  "output": "2+58*x+140*x^2+56*x^3",
+  "constraints": 7,
+  "nonzero_residual_terms": 0
+}

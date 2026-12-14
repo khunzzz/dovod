@@ -1,0 +1,254 @@
+{
+ "A": [],
+ "B": [
+  0,
+  21888242871839275222246405745257275088548364400416034343698204186575808495616,
+  0,
+  0,
+  0,
+  1
+ ],
+ "M": [
+  0,
+  21888242871839275222246405745257275088548364400416034343698204186575808495616,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1
+ ],
+ "P": [
+  0,
+  0,
+  1
+ ],
+ "Q": [
+  [
+   0,
+   2,
+   1
+  ],
+  [
+   1,
+   0,
+   1
+  ]
+ ],
+ "a": 4,
+ "cost": 4,
+ "even": [
+  0,
+  0,
+  1
+ ],
+ "f": [
+  0,
+  0,
+  0,
+  0,
+  1
+ ],
+ "family": "mono",
+ "group": "II",
+ "h": [
+  0,
+  0,
+  1
+ ],
+ "holdout": false,
+ "id": "II_4_mono_2",
+ "j": 2,
+ "observations": [
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "ref": 0,
+   "x": 0,
+   "z": 0
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "ref": 1,
+   "x": 1,
+   "z": 1
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "ref": 1,
+   "x": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "z": 4407920970296243842541313971887945403937097133418418784715
+  },
+  {
+   "A": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "B": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "C": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "ref": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "x": 21888242871839275217838484774961031246007050428528088939761107053157389710902,
+   "z": 2347812377031792896086586148252853002454598368280444936565603590212962918785
+  },
+  {
+   "A": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "B": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "C": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "ref": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "x": 4407920970296243842541313971887945403937097133418418784715,
+   "z": 8613538655231327379234925296132678673308827349856085326283699237864372525723
+  },
+  {
+   "A": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "B": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "C": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "ref": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "x": 4407920970296243842541313971887945403937097133418418784715,
+   "z": 13274704216607947843011480449124596415239537050559949017414504948711435969894
+  },
+  {
+   "A": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "B": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "C": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "ref": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "x": 21888242871839275217838484774961031246007050428528088939761107053157389710902,
+   "z": 19540430494807482326159819597004422086093766032135589407132600596362845576832
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "ref": 1,
+   "x": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "z": 21888242871839275217838484774961031246007050428528088939761107053157389710902
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "ref": 1,
+   "x": 1,
+   "z": 21888242871839275222246405745257275088548364400416034343698204186575808495616
+  }
+ ],
+ "ordinary": [
+  0,
+  0,
+  1
+ ],
+ "status": "ok",
+ "variants": {
+  "A": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     },
+     {
+      "name": "z",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "private"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: [w1]\npublic parameters: [w0]\nreturn values: [w2]\nASSERT w0 = w1*w1\nASSERT w3 = w0*w0\nASSERT w4 = w3*w3\nASSERT w1 = w1*w4\nASSERT w2 = w3\n\n\n",
+   "acir_sha256": "9a87bf057a50e205dfcb42f927454f393ccc65a106369524d0911e7bd50a884e",
+   "bytecode": "H4sIAAAAAAAA/7XQMQ6CQBQE0P9ZDkKpncYTGGNiZSyNiYWJFBYqWWgo9wb7dwM1BRUHINBzETpKGnrCBWBJYOrJvGSYojj9vj6/SGRH33d58HD5X5OuHBgPIpKqnN37yut9si1u51yI+3NzaC5h6dGp7nQ79CaHYLYMYCKzFWTGTGR7BRltExlnylKpadpa5mxCArKk7AHAUC8bcwIAAA==",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 5            | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "d822914005607dfbb37f234d72c18c935f302c6aec229b91cad6176f6aa8ad2f",
+   "ops": 5,
+   "size": 627,
+   "source": "fn main(x: pub Field, z: Field) -> pub Field {\n    assert(z*z == x);\n    assert(((x * x) * (x * x)) * z == z);\n    ((z * z) * (z * z))\n}\n"
+  },
+  "B": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     },
+     {
+      "name": "z",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "private"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: [w1]\npublic parameters: [w0]\nreturn values: [w2]\nASSERT w0 = w1*w1\nASSERT w3 = w0*w0\nASSERT w4 = w3*w3\nASSERT w1 = w1*w4\nASSERT w2 = w3\n\n\n",
+   "acir_sha256": "9a87bf057a50e205dfcb42f927454f393ccc65a106369524d0911e7bd50a884e",
+   "bytecode": "H4sIAAAAAAAA/7XQMQ6CQBQE0P9ZDkKpncYTGGNiZSyNiYWJFBYqWWgo9wb7dwM1BRUHINBzETpKGnrCBWBJYOrJvGSYojj9vj6/SGRH33d58HD5X5OuHBgPIpKqnN37yut9si1u51yI+3NzaC5h6dGp7nQ79CaHYLYMYCKzFWTGTGR7BRltExlnylKpadpa5mxCArKk7AHAUC8bcwIAAA==",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 5            | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "e98b1ae76ec7b1c86a322554670d68ce971a733c8c0d94b91cb7d430e7f77701",
+   "ops": 5,
+   "size": 627,
+   "source": "fn main(x: pub Field, z: Field) -> pub Field {\n    assert(z*z == x);\n    assert(((x * x) * (x * x)) * z == z);\n    (x * x)\n}\n"
+  },
+  "C": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     },
+     {
+      "name": "z",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "private"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: [w1]\npublic parameters: [w0]\nreturn values: [w2]\nASSERT w0 = w1*w1\nASSERT w3 = w0*w0\nASSERT w4 = w3*w3\nASSERT w1 = w1*w4\nASSERT w2 = w3\n\n\n",
+   "acir_sha256": "9a87bf057a50e205dfcb42f927454f393ccc65a106369524d0911e7bd50a884e",
+   "bytecode": "H4sIAAAAAAAA/7XQMQ6CQBQE0P9ZDkKpncYTGGNiZSyNiYWJFBYqWWgo9wb7dwM1BRUHINBzETpKGnrCBWBJYOrJvGSYojj9vj6/SGRH33d58HD5X5OuHBgPIpKqnN37yut9si1u51yI+3NzaC5h6dGp7nQ79CaHYLYMYCKzFWTGTGR7BRltExlnylKpadpa5mxCArKk7AHAUC8bcwIAAA==",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 5            | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "e98b1ae76ec7b1c86a322554670d68ce971a733c8c0d94b91cb7d430e7f77701",
+   "ops": 5,
+   "size": 627,
+   "source": "fn main(x: pub Field, z: Field) -> pub Field {\n    assert(z*z == x);\n    assert(((x * x) * (x * x)) * z == z);\n    (x * x)\n}\n"
+  }
+ }
+}

@@ -1,0 +1,238 @@
+{
+ "A": [
+  [
+   0,
+   1,
+   56
+  ],
+  [
+   0,
+   3,
+   2
+  ]
+ ],
+ "B": [
+  0,
+  21888242871839275222246405745257275088548364400416034343698204186575808495616,
+  0,
+  1
+ ],
+ "M": [
+  0,
+  21888242871839275222246405745257275088548364400416034343698204186575808495616,
+  0,
+  0,
+  0,
+  1
+ ],
+ "P": [
+  0,
+  0,
+  1
+ ],
+ "Q": [
+  [
+   0,
+   0,
+   112
+  ],
+  [
+   0,
+   2,
+   142
+  ],
+  [
+   1,
+   0,
+   142
+  ]
+ ],
+ "a": 2,
+ "cost": 8,
+ "even": [
+  2,
+  56,
+  140,
+  56,
+  2
+ ],
+ "f": [
+  2,
+  0,
+  56,
+  0,
+  140,
+  0,
+  56,
+  0,
+  2
+ ],
+ "family": "sym",
+ "group": "II",
+ "h": [
+  2,
+  112,
+  142
+ ],
+ "holdout": false,
+ "id": "II_2_sym_4",
+ "j": 4,
+ "observations": [
+  {
+   "A": 2,
+   "B": 2,
+   "C": 2,
+   "ref": 2,
+   "x": 0,
+   "z": 0
+  },
+  {
+   "A": 256,
+   "B": 256,
+   "C": 256,
+   "ref": 256,
+   "x": 1,
+   "z": 1
+  },
+  {
+   "A": 32,
+   "B": 32,
+   "C": 32,
+   "ref": 32,
+   "x": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "z": 4407920970296243842541313971887945403937097133418418784715
+  },
+  {
+   "A": 32,
+   "B": 32,
+   "C": 32,
+   "ref": 32,
+   "x": 21888242871839275222246405745257275088548364400416034343698204186575808495616,
+   "z": 21888242871839275217838484774961031246007050428528088939761107053157389710902
+  },
+  {
+   "A": 256,
+   "B": 256,
+   "C": 256,
+   "ref": 256,
+   "x": 1,
+   "z": 21888242871839275222246405745257275088548364400416034343698204186575808495616
+  }
+ ],
+ "ordinary": [
+  2,
+  112,
+  142
+ ],
+ "status": "ok",
+ "variants": {
+  "A": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     },
+     {
+      "name": "z",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "private"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: [w1]\npublic parameters: [w0]\nreturn values: [w2]\nASSERT w0 = w1*w1\nASSERT w3 = w0*w0\nASSERT w1 = w1*w3\nASSERT w4 = w1*w1 + 2*w1 + 1\nASSERT w5 = w4*w4\nASSERT w6 = w1*w1 - 2*w1 + 1\nASSERT w7 = w6*w6\nASSERT w2 = w5*w5 + w7*w7\n\n\n",
+   "acir_sha256": "ac23ea82314413dfdbbeded13875e75c966f0850beb59ee93e068e66b130064f",
+   "bytecode": "H4sIAAAAAAAA/7WSPQoCMRCFM/uTXGNL7RRPICJYiaUIFoJbWPhD1sYyN9hJQCwtrDyAaL8X2c5OG+vIXmAzKTL1Y77Hx4s1nm/b1WZ3UfdhUeTyuMjl3qCpMtZ+AIC6ynrrqaz71+5zNn4oNV92Bu/J6XXAUf0z3ybnfMS8yYxRyHEAMsQUMoQgg9bOVASEdokb5t0uSShe0mBe2sgfay3FCw/ghXOKF+HpRRuC65QQEgLdo4LIXQ8BGUZl+Qf3WICQTwQAAA==",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 8            | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "47be6471afabccd09fd743d917a0115b065d5286b98773753ed54773ef714688",
+   "ops": 8,
+   "size": 1103,
+   "source": "fn main(x: pub Field, z: Field) -> pub Field {\n    assert(z*z == x);\n    assert((x * x) * z == z);\n    ((((z + 1) * (z + 1)) * ((z + 1) * (z + 1))) * (((z + 1) * (z + 1)) * ((z + 1) * (z + 1)))) + ((((z - 1) * (z - 1)) * ((z - 1) * (z - 1))) * (((z - 1) * (z - 1)) * ((z - 1) * (z - 1))))\n}\n"
+  },
+  "B": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     },
+     {
+      "name": "z",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "private"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: [w1]\npublic parameters: [w0]\nreturn values: [w2]\nASSERT w0 = w1*w1\nASSERT w3 = w0*w0\nASSERT w1 = w1*w3\nASSERT w4 = 2*w0*w0 + 56*w0 + 140\nASSERT w5 = w0*w4 + 56\nASSERT w2 = w0*w5 + 2\n\n\n",
+   "acir_sha256": "7d510290053a3889f05ac0ce48c54d862f693b847e090a938f2f42dd3739fcc6",
+   "bytecode": "H4sIAAAAAAAA/7WSrQ7CQBCEd+/a96gEB8FgCSFBESQhQZBQgeAnVwzyPKJ7l1QjUDwAAd8XqcOBQR9Bk3SvSbt6Mt/u7EhD2WWzXG8zfR0kSawO81jtLNk8gvJBRDJ51FlNVNE9t+/T0U3r2aLVe46Pjz0Ni499/3SsEVQmA/iQZQNklD5krJ8sAIxhVX3w2C5gbU7VPxL45BLyB/yR2X6FxOeCotzo5ZwjJCCRpl/F43I4EgMAAA==",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 6            | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "149b590f61b75c4daf6374f1568ae70d776ff69d7de2244a4266fd00acfa530c",
+   "ops": 6,
+   "size": 786,
+   "source": "fn main(x: pub Field, z: Field) -> pub Field {\n    assert(z*z == x);\n    assert((x * x) * z == z);\n    ((((((((2 * x) + 56) * x) + 140) * x) + 56) * x) + 2)\n}\n"
+  },
+  "C": {
+   "abi": {
+    "abi_version": 1,
+    "error_types": {},
+    "parameters": [
+     {
+      "name": "x",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "public"
+     },
+     {
+      "name": "z",
+      "type": {
+       "kind": "field"
+      },
+      "visibility": "private"
+     }
+    ],
+    "return_type": {
+     "abi_type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   },
+   "acir": "Compiled ACIR for main:\nfunc 0\nprivate parameters: [w1]\npublic parameters: [w0]\nreturn values: [w2]\nASSERT w0 = w1*w1\nASSERT w3 = w0*w0\nASSERT w1 = w1*w3\nASSERT w2 = 142*w0*w0 + 112*w0 + 2\n\n\n",
+   "acir_sha256": "e06b303d0076d8851918429d11738c9238955a970a30cd719808addbff4dd362",
+   "bytecode": "H4sIAAAAAAAA/7XPPQ6CQBCG4Rn2IpTaaTyBMSZWxtKYWJhIYeFPdm0s9wbMrLG2sPIABHouQkcHDfUSLsACCVN/eZ+MYPr8rqfL7a3/S6UC+TwE8m7IpD60HyISp/7svJXZ/DuNd+tI6/1xssg3r+RBq6wyZbNzhqC3DNBFFiPIKLrIOEBuaxbWKgBm54qA3T94zowlJCAvDGuLl0dWHgIAAA==",
+   "info": "+---------+----------+--------------+-----------------+\n| Package | Function | ACIR Opcodes | Brillig Opcodes |\n+=========+==========+==============+=================+\n| algebra | main     | 4            | 0               |\n+---------+----------+--------------+-----------------+\n",
+   "nr_sha256": "8f59887ef09a11905ead18182d8380602d3e75975b4388d198a354e7da57355a",
+   "ops": 4,
+   "size": 542,
+   "source": "fn main(x: pub Field, z: Field) -> pub Field {\n    assert(z*z == x);\n    assert((x * x) * z == z);\n    ((((142 * x) + 112) * x) + 2)\n}\n"
+  }
+ }
+}
