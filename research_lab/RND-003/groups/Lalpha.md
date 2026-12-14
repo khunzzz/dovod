@@ -71,10 +71,10 @@ Tamo–Barg, предложение 3.2, (11) с. 4 и теорема 3.3, (12) 
 
 [Снимки, библиография, хеши, ошибки и границы чтения](../sources/Lalpha/manifest.json) · [Локальный реестр цитат](../sources/Lalpha/ledger.json). Работы 3–5 — проверенные копии из L2, не независимые новые публикации. Нумерация этой записки локальная.
 
-## Sources
+## Источники
 
-[1] https://arxiv.org/pdf/1311.3284v2 — I. Tamo, A. Barg — A family of optimal locally recoverable codes (1311.3284v2, 2014)
-[2] https://arxiv.org/pdf/2110.08354v2 — V. Neiger, B. Salvy, É. Schost, G. Villard — Faster Modular Composition (2110.08354v2, 2023)
-[3] https://arxiv.org/pdf/2107.11916v1 — Grönkvist, Leffler, Torstensson, Ufnarovski — Describing subalgebras of K[x] using derivatives (2107.11916v1)
-[4] https://arxiv.org/pdf/2604.21948v1 — Hellus, Hübl, Rechenauer — Numerical semigroups with a_e = 2g + 1 (2604.21948v1)
-[5] https://arxiv.org/pdf/2603.24404v1 — Leffler — Describing Multivariate Polynomial Subalgebras Using Equations (2603.24404v1)
+- **[1]** I. Tamo, A. Barg — A family of optimal locally recoverable codes (1311.3284v2, 2014) · [Источник](https://arxiv.org/pdf/1311.3284v2)
+- **[2]** V. Neiger, B. Salvy, É. Schost, G. Villard — Faster Modular Composition (2110.08354v2, 2023) · [Источник](https://arxiv.org/pdf/2110.08354v2)
+- **[3]** Grönkvist, Leffler, Torstensson, Ufnarovski — Describing subalgebras of K[x] using derivatives (2107.11916v1) · [Источник](https://arxiv.org/pdf/2107.11916v1)
+- **[4]** Hellus, Hübl, Rechenauer — Numerical semigroups with a_e = 2g + 1 (2604.21948v1) · [Источник](https://arxiv.org/pdf/2604.21948v1)
+- **[5]** Leffler — Describing Multivariate Polynomial Subalgebras Using Equations (2603.24404v1) · [Источник](https://arxiv.org/pdf/2603.24404v1)

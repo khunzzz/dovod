@@ -111,9 +111,9 @@
 
 **Граница новизны.** Две копии с общим входом, синтетическая цепочка Seq, группировка полиномов с обменом следствиями и зависимость от размера клик уже имеют прямые аналоги.[1][2][3] Предложенный выше вариант имеет элементарный эталон; научный приоритет не установлен. Проверяемый местный вопрос — изменится ли время завершения фиксированной отложенной партии разных систем при двух внешних исполнителях относительно прямого последовательного режима и контроля с одним исполнителем при той же диспетчеризации. Нужны одинаковая полнота ответов, учёт обмена и запуска, контроль с одним доступным CPU и отдельная задержка запроса. Даже положительный ответ не докажет внутреннюю многопоточность FF, свойства CLI или API cvc5 1.3.1, покрытие ACIR либо скорость анализа целого объекта. Эти вопросы здесь не проверялись.
 
-## Sources
+## Источники
 
-[1] https://opencryptology.org/2023/091/versions/20251217T054455Z.pdf — Satisfiability Modulo Finite Fields
-[2] https://opencryptology.org/2024/572/versions/20260428T172000Z.pdf — Split Gröbner Bases for Satisfiability Modulo Finite Fields
-[3] https://arxiv.org/pdf/1411.1745v2 — Exploiting Chordal Structure in Polynomial Ideals: A Gröbner Bases Approach
-[4] https://arxiv.org/pdf/2410.20162v1 — Solving Polynomial Equations Over Finite Fields
+- **[1]** Satisfiability Modulo Finite Fields · [Источник](https://opencryptology.org/2023/091/versions/20251217T054455Z.pdf)
+- **[2]** Split Gröbner Bases for Satisfiability Modulo Finite Fields · [Источник](https://opencryptology.org/2024/572/versions/20260428T172000Z.pdf)
+- **[3]** Exploiting Chordal Structure in Polynomial Ideals: A Gröbner Bases Approach · [Источник](https://arxiv.org/pdf/1411.1745v2)
+- **[4]** Solving Polynomial Equations Over Finite Fields · [Источник](https://arxiv.org/pdf/2410.20162v1)

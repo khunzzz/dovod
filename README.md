@@ -88,7 +88,8 @@ SMT-провода; `classification` даёт общий вывод по выб�
 
 - [Основной механизм](docs/ARCHITECTURE.md) — `scan` и [учебные примеры](examples/README.md).
 - [Эксперименты](experiments/) — [подготовка данных и оценка `scan`](docs/research/README.md#воспроизведение-эксперимента).
-- [Теория](research_lab/README.md) — кампании RND-001–003 и их проверяемые материалы.
+- [Исследования RND-001–006](research_lab/README.md) — постановка задачи, доказательства и результаты экспериментов.
+- [Проверка выхода без SMT](experiments/positive_quadratic/README.md) — пример работы `scan --quadratic-proof`, ограничения и сравнение с базовой версией.
 - [Границы выводов](docs/SOUNDNESS.md) — что именно подтверждает сертификат.
 
 ## Как ускорить первую сборку

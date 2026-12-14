@@ -41,7 +41,10 @@ print('R2 independent checks OK')
 assert json.loads(subprocess.check_output([sys.executable,'-B','reviews/R3_check.py'],cwd=D,env=env,timeout=180))==json.loads((D/'reviews/R3_check.json').read_bytes())
 print('R3 independent checks OK')
 report=(D/'FINAL_REPORT.md').read_text(encoding='utf-8');refs=json.loads((D/'sources/ledger.json').read_text())['sources']
-links={int(i):url for i,url in re.findall(r'^\[(\d+)\] (https?://\S+)',report,re.M)}
+_,bibliography=report.split('## Источники\n')
+entries=re.findall(r'^- \*\*\[(\d+)\]\*\* .+ · \[Источник\]\((https?://\S+)\)$',bibliography,re.M)
+links={int(i):url for i,url in entries}
+assert len(links)==len(entries)==len(bibliography.strip().splitlines())
 assert links=={r['id']:r['url'] for r in refs}
 for path in [D/'FINAL_REPORT.md',D/'STATE.md',*D.glob('0*.md'),*D.glob('reviews/ROUND*.md')]:
     for s in re.findall(r'\]\((?!https?:)([^)#]+)',path.read_text(encoding='utf-8')):assert (path.parent/s).is_file(), (path,s)

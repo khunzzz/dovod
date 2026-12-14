@@ -4,7 +4,7 @@
 
 ## Одинаковый вопрос, иное представление
 
-**QED².** Shankara Pailoor, Yanju Chen, Franklyn Wang, Clara Rodríguez, Jacob Van Geffen, Jason Morton, Michael Chu, Brian Gu, Yu Feng, Işıl Dillig, *Automated Detection of Under-Constrained Circuits in Zero-Knowledge Proofs*, PLDI 2023, DOI 10.1145/3591282. На с. 168:9, определения 4.1, 4.3–4.6, система полиномов над простым полем разбита на I, W и O. Две копии разделяют весь I, переименованы W и O. Для v из W∪O требуется невыполнимость пары с разными v. Но определение цепи 4.6 требует это **только для каждого выхода**. Более широкое чтение слова witness в аннотации не отменяет этой границы. При I=X, O=Y это ровно Dᵧ; конъюнкция индивидуальных проверок по W∪O даёт Dₐ. Последняя эквивалентность — наш вывод, не новый алгоритм.[1]
+**QED².** Shankara Pailoor, Yanju Chen, Franklyn Wang, Clara Rodríguez, Jacob Van Geffen, Jason Morton, Michael Chu, Brian Gu, Yu Feng, Işıl Dillig, *Automated Detection of Under-Constrained Circuits in Zero-Knowledge Proofs*, PLDI 2023, DOI 10.1145/3591282. На с. 168:9, определения 4.1, 4.3–4.6, система полиномов над простым полем разбита на I, W и O. Две копии разделяют весь I, переименованы W и O. Для v из $W\cup O$ требуется невыполнимость пары с разными v. Но определение цепи 4.6 требует это **только для каждого выхода**. Более широкое чтение слова witness в аннотации не отменяет этой границы. При $I=X$, $O=Y$ это ровно $D_{y}$; конъюнкция индивидуальных проверок по $W\cup O$ даёт $D_{a}$. Последняя эквивалентность — наш вывод, не новый алгоритм.[1]
 
 В §§5–7 совмещены распространение однозначности и SMT. Результат может быть неизвестен даже при достижении неподвижной точки. Из Circomlib выбраны 59 utility-инстанцирований со случайными параметрами и 104 core-инстанцирования с типичными параметрами; одной исходной форме могут соответствовать разные строки. Таблицы 1–2: 101 доказательство, 13 опровержений, 114 решённых из 163, лимиты 10 мин и 32 GB. Время — для решённых; процент решённых не является точностью по независимому эталону.[1]
 
@@ -16,7 +16,7 @@
 
 ## Общий формат не гарантирует общей задачи
 
-**NAVe**, именно такое написание у Pedro Antonino и Namrata Jain, *Formally Verifying Noir Zero Knowledge Programs with NAVe*, 2026, arXiv:2601.09372v1. §§3.1–3.2, с. 6–10: чтение ACIR, арифметика поля или целые по модулю, в том числе память и диапазоны. Обычный BrilligCall не добавляет ограничений; специальная аннотация `verify_assert` задаёт проверяемое условие P. Решается A ∧ ¬P для одной модели. Входные параметры входят в назначения witnesses; в §1 «witness» также обозначает приватный вход протокола. UNSAT в переводе доказывает следование P, но не существование входа, не равенство отношений и не автоматическую единственность всех проводов. Это уточняет неполную характеристику в локальном `sota_tools_techniques.md:36–41`.[3]
+**NAVe**, именно такое написание у Pedro Antonino и Namrata Jain, *Formally Verifying Noir Zero Knowledge Programs with NAVe*, 2026, arXiv:2601.09372v1. §§3.1–3.2, с. 6–10: чтение ACIR, арифметика поля или целые по модулю, в том числе память и диапазоны. Обычный BrilligCall не добавляет ограничений; специальная аннотация `verify_assert` задаёт проверяемое условие P. Решается A $\land \neg P$ для одной модели. Входные параметры входят в назначения witnesses; в §1 «witness» также обозначает приватный вход протокола. UNSAT в переводе доказывает следование P, но не существование входа, не равенство отношений и не автоматическую единственность всех проводов. Это уточняет неполную характеристику в локальном `sota_tools_techniques.md:36–41`.[3]
 
 §3.3, табл. 1–2: аннотированные тесты Noir поддержанного подмножества; отдельно доказанные и опровергнутые условия, с диапазонами и без них; два режима конечного поля и целые, 120 с. Интересующий эффект — время зависит от формы ограничений и кодировки. В подписи табл. 2 повторено «without», но основной текст с. 12, положительные числа в #r и примеры с. 13 указывают на наличие диапазонов. Так эту таблицу и интерпретируем. Индивидуальные исходы нельзя переносить на другую версию ACIR.[3]
 
@@ -24,7 +24,7 @@
 
 ## Более сильные или иные контракты
 
-**ZEQUAL.** Jon Stephens, Shankara Pailoor, Isil Dillig, *Automated Verification of Consistency in Zero-Knowledge Proof Circuits*, CAV 2025, DOI 10.1007/978-3-031-98668-0_16. Определения 1–3, 5–6, с. 7–10: для принимаемой оценки σ результат генератора σ′ на тех же входах должен удовлетворять Φ и согласоваться по Out. Внутренние координаты могут отличаться. Для шаблона проверка квантифицирует и допустимые параметры инстанцирования. Конструкция произведения связывает **разные** семантики, а не две копии Φ. При детерминированном генераторе от входов на допустимой области отсюда следует Dᵧ; обратное неверно, если генератор выдаёт другую величину. Из импликации с предпосылкой Φ(σ) не следует существование решения на каждом входе.[2]
+**ZEQUAL.** Jon Stephens, Shankara Pailoor, Isil Dillig, *Automated Verification of Consistency in Zero-Knowledge Proof Circuits*, CAV 2025, DOI 10.1007/978-3-031-98668-0_16. Определения 1–3, 5–6, с. 7–10: для принимаемой оценки $\sigma$ результат генератора $\sigma '$ на тех же входах должен удовлетворять $\Phi$ и согласоваться по Out. Внутренние координаты могут отличаться. Для шаблона проверка квантифицирует и допустимые параметры инстанцирования. Конструкция произведения связывает **разные** семантики, а не две копии $\Phi$. При детерминированном генераторе от входов на допустимой области отсюда следует $D_{y}$; обратное неверно, если генератор выдаёт другую величину. Из импликации с предпосылкой $\Phi (\sigma)$ не следует существование решения на каждом входе.[2]
 
 §§5–7, табл. 1, рис. 23: статический анализ и дедуктивная проверка зависят от инвариантов, моделей операций и согласованности вызываемых компонентов. Из 20 популярных проектов Circom оставлено 16, исключены неподдержанные. На 464 шаблонах 306 доказательств при допущении корректности вызываемых внешних шаблонов, 42 timeout/unknown при лимите 10 мин, 116 контрпримеров к условию верификации; из последних лишь 26 отнесены авторами к истинным срабатываниям. Результаты анализа причин — не независимый полный эталон. Отдельные утверждения проверены по расширенной версии ниже; полного независимого восстановления доказательств нет.[2]
 
@@ -36,24 +36,24 @@
 
 Короткие версии на сайте UT Austin и препринты — не независимые исследования. В доступных через OpenCryptology копиях проверены дополнительно: доказательства правил распространения в приложении A.1 QED² (с. 168:24–25) и утверждение об отношении конкретного и символического хранилищ в лемме 5 ZEQUAL (с. 28–30). Последняя обосновывает часть анализа программы-произведения, а не полноту решения любого условия. Ни одно доказательство не сертифицирует данный перевод ACIR.[10][11]
 
-**AC⁴.** Qizhe Yang, Boxuan Liang, Hao Chen и Guoqiang Li, *AC4: Algebraic Computation Checker for Circuit Constraints in Zero-Knowledge Proofs*, arXiv:2403.15676v5, 2025. §§3.1–3.2, с. 6: входы I — заданные величины, T — временные, O — выходы. Критерий нарушения — разные допустимые O для одного I, не множество значений T как таковое. Применяется алгебраическая классификация полиномиальных систем. В §5.1 и табл. 1–4, с. 14–17, раздельно учитываются точные и алгебраические исходы. Заявлено 176 (66+110), по типам в табл. 4 — 175 (66+109), из них 156 точных, 19 алгебраических. Сводка PS в табл. 3 даёт 0,84 против 89% в табл. 4. Показатель PS+AS 0,97 в табл. 3 выше обоих групповых итогов 0,94 и 0,95. При одинаковом определении доли это не может быть взвешенным средним. Не реконструируем причину и не сводим показатели в один процент. При сравнении времени учитывать отбор совместно решённых экземпляров. Тип системы и число неизвестных важны наряду с размером. Не отождествляем расширенный показатель PS+AS ни с доказанными классификациями всей раскладки, ни с accuracy.[12]
+**AC⁴.** Qizhe Yang, Boxuan Liang, Hao Chen и Guoqiang Li, *AC4: Algebraic Computation Checker for Circuit Constraints in Zero-Knowledge Proofs*, arXiv:2403.15676v5, 2025. §§3.1–3.2, с. 6: входы I — заданные величины, T — временные, O — выходы. Критерий нарушения — разные допустимые O для одного I, не множество значений T как таковое. Применяется алгебраическая классификация полиномиальных систем. В §5.1 и табл. 1–4, с. 14–17, раздельно учитываются точные и алгебраические исходы. Заявлено 176 (66+110), по типам в табл. 4 — 175 (66+109), из них 156 точных, 19 алгебраических. Сводка PS в табл. 3 даёт 0,84 против 89% в табл. 4. Показатель $PS+AS$ 0,97 в табл. 3 выше обоих групповых итогов 0,94 и 0,95. При одинаковом определении доли это не может быть взвешенным средним. Не реконструируем причину и не сводим показатели в один процент. При сравнении времени учитывать отбор совместно решённых экземпляров. Тип системы и число неизвестных важны наряду с размером. Не отождествляем расширенный показатель $PS+AS$ ни с доказанными классификациями всей раскладки, ни с accuracy.[12]
 
 **Исключение.** Ссылка на zkCraft в `docs/research/sota_tools_techniques.md:96` ведёт на отозванную работу. Проверена отметка отзыва на странице arXiv, не содержательные утверждения. Не использовать эту запись в доказательстве новизны или сравнении эффективности.[13]
 
-## Sources
+## Источники
 
-[1] https://www.cs.utexas.edu/~isil/qed.pdf — Pailoor et al. (2023), Automated Detection of Under-Constrained Circuits in Zero-Knowledge Proofs, DOI 10.1145/3591282
-[2] https://www.cs.utexas.edu/~isil/zequal.pdf — Stephens, Pailoor, Dillig (2025), Automated Verification of Consistency in Zero-Knowledge Proof Circuits
-[3] https://arxiv.org/pdf/2601.09372v1 — Antonino, Jain (2026), Formally Verifying Noir Zero Knowledge Programs with NAVe
-[4] https://arxiv.org/pdf/2311.08858v1 — Coglio, McCarthy, Smith (2023), Formal Verification of Zero-Knowledge Circuits, DOI 10.4204/EPTCS.393.9
-[5] https://arxiv.org/pdf/2405.12115v2 — Stronati et al., CLAP: a Semantic-Preserving Optimizing eDSL for Plonkish Proof Systems (arXiv v2)
-[6] https://raw.githubusercontent.com/Veridise/Picus/138b151d3a388e5b6c040c163e0a1db04f2ceda6/README.md — Veridise, Picus, README, 138b151
-[7] https://raw.githubusercontent.com/franklynwang/EcneProject/25935352ca30705ad47363dcf200822635edc1c7/README.md — Franklyn Wang, Ecne, README, 2593535
-[8] https://hackmd.io/@ONwIGWrPRcutB_-IRIqcUQ/HkENkNtec/download — Algorithm Details for Ecne, HackMD
-[9] https://costa.fdi.ucm.es/web/news/CIVER_ZisK.html — COSTA, Finding bugs in large ZK circuits with CIVER
-[10] https://opencryptology.org/2023/512.pdf — Pailoor et al., QED², ePrint 2023/512, Appendix A (OpenCryptology)
-[11] https://opencryptology.org/2025/916.pdf — Stephens, Pailoor, Dillig, ZEQUAL, ePrint 2025/916, appendix (OpenCryptology)
-[12] https://arxiv.org/pdf/2403.15676v5 — Yang, Liang, Chen, Li, AC4: Algebraic Computation Checker for Circuit Constraints in Zero-Knowledge Proofs (2025, v5)
-[13] https://arxiv.org/abs/2602.00667 — arXiv:2602.00667, withdrawal notice only; excluded
-[14] https://0xparc.org/blog/ecne — Franklyn Wang (12.05.2022), Ecne: Automated Verification of ZK Circuits, 0xPARC Blog
-[15] https://0xparc.org/index.5c51a276.js — 0xPARC, static source of the Ecne article (permalink /ecne)
+- **[1]** Pailoor et al. (2023), Automated Detection of Under-Constrained Circuits in Zero-Knowledge Proofs, DOI 10.1145/3591282 · [Источник](https://www.cs.utexas.edu/~isil/qed.pdf)
+- **[2]** Stephens, Pailoor, Dillig (2025), Automated Verification of Consistency in Zero-Knowledge Proof Circuits · [Источник](https://www.cs.utexas.edu/~isil/zequal.pdf)
+- **[3]** Antonino, Jain (2026), Formally Verifying Noir Zero Knowledge Programs with NAVe · [Источник](https://arxiv.org/pdf/2601.09372v1)
+- **[4]** Coglio, McCarthy, Smith (2023), Formal Verification of Zero-Knowledge Circuits, DOI 10.4204/EPTCS.393.9 · [Источник](https://arxiv.org/pdf/2311.08858v1)
+- **[5]** Stronati et al., CLAP: a Semantic-Preserving Optimizing eDSL for Plonkish Proof Systems (arXiv v2) · [Источник](https://arxiv.org/pdf/2405.12115v2)
+- **[6]** Veridise, Picus, README, 138b151 · [Источник](https://raw.githubusercontent.com/Veridise/Picus/138b151d3a388e5b6c040c163e0a1db04f2ceda6/README.md)
+- **[7]** Franklyn Wang, Ecne, README, 2593535 · [Источник](https://raw.githubusercontent.com/franklynwang/EcneProject/25935352ca30705ad47363dcf200822635edc1c7/README.md)
+- **[8]** Algorithm Details for Ecne, HackMD · [Источник](https://hackmd.io/@ONwIGWrPRcutB_-IRIqcUQ/HkENkNtec/download)
+- **[9]** COSTA, Finding bugs in large ZK circuits with CIVER · [Источник](https://costa.fdi.ucm.es/web/news/CIVER_ZisK.html)
+- **[10]** Pailoor et al., QED², ePrint 2023/512, Appendix A (OpenCryptology) · [Источник](https://opencryptology.org/2023/512.pdf)
+- **[11]** Stephens, Pailoor, Dillig, ZEQUAL, ePrint 2025/916, appendix (OpenCryptology) · [Источник](https://opencryptology.org/2025/916.pdf)
+- **[12]** Yang, Liang, Chen, Li, AC4: Algebraic Computation Checker for Circuit Constraints in Zero-Knowledge Proofs (2025, v5) · [Источник](https://arxiv.org/pdf/2403.15676v5)
+- **[13]** arXiv:2602.00667, withdrawal notice only; excluded · [Источник](https://arxiv.org/abs/2602.00667)
+- **[14]** Franklyn Wang (12.05.2022), Ecne: Automated Verification of ZK Circuits, 0xPARC Blog · [Источник](https://0xparc.org/blog/ecne)
+- **[15]** 0xPARC, static source of the Ecne article (permalink /ecne) · [Источник](https://0xparc.org/index.5c51a276.js)

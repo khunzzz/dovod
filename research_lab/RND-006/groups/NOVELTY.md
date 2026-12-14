@@ -68,14 +68,14 @@ Theorem 6 и Remark 7, с. 13–14, о произведении знаковых
 
 **Рекомендация для отчёта:** ссылаться на FSTW, приложение B, для самой формулы и на MOP, §2, для предшественника симметрии. Вклад кампании описывать как проверку конкретных экземпляров и контроль представления при фиксированной степени. Обзор выборочный: найденные совпадения исключают заявку на новизну этих общих приёмов; отсутствие в просмотренных разделах конкретных остатков не устанавливает их приоритет. Из степени не следуют время решения или параллельное ускорение.
 
-## Sources
+## Источники
 
-[1] https://logic.pdmi.ras.ru/~grigorev/pub/square_knapsack_journal.pdf — D. Grigoriev, Complexity of Positivstellensatz Proofs for the Knapsack (авторский PDF)
-[2] https://theoryofcomputing.org/articles/v017a010/v017a010.pdf — Forbes, Shpilka, Tzameret, Wigderson, Proof Complexity Lower Bounds from Algebraic Circuit Complexity (ToC 17:10, 2021)
-[3] https://arxiv.org/pdf/1208.3346v2 — Margulies, Onn, Pasechnik, On the Complexity of Hilbert Refutations for Partition (arXiv:1208.3346v2)
-[4] https://www.doc.ic.ac.uk/~itzamere/IPS_over_Finite_Fields.pdf — Elbaz, Govindasamy, Lu, Tzameret, Lower Bounds against the Ideal Proof System in Finite Fields (авторский PDF)
-[5] https://link.springer.com/article/10.1007/s00037-001-8192-0 — Springer, Computational Complexity, 10, 139–154 (2001)
-[6] https://arxiv.org/abs/1208.3346 — arXiv, история 1208.3346 и журнальная ссылка
-[7] https://arxiv.org/abs/2506.17210 — arXiv, история 2506.17210
-[8] https://arxiv.org/pdf/2506.17210v1 — Elbaz, Govindasamy, Lu, Tzameret, Lower Bounds against the Ideal Proof System in Finite Fields (arXiv:2506.17210v1)
-[9] https://acm-stoc.org/stoc2026/accepted-papers.html — STOC 2026, Accepted Papers
+- **[1]** D. Grigoriev, Complexity of Positivstellensatz Proofs for the Knapsack (авторский PDF) · [Источник](https://logic.pdmi.ras.ru/~grigorev/pub/square_knapsack_journal.pdf)
+- **[2]** Forbes, Shpilka, Tzameret, Wigderson, Proof Complexity Lower Bounds from Algebraic Circuit Complexity (ToC 17:10, 2021) · [Источник](https://theoryofcomputing.org/articles/v017a010/v017a010.pdf)
+- **[3]** Margulies, Onn, Pasechnik, On the Complexity of Hilbert Refutations for Partition (arXiv:1208.3346v2) · [Источник](https://arxiv.org/pdf/1208.3346v2)
+- **[4]** Elbaz, Govindasamy, Lu, Tzameret, Lower Bounds against the Ideal Proof System in Finite Fields (авторский PDF) · [Источник](https://www.doc.ic.ac.uk/~itzamere/IPS_over_Finite_Fields.pdf)
+- **[5]** Springer, Computational Complexity, 10, 139–154 (2001) · [Источник](https://link.springer.com/article/10.1007/s00037-001-8192-0)
+- **[6]** arXiv, история 1208.3346 и журнальная ссылка · [Источник](https://arxiv.org/abs/1208.3346)
+- **[7]** arXiv, история 2506.17210 · [Источник](https://arxiv.org/abs/2506.17210)
+- **[8]** Elbaz, Govindasamy, Lu, Tzameret, Lower Bounds against the Ideal Proof System in Finite Fields (arXiv:2506.17210v1) · [Источник](https://arxiv.org/pdf/2506.17210v1)
+- **[9]** STOC 2026, Accepted Papers · [Источник](https://acm-stoc.org/stoc2026/accepted-papers.html)

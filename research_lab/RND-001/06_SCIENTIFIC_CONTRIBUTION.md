@@ -21,14 +21,14 @@
 
 В последнем предложении указать, что повторная обработка выполнена при ревизии. Не приписывать автору проверку всех программ Noir, абсолютную точность или доказанную корректность компилятора. Реализация Picus и пакет `picus-smt` не тождественны собственным модулям проекта или двум независимым исследованиям.[6]
 
-## Sources
+## Источники
 
-[1] https://www.cs.utexas.edu/~isil/qed.pdf — Pailoor et al. (2023), Automated Detection of Under-Constrained Circuits in Zero-Knowledge Proofs, DOI 10.1145/3591282
-[2] https://www.cs.utexas.edu/~isil/zequal.pdf — Stephens, Pailoor, Dillig (2025), Automated Verification of Consistency in Zero-Knowledge Proof Circuits
-[3] https://arxiv.org/pdf/2601.09372v1 — Antonino, Jain (2026), Formally Verifying Noir Zero Knowledge Programs with NAVe
-[4] https://arxiv.org/pdf/2311.08858v1 — Coglio, McCarthy, Smith (2023), Formal Verification of Zero-Knowledge Circuits, DOI 10.4204/EPTCS.393.9
-[5] https://arxiv.org/pdf/2405.12115v2 — Stronati et al., CLAP: a Semantic-Preserving Optimizing eDSL for Plonkish Proof Systems (arXiv v2)
-[6] https://raw.githubusercontent.com/Veridise/Picus/138b151d3a388e5b6c040c163e0a1db04f2ceda6/README.md — Veridise, Picus, README, 138b151
-[9] https://costa.fdi.ucm.es/web/news/CIVER_ZisK.html — COSTA, Finding bugs in large ZK circuits with CIVER
-[10] https://opencryptology.org/2023/512.pdf — Pailoor et al., QED², ePrint 2023/512, Appendix A (OpenCryptology)
-[14] https://0xparc.org/blog/ecne — Franklyn Wang (12.05.2022), Ecne: Automated Verification of ZK Circuits, 0xPARC Blog
+- **[1]** Pailoor et al. (2023), Automated Detection of Under-Constrained Circuits in Zero-Knowledge Proofs, DOI 10.1145/3591282 · [Источник](https://www.cs.utexas.edu/~isil/qed.pdf)
+- **[2]** Stephens, Pailoor, Dillig (2025), Automated Verification of Consistency in Zero-Knowledge Proof Circuits · [Источник](https://www.cs.utexas.edu/~isil/zequal.pdf)
+- **[3]** Antonino, Jain (2026), Formally Verifying Noir Zero Knowledge Programs with NAVe · [Источник](https://arxiv.org/pdf/2601.09372v1)
+- **[4]** Coglio, McCarthy, Smith (2023), Formal Verification of Zero-Knowledge Circuits, DOI 10.4204/EPTCS.393.9 · [Источник](https://arxiv.org/pdf/2311.08858v1)
+- **[5]** Stronati et al., CLAP: a Semantic-Preserving Optimizing eDSL for Plonkish Proof Systems (arXiv v2) · [Источник](https://arxiv.org/pdf/2405.12115v2)
+- **[6]** Veridise, Picus, README, 138b151 · [Источник](https://raw.githubusercontent.com/Veridise/Picus/138b151d3a388e5b6c040c163e0a1db04f2ceda6/README.md)
+- **[9]** COSTA, Finding bugs in large ZK circuits with CIVER · [Источник](https://costa.fdi.ucm.es/web/news/CIVER_ZisK.html)
+- **[10]** Pailoor et al., QED², ePrint 2023/512, Appendix A (OpenCryptology) · [Источник](https://opencryptology.org/2023/512.pdf)
+- **[14]** Franklyn Wang (12.05.2022), Ecne: Automated Verification of ZK Circuits, 0xPARC Blog · [Источник](https://0xparc.org/blog/ecne)

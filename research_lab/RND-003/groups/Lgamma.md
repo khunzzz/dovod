@@ -56,12 +56,12 @@
 
 Высокая уверенность в редукции (А)–(В): доказательство не опирается на результаты экспериментов. Ограниченная уверенность в отрицательном поиске: проверены указанные фрагменты, не вся литература о делении и минимальных базисах. Источник с тождеством (Б) в этой нормальной форме и учётом обоих исходных произведений либо с эквивалентом (В) снял бы и вопрос о приоритете конкретной формулировки. До этого разумная атрибуция: «явное следствие нормальной формы и скалярного деления для данной пары образующих; исторический приоритет не установлен». Следствие не оценивает затраты из 05. Копии `mc.pdf` и `mc.html` взяты из `sources/Lalpha`, хеши сверены, места прочитаны заново; это не вторая независимая публикация.
 
-## Sources
+## Источники
 
-[1] https://cs.uwaterloo.ca/~glabahn/Papers/popovform2006.pdf — B. Beckermann, G. Labahn, G. Villard — Normal forms for general polynomial matrices (J. Symbolic Computation 41, 2006, 708–737, DOI 10.1016/j.jsc.2006.02.001)
-[2] https://arxiv.org/pdf/2110.08354v2 — V. Neiger, B. Salvy, É. Schost, G. Villard — Faster Modular Composition (2110.08354v2)
-[3] https://arxiv.org/pdf/2003.12468v2 — V. Neiger, J. Rosenkilde, G. Solomatov — Generic Bivariate Multi-point Evaluation, Interpolation and Modular Composition with Precomputation (2003.12468v2, ISSAC 2020)
-[4] https://perso.ens-lyon.fr/gilles.villard/BIBLIOGRAPHIE/PDF/vil23.pdf — G. Villard — Elimination ideal and bivariate resultant over finite fields (ISSAC 2023)
-[5] https://www.kybernetika.cz/content/1987/1/44/paper.pdf — G. Gentili, D. Struppa — Minimal degree solutions of polynomial equations (Kybernetika 23, 1987, № 1)
-[6] https://arxiv.org/pdf/1211.5096v1 — M. Andersson, E. Wulcan — On the effective membership problem for polynomial ideals (1211.5096v1)
-[7] https://arxiv.org/pdf/2611.07280v1 — S. Riis — Degree profiles of uniform polynomial consequences: Linear lower bounds for Nullstellensatz and Polynomial Calculus (2611.07280v1, препринт)
+- **[1]** B. Beckermann, G. Labahn, G. Villard — Normal forms for general polynomial matrices (J. Symbolic Computation 41, 2006, 708–737, DOI 10.1016/j.jsc.2006.02.001) · [Источник](https://cs.uwaterloo.ca/~glabahn/Papers/popovform2006.pdf)
+- **[2]** V. Neiger, B. Salvy, É. Schost, G. Villard — Faster Modular Composition (2110.08354v2) · [Источник](https://arxiv.org/pdf/2110.08354v2)
+- **[3]** V. Neiger, J. Rosenkilde, G. Solomatov — Generic Bivariate Multi-point Evaluation, Interpolation and Modular Composition with Precomputation (2003.12468v2, ISSAC 2020) · [Источник](https://arxiv.org/pdf/2003.12468v2)
+- **[4]** G. Villard — Elimination ideal and bivariate resultant over finite fields (ISSAC 2023) · [Источник](https://perso.ens-lyon.fr/gilles.villard/BIBLIOGRAPHIE/PDF/vil23.pdf)
+- **[5]** G. Gentili, D. Struppa — Minimal degree solutions of polynomial equations (Kybernetika 23, 1987, № 1) · [Источник](https://www.kybernetika.cz/content/1987/1/44/paper.pdf)
+- **[6]** M. Andersson, E. Wulcan — On the effective membership problem for polynomial ideals (1211.5096v1) · [Источник](https://arxiv.org/pdf/1211.5096v1)
+- **[7]** S. Riis — Degree profiles of uniform polynomial consequences: Linear lower bounds for Nullstellensatz and Polynomial Calculus (2611.07280v1, препринт) · [Источник](https://arxiv.org/pdf/2611.07280v1)

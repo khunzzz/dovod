@@ -107,26 +107,26 @@ Gilbert–Tymoczko–Viel, с. 9 (339), определения 2.1–2.3: раз
 В [21] проверено доказательство A.1 на с. 20–21 и обращение к нему на с. 23; для B–D проверены тематика и расположение, не все выкладки.
 В работе Fan и соавт. на с. 3–4 и в работе Haak и соавт. на с. 3 приложения упомянуты, но отдельных приложений в полученных файлах не выявлено, они заканчиваются библиографией (с. 12 и 15 соответственно); отсутствующие доказательства не использованы.[18][19] В прочих копиях отдельного заголовка приложения при поиске в текстовом слое не обнаружено. Это не проверка отсутствия внешних дополнений.
 
-## Sources
+## Источники
 
-[1] http://www.math.clemson.edu/~keyj/Key/KMM2_elsRR.pdf — J. D. Key, T. P. McDonough, V. C. Mavron. Information sets and partial permutation decoding for codes from finite geometries — Preprint 21 May 2005
-[2] https://arxiv.org/pdf/1704.07083v1 — N. Coxon. Fast systematic encoding of multiplicity codes — 1704.07083v1
-[3] https://neidinger.net/SIAMRevMultiPolyInt.pdf — R. D. Neidinger. Multivariate Polynomial Interpolation in Newton Forms — SIAM Review 61(2), 361–381 (2019)
-[4] https://arxiv.org/pdf/1509.00279v1 — D. Augot, F. Levy-dit-Vehel, C. M. Ngô. Information Sets of Multiplicity Codes — 1509.00279v1
-[5] https://arxiv.org/pdf/1102.2471v3 — Z. Li, S. Zhang, T. Dong. Finite Sets of Affine Points with Unique Associated Monomial Order Quotient Bases — 1102.2471v3
-[6] https://personal.math.vt.edu/gmatthews/Polar_decreasing.pdf — E. Camps, H. H. López, G. L. Matthews, E. Sarmiento. Polar Decreasing Monomial-Cartesian Codes — author PDF, undated, 11 pp.
-[7] https://arxiv.org/pdf/math/0202081v1 — T. Panov, N. Ray, R. Vogt. Colimits, Stanley-Reisner algebras, and loop spaces — math/0202081v1
-[8] https://arxiv.org/pdf/1112.0283v1 — J. Berg, M. Wakefield. Skeleton Simplicial Evaluation Codes — 1112.0283v1
-[9] https://msp.org/pjm/2016/281-2/pjm-v281-n2-p03-p.pdf — S. Gilbert, J. Tymoczko, S. Viel. Generalized Splines on Arbitrary Graphs — Pacific J. Math. 281(2), 2016, DOI 10.2140/pjm.2016.281.333
-[10] https://arxiv.org/pdf/1306.0801v2 — S. Gilbert, S. Polster, J. Tymoczko. Generalized splines on arbitrary graphs — 1306.0801v2
-[11] https://arxiv.org/pdf/1807.11515v2 — K. Anders, A. S. Crans, B. Foster-Greenwood, B. Mellor, J. Tymoczko. Graphs admitting only constant splines — 1807.11515v2
-[12] https://etna.ricam.oeaw.ac.at/vol.44.2015/pp230-249.dir/pp230-249.pdf — C. Hofreither, U. Langer, C. Pechstein. BEM-based Finite Element Tearing and Interconnecting Methods — ETNA 44 (2015), 230–249
-[13] https://www.numa.uni-linz.ac.at/publications/List/2013/2013-03.pdf — C. Hofreither, U. Langer, C. Pechstein. BEM-based Finite Element Tearing and Interconnecting Methods — NuMa-Report 2013-03, May 2013
-[14] https://web.cs.ucla.edu/~zaniolo/papers/tods81.PDF — C. Zaniolo, M. A. Melkanoff. On the Design of Relational Database Schemata — ACM TODS 6(1), 1–47 (1981)
-[15] https://arxiv.org/pdf/2009.09488v1 — A. Atserias, P. G. Kolaitis. Consistency, Acyclicity, and Positive Semirings — 2009.09488v1
-[16] https://arxiv.org/pdf/1210.4661v1 — J. N. Oliveira. Functions as types or the “Hoare logic” of functional dependencies — 1210.4661v1
-[17] https://arxiv.org/pdf/1709.05376v1 — C. Engels, A. Behrend, S. Brass. A Rule-Based Approach to Analyzing Database Schema Objects with Datalog — 1709.05376v1
-[18] https://homepages.inf.ed.ac.uk/wenfei/papers/vldb08.pdf — W. Fan, S. Ma, Y. Hu, J. Liu, Y. Wu. Propagating Functional Dependencies with Conditions — VLDB 2008 author PDF, 12 pp.
-[19] https://arxiv.org/pdf/2006.06953v2 — A. Haak, A. Meier, F. Müller, H. Vollmer. Enumerating Teams in First-Order Team Logics — 2006.06953v2
-[20] https://arxiv.org/pdf/2605.31269v1 — T. Barlag, N. Fröhlich, M. Hannula, P. G. Kolaitis, J. Kontinen, A. Meier, J. Väänänen. Aspects of Coherence in Dependence Logic — 2605.31269v1
-[21] https://arxiv.org/pdf/1206.1282v3 — V. M. Prabhakaran, M. M. Prabhakaran. Assisted Common Information with an Application to Secure Two-Party Sampling — 1206.1282v3
+- **[1]** J. D. Key, T. P. McDonough, V. C. Mavron. Information sets and partial permutation decoding for codes from finite geometries — Preprint 21 May 2005 · [Источник](http://www.math.clemson.edu/~keyj/Key/KMM2_elsRR.pdf)
+- **[2]** N. Coxon. Fast systematic encoding of multiplicity codes — 1704.07083v1 · [Источник](https://arxiv.org/pdf/1704.07083v1)
+- **[3]** R. D. Neidinger. Multivariate Polynomial Interpolation in Newton Forms — SIAM Review 61(2), 361–381 (2019) · [Источник](https://neidinger.net/SIAMRevMultiPolyInt.pdf)
+- **[4]** D. Augot, F. Levy-dit-Vehel, C. M. Ngô. Information Sets of Multiplicity Codes — 1509.00279v1 · [Источник](https://arxiv.org/pdf/1509.00279v1)
+- **[5]** Z. Li, S. Zhang, T. Dong. Finite Sets of Affine Points with Unique Associated Monomial Order Quotient Bases — 1102.2471v3 · [Источник](https://arxiv.org/pdf/1102.2471v3)
+- **[6]** E. Camps, H. H. López, G. L. Matthews, E. Sarmiento. Polar Decreasing Monomial-Cartesian Codes — author PDF, undated, 11 pp. · [Источник](https://personal.math.vt.edu/gmatthews/Polar_decreasing.pdf)
+- **[7]** T. Panov, N. Ray, R. Vogt. Colimits, Stanley-Reisner algebras, and loop spaces — math/0202081v1 · [Источник](https://arxiv.org/pdf/math/0202081v1)
+- **[8]** J. Berg, M. Wakefield. Skeleton Simplicial Evaluation Codes — 1112.0283v1 · [Источник](https://arxiv.org/pdf/1112.0283v1)
+- **[9]** S. Gilbert, J. Tymoczko, S. Viel. Generalized Splines on Arbitrary Graphs — Pacific J. Math. 281(2), 2016, DOI 10.2140/pjm.2016.281.333 · [Источник](https://msp.org/pjm/2016/281-2/pjm-v281-n2-p03-p.pdf)
+- **[10]** S. Gilbert, S. Polster, J. Tymoczko. Generalized splines on arbitrary graphs — 1306.0801v2 · [Источник](https://arxiv.org/pdf/1306.0801v2)
+- **[11]** K. Anders, A. S. Crans, B. Foster-Greenwood, B. Mellor, J. Tymoczko. Graphs admitting only constant splines — 1807.11515v2 · [Источник](https://arxiv.org/pdf/1807.11515v2)
+- **[12]** C. Hofreither, U. Langer, C. Pechstein. BEM-based Finite Element Tearing and Interconnecting Methods — ETNA 44 (2015), 230–249 · [Источник](https://etna.ricam.oeaw.ac.at/vol.44.2015/pp230-249.dir/pp230-249.pdf)
+- **[13]** C. Hofreither, U. Langer, C. Pechstein. BEM-based Finite Element Tearing and Interconnecting Methods — NuMa-Report 2013-03, May 2013 · [Источник](https://www.numa.uni-linz.ac.at/publications/List/2013/2013-03.pdf)
+- **[14]** C. Zaniolo, M. A. Melkanoff. On the Design of Relational Database Schemata — ACM TODS 6(1), 1–47 (1981) · [Источник](https://web.cs.ucla.edu/~zaniolo/papers/tods81.PDF)
+- **[15]** A. Atserias, P. G. Kolaitis. Consistency, Acyclicity, and Positive Semirings — 2009.09488v1 · [Источник](https://arxiv.org/pdf/2009.09488v1)
+- **[16]** J. N. Oliveira. Functions as types or the “Hoare logic” of functional dependencies — 1210.4661v1 · [Источник](https://arxiv.org/pdf/1210.4661v1)
+- **[17]** C. Engels, A. Behrend, S. Brass. A Rule-Based Approach to Analyzing Database Schema Objects with Datalog — 1709.05376v1 · [Источник](https://arxiv.org/pdf/1709.05376v1)
+- **[18]** W. Fan, S. Ma, Y. Hu, J. Liu, Y. Wu. Propagating Functional Dependencies with Conditions — VLDB 2008 author PDF, 12 pp. · [Источник](https://homepages.inf.ed.ac.uk/wenfei/papers/vldb08.pdf)
+- **[19]** A. Haak, A. Meier, F. Müller, H. Vollmer. Enumerating Teams in First-Order Team Logics — 2006.06953v2 · [Источник](https://arxiv.org/pdf/2006.06953v2)
+- **[20]** T. Barlag, N. Fröhlich, M. Hannula, P. G. Kolaitis, J. Kontinen, A. Meier, J. Väänänen. Aspects of Coherence in Dependence Logic — 2605.31269v1 · [Источник](https://arxiv.org/pdf/2605.31269v1)
+- **[21]** V. M. Prabhakaran, M. M. Prabhakaran. Assisted Common Information with an Application to Secure Two-Party Sampling — 1206.1282v3 · [Источник](https://arxiv.org/pdf/1206.1282v3)

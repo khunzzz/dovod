@@ -48,10 +48,10 @@
 
 Первоисточники: [Brent](https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf) · [Amdahl](https://www.cs.cmu.edu/~18742/papers/Amdahl1967.pdf) · [Kalibera и Jones](https://kar.kent.ac.uk/33611/45/p63-kaliber.pdf) · [Mytkowicz и соавт.](https://web.eecs.umich.edu/~weimerw/2022-481F/readings/producing-wrong-data.pdf) · [карточка Kent](https://kar.kent.ac.uk/33611/).
 
-## Sources
+## Источники
 
-[1] https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf — R. P. Brent — The Parallel Evaluation of General Arithmetic Expressions (1974)
-[2] https://www.cs.cmu.edu/~18742/papers/Amdahl1967.pdf — G. M. Amdahl — Validity of the single processor approach to achieving large scale computing capabilities (1967)
-[3] https://kar.kent.ac.uk/33611/45/p63-kaliber.pdf — T. Kalibera, R. Jones — Rigorous Benchmarking in Reasonable Time (ISMM 2013, corrected copy)
-[4] https://web.eecs.umich.edu/~weimerw/2022-481F/readings/producing-wrong-data.pdf — T. Mytkowicz, A. Diwan, M. Hauswirth, P. F. Sweeney — Producing Wrong Data Without Doing Anything Obviously Wrong! (2009)
-[5] https://kar.kent.ac.uk/33611 — Kent Academic Repository — 33611 (version note)
+- **[1]** R. P. Brent — The Parallel Evaluation of General Arithmetic Expressions (1974) · [Источник](https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf)
+- **[2]** G. M. Amdahl — Validity of the single processor approach to achieving large scale computing capabilities (1967) · [Источник](https://www.cs.cmu.edu/~18742/papers/Amdahl1967.pdf)
+- **[3]** T. Kalibera, R. Jones — Rigorous Benchmarking in Reasonable Time (ISMM 2013, corrected copy) · [Источник](https://kar.kent.ac.uk/33611/45/p63-kaliber.pdf)
+- **[4]** T. Mytkowicz, A. Diwan, M. Hauswirth, P. F. Sweeney — Producing Wrong Data Without Doing Anything Obviously Wrong! (2009) · [Источник](https://web.eecs.umich.edu/~weimerw/2022-481F/readings/producing-wrong-data.pdf)
+- **[5]** Kent Academic Repository — 33611 (version note) · [Источник](https://kar.kent.ac.uk/33611)

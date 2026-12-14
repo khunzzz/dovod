@@ -67,12 +67,12 @@
 В открытых списках Zenodo указаны архивы ZIP и TAR.ZST, не самостоятельные PDF; проверены карточки, не содержимое архивов с программами и данными.[6][7]
 Это ограничение охвата, а не утверждение об отсутствии иных материалов.
 
-## Sources
+## Источники
 
-[1] https://cdn.amazon.science/26/3f/333b85294f39b7215955648cb07b/partitioning-strategies-for-distributed-smt-solving.pdf — Partitioning Strategies for Distributed SMT Solving
-[2] https://cdn.amazon.science/6f/f7/caad699b4f369f196d43b66d0e62/smt-d-new-strategies-for-portfolio-based-smt-solving.pdf — SMT-D: New Strategies for Portfolio-Based SMT Solving
-[3] https://link.springer.com/content/pdf/10.1007/978-3-032-22752-2_7.pdf — Parallel SMT Solving via Iterative Tree Partitioning
-[4] https://arxiv.org/pdf/2306.05854v1 — Partitioning Strategies for Distributed SMT Solving (arXiv:2306.05854v1)
-[5] https://arxiv.org/pdf/2606.08852v2 — Parallel SMT Solving via Dynamic Partitioning, Core-Guided Pruning, and Backbone Detection (arXiv:2606.08852v2)
-[6] https://zenodo.org/records/18330747 — Parallel SMT Solving via Iterative Tree Partitioning: Artifact | Zenodo
-[7] https://zenodo.org/records/21755875 — Parallel SMT Solving via Dynamic Partitioning, Core-Guided Pruning, and Backbone Detection: Artifact | Zenodo
+- **[1]** Partitioning Strategies for Distributed SMT Solving · [Источник](https://cdn.amazon.science/26/3f/333b85294f39b7215955648cb07b/partitioning-strategies-for-distributed-smt-solving.pdf)
+- **[2]** SMT-D: New Strategies for Portfolio-Based SMT Solving · [Источник](https://cdn.amazon.science/6f/f7/caad699b4f369f196d43b66d0e62/smt-d-new-strategies-for-portfolio-based-smt-solving.pdf)
+- **[3]** Parallel SMT Solving via Iterative Tree Partitioning · [Источник](https://link.springer.com/content/pdf/10.1007/978-3-032-22752-2_7.pdf)
+- **[4]** Partitioning Strategies for Distributed SMT Solving (arXiv:2306.05854v1) · [Источник](https://arxiv.org/pdf/2306.05854v1)
+- **[5]** Parallel SMT Solving via Dynamic Partitioning, Core-Guided Pruning, and Backbone Detection (arXiv:2606.08852v2) · [Источник](https://arxiv.org/pdf/2606.08852v2)
+- **[6]** Parallel SMT Solving via Iterative Tree Partitioning: Artifact | Zenodo · [Источник](https://zenodo.org/records/18330747)
+- **[7]** Parallel SMT Solving via Dynamic Partitioning, Core-Guided Pruning, and Backbone Detection: Artifact | Zenodo · [Источник](https://zenodo.org/records/21755875)

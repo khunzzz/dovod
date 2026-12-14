@@ -10,8 +10,9 @@ with tempfile.TemporaryDirectory(dir=D) as tmp:
         for name in z.namelist():
             if Path(name).is_absolute() or '..' in Path(name).parts:raise ValueError(name)
             z.extract(name,root)
-    for f in ['reviews/R1_check.py','evidence/base.sha256']:
-        (root/f).write_bytes((D/f).read_bytes())
+    (root/'reviews/R1_check.py').write_bytes((D/'reviews/R1_check.py').read_bytes())
+    # R1 recorded the exact pre-typesetting manifest, not the reading edition.
+    (root/'evidence/base.sha256').write_bytes((D/'reviews/R1-base.sha256').read_bytes())
     data=subprocess.check_output([sys.executable,'-B','reviews/R1_check.py'],cwd=root,env=env,timeout=180)
     if json.loads(data)!=json.loads((D/'reviews/R1_check.json').read_bytes()):raise ValueError('Review data changed')
     print('R1 checks match reviewed snapshot')

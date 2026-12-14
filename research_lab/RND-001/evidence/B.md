@@ -122,25 +122,25 @@ QED² поднимает определённость отдельных пер�
 ZEQUAL добавляет вычислитель, NAVe — пользовательскую формулу, ACL2 — внешнюю спецификацию.[11][14][16]
 Общий процент «успеха» по этим работам смешал бы разные свойства, единицы наблюдения и исходы.
 
-## Sources
+## Источники
 
-[1] https://0xparc.org/blog/ecne
-[2] https://0xparc.org/index.5c51a276.js
-[3] https://github.com/franklynwang/EcneProject
-[4] https://hackmd.io/@ONwIGWrPRcutB_-IRIqcUQ/HkENkNtec
-[5] https://www.cs.utexas.edu/~isil/qed.pdf
-[6] https://api.crossref.org/works/10.1145/3591282
-[7] https://eprint.iacr.org/2023/512
-[8] https://zenodo.org/records/7776035
-[9] https://raw.githubusercontent.com/Veridise/Picus/main/README.md
-[10] https://github.com/chyanju/picus
-[11] https://link.springer.com/chapter/10.1007/978-3-031-98668-0_16
-[12] https://www.cs.utexas.edu/~isil/zequal.pdf
-[13] https://eprint.iacr.org/2025/916
-[14] https://arxiv.org/html/2601.09372v1
-[15] https://arxiv.org/abs/2601.09372
-[16] https://arxiv.org/pdf/2311.08858
-[17] https://arxiv.org/abs/2311.08858
-[18] https://api.crossref.org/works/10.1109/SP54263.2024.00133
-[19] https://costa.fdi.ucm.es/web/publications.php
-[20] https://github.com/costa-group/circom_civer
+- **[1]** 0xparc.org · [Источник](https://0xparc.org/blog/ecne)
+- **[2]** 0xparc.org · [Источник](https://0xparc.org/index.5c51a276.js)
+- **[3]** github.com · [Источник](https://github.com/franklynwang/EcneProject)
+- **[4]** hackmd.io · [Источник](https://hackmd.io/@ONwIGWrPRcutB_-IRIqcUQ/HkENkNtec)
+- **[5]** www.cs.utexas.edu · [Источник](https://www.cs.utexas.edu/~isil/qed.pdf)
+- **[6]** api.crossref.org · [Источник](https://api.crossref.org/works/10.1145/3591282)
+- **[7]** eprint.iacr.org · [Источник](https://eprint.iacr.org/2023/512)
+- **[8]** zenodo.org · [Источник](https://zenodo.org/records/7776035)
+- **[9]** raw.githubusercontent.com · [Источник](https://raw.githubusercontent.com/Veridise/Picus/main/README.md)
+- **[10]** github.com · [Источник](https://github.com/chyanju/picus)
+- **[11]** link.springer.com · [Источник](https://link.springer.com/chapter/10.1007/978-3-031-98668-0_16)
+- **[12]** www.cs.utexas.edu · [Источник](https://www.cs.utexas.edu/~isil/zequal.pdf)
+- **[13]** eprint.iacr.org · [Источник](https://eprint.iacr.org/2025/916)
+- **[14]** arxiv.org · [Источник](https://arxiv.org/html/2601.09372v1)
+- **[15]** arxiv.org · [Источник](https://arxiv.org/abs/2601.09372)
+- **[16]** arxiv.org · [Источник](https://arxiv.org/pdf/2311.08858)
+- **[17]** arxiv.org · [Источник](https://arxiv.org/abs/2311.08858)
+- **[18]** api.crossref.org · [Источник](https://api.crossref.org/works/10.1109/SP54263.2024.00133)
+- **[19]** costa.fdi.ucm.es · [Источник](https://costa.fdi.ucm.es/web/publications.php)
+- **[20]** github.com · [Источник](https://github.com/costa-group/circom_civer)
