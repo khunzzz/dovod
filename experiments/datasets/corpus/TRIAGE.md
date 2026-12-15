@@ -4,9 +4,9 @@
 
 | Сценарий | Каталог по умолчанию | Переменная для смены каталога |
 | --- | --- | --- |
-| [check_corpus.sh](check_corpus.sh) | `/tmp/noir-determinism-corpus` | `NOIR_DETERMINISM_CORPUS_OUT` |
-| [check_realistic_corpus.sh](check_realistic_corpus.sh) | `/tmp/noir-determinism-realistic-corpus` | `NOIR_DETERMINISM_REALISTIC_OUT` |
-| [check_compiler_regression.sh](check_compiler_regression.sh) | `/tmp/noir-determinism-compiler-regression` | `NOIR_DETERMINISM_COMPILER_REGRESSION_OUT` |
+| [check_corpus.sh](check_corpus.sh) | `/tmp/dovod-corpus` | `DOVOD_CORPUS_OUT` |
+| [check_realistic_corpus.sh](check_realistic_corpus.sh) | `/tmp/dovod-realistic-corpus` | `DOVOD_REALISTIC_OUT` |
+| [check_compiler_regression.sh](check_compiler_regression.sh) | `/tmp/dovod-compiler-regression` | `DOVOD_COMPILER_REGRESSION_OUT` |
 
 В первых двух сводках итог записан в `status`. В третьей отдельно указаны `compile_status` и `scan_status`. Для парных примеров имя файла складывается из `case` и `variant` через `_`, для остальных это просто `case`.
 

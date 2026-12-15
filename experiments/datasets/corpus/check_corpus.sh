@@ -15,10 +15,10 @@ BUILD_ADAPTER=0
 if [[ -z "${ADAPTER:-}" ]]; then
   BUILD_ADAPTER=1
 fi
-ADAPTER="${ADAPTER:-$ROOT/target/debug/noir-determinism}"
-TIMEOUT_MS="${NOIR_DETERMINISM_TIMEOUT_MS:-3000}"
-OUT_DIR="${NOIR_DETERMINISM_CORPUS_OUT:-/tmp/noir-determinism-corpus}"
-KEEP_TARGETS="${NOIR_DETERMINISM_KEEP_TARGETS:-0}"
+ADAPTER="${ADAPTER:-$ROOT/target/debug/dovod}"
+TIMEOUT_MS="${DOVOD_TIMEOUT_MS:-3000}"
+OUT_DIR="${DOVOD_CORPUS_OUT:-/tmp/dovod-corpus}"
+KEEP_TARGETS="${DOVOD_KEEP_TARGETS:-0}"
 
 SUMMARY="$OUT_DIR/summary.tsv"
 
@@ -106,7 +106,7 @@ if [[ "$BUILD_ADAPTER" == "1" ]]; then
     cargo build --quiet
   )
 fi
-require_executable "$ADAPTER" "noir-determinism"
+require_executable "$ADAPTER" "dovod"
 
 assert_header "$MANIFEST" $'case\tartifact\tfixed\ttargets\texpected\tsource_family'
 assert_header "$PROVENANCE" $'case\toriginal_dsl\tproject\tsource_url\tsource_bug_id\toriginal_bug_path\ttranslation_notes'

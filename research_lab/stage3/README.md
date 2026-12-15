@@ -24,13 +24,13 @@ python3 -IB research_lab/stage3/replay.py
 После сборки `cargo build --release --locked` доступны:
 
 ```sh
-target/release/noir-determinism proof-dag --jobs 2
-target/release/noir-determinism proof-dag --classes --jobs 2
-target/release/noir-determinism proof-dag --classes --reuse --jobs 2
-target/release/noir-determinism proof-dag --templates --jobs 2
-target/release/noir-determinism proof-triples --jobs 2
-target/release/noir-determinism proof-masks --jobs 2
-target/release/noir-determinism proof-batch --jobs 2
+target/release/dovod proof-dag --jobs 2
+target/release/dovod proof-dag --classes --jobs 2
+target/release/dovod proof-dag --classes --reuse --jobs 2
+target/release/dovod proof-dag --templates --jobs 2
+target/release/dovod proof-triples --jobs 2
+target/release/dovod proof-masks --jobs 2
+target/release/dovod proof-batch --jobs 2
 ```
 
 `proof-masks` выводит коэффициенты и маски постоянства только для 30 встроенных примеров. `proof-triples` восстанавливает отображения 12 фиксированных трёхкоординатных программ и проверяет обратимость полиномиальной подстановкой. `proof-dag` проверяет общие правила для 80 встроенных положительных программ. `proof-batch` проверяет полиномиальные сертификаты для 36 программ. Число исполнителей — 1 или 2. В `scan` появились отдельные опции `--replay-composition`, `--word-proof` и `--carry-proof`: они добавляют свидетельства только для соответствующих встроенных наборов и не заменяют статический вердикт. Условия запуска указаны в разделах 020, 024, 026 и 027.

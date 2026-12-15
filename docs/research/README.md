@@ -82,7 +82,7 @@
 Из корня репозитория с собранным анализатором:
 
 ```bash
-ADAPTER=./target/release/noir-determinism \
+ADAPTER=./target/release/dovod \
   python3 experiments/evaluation/research_experiment.py --budget-secs 4
 ```
 

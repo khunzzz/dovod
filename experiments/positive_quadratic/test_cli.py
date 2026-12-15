@@ -13,7 +13,7 @@ class Proof(unittest.TestCase):
                 data=json.loads(f.read_bytes());self.assertTrue(data['bytecode'])
                 self.assertEqual(set(data),{'bytecode'})
             for f in sorted(p.glob('*.json')):
-                binary=Path(os.environ.get('CARGO_TARGET_DIR','target'))/'release/noir-determinism'
+                binary=Path(os.environ.get('CARGO_TARGET_DIR','target'))/'release/dovod'
                 r=subprocess.run([binary,'scan',str(f),'--targets','returns','--fixed','all-params','--no-solve','--format','json','--quadratic-proof'],capture_output=True,text=True)
                 self.assertEqual(r.returncode,0,r.stderr)
                 t,=json.loads(r.stdout)['programs'][0]['circuits'][0]['targets']

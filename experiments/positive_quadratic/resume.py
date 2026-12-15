@@ -19,7 +19,7 @@ assert n==1627 and seq[n]==['normal',9,'B_5','base']
 assert [e[:4] for e in entries]==seq[:n] and raw.read_bytes().endswith(b'\n')
 log=dict(reason='external command deadline 400s, not a per-case verdict',prefix_rows=n,prefix_hash=digest(raw),first_unrecorded=seq[n],incomplete_pair=seq[n-1:n+1],note='First unrecorded process may have started before interruption. No prior results replaced.')
 (folder/'interruption.json').open('x').write(json.dumps(log,indent=2)+'\n')
-os.sched_setaffinity(0,plan['cpu']);env=dict(os.environ);env.pop('NOIR_DETERMINISM_LEMMAS',None)
+os.sched_setaffinity(0,plan['cpu']);env=dict(os.environ);env.pop('DOVOD_LEMMAS',None)
 with raw.open('a') as stream:
     for phase,block,key,mode in seq[n:]:
         assert phase=='normal' and mode in ('base','proof')

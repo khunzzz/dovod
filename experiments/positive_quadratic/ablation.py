@@ -31,7 +31,7 @@ def run(d, binary, cfg):
     assert digest(binary)==cfg['hashes']['proof']
     os.sched_setaffinity(0,cfg['cpu'])
     env = dict(os.environ)
-    env.pop('NOIR_DETERMINISM_LEMMAS',None)
+    env.pop('DOVOD_LEMMAS',None)
     with (d/'ablation.jsonl').open('x') as log:
         for i, key, mode in sequence(sorted(cfg['inputs'])):
             cmd=[binary,'scan',f'inputs/{key}.json','--format','json','--targets','returns','--fixed','all-params','--no-refine']

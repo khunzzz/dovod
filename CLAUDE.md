@@ -1,6 +1,6 @@
 # Работа с репозиторием
 
-`noir-determinism` проверяет однозначность выбранных переменных в ACIR.
+`dovod` проверяет однозначность выбранных переменных в ACIR.
 Пользовательскую документацию пишите по-русски. Названия команд, параметров
 и полей отчёта сохраняйте как в коде.
 
@@ -40,7 +40,7 @@ cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test --release
 cargo build --release
-ADAPTER=./target/release/noir-determinism bash experiments/datasets/corpus/check_corpus.sh
+ADAPTER=./target/release/dovod bash experiments/datasets/corpus/check_corpus.sh
 ```
 
 Последняя команда пересобирает программы Noir. Нужен совместимый `nargo`

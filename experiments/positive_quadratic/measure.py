@@ -94,7 +94,7 @@ def run(folder, old, new, generator):
     os.sched_setaffinity(0, affinity[:1])
     try:
         env = dict(os.environ)
-        env.pop('NOIR_DETERMINISM_LEMMAS',None)
+        env.pop('DOVOD_LEMMAS',None)
         cfg: dict = dict(base='d05de6d076eb7ab6f5f94d24043c4451e41919b1',
                    cpu=sorted(os.sched_getaffinity(0)),python=sys.version,
                    hashes={n:digest(p) for n,p in [('base',old),('proof',new),('generator',generator)]},

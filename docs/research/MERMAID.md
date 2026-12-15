@@ -1,4 +1,4 @@
-# Архитектура noir-determinism
+# Архитектура DOVOD
 
 Для Miro скопируй содержимое нужного блока в Mermaid-редактор без строк с тройными обратными кавычками.
 
@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart TD
-    subgraph project["noir-determinism"]
+    subgraph project["DOVOD"]
         A["scan"] --> B["Чтение ACIR и выбор целей"]
         A --> C["Перевод ограничений и статический анализ"]
         A --> D["Локальное уточнение"]

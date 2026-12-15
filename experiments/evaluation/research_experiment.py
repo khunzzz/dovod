@@ -14,7 +14,7 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DATASETS = pathlib.Path("experiments/datasets")
 LABELS = DATASETS / "labels.tsv"
-ADAPTER = os.environ.get("ADAPTER", str(ROOT / "target/release/noir-determinism"))
+ADAPTER = os.environ.get("ADAPTER", str(ROOT / "target/release/dovod"))
 
 
 def invoke(command, timeout):

@@ -80,18 +80,18 @@ python3 -B "$q/measure.py" "$q/results"
 python3 -B "$q/ablation.py" "$q/results"
 ```
 
-Для новой серии предварительно сохранить копию `target/release/noir-determinism` от чистой базовой ревизии в `BASE` (абсолютный путь к файлу), затем собрать кандидат в том же окружении по инструкции проекта. В опыте: Rust 1.89.0, фиксированный Cargo.lock, cvc5 1.3.1 static GPL, для линковки неиспользуемого в опыте Z3 использована готовая статическая библиотека официального выпуска Z3 4.16.0 через `Z3_SRC_SOURCE_DIR` и CMake install, одинаковая для обеих сборок. Использованный компоновочный профиль не является проверкой CI. Идентификаторы бинарников, исходников и входов — в [плане](results/plan.json). Результаты заново не обязаны воспроизводить те же времена. Нужен новый пустой путь, не `results`.
+Для новой серии предварительно сохранить копию `target/release/dovod` от чистой базовой ревизии в `BASE` (абсолютный путь к файлу), затем собрать кандидат в том же окружении по инструкции проекта. В опыте: Rust 1.89.0, фиксированный Cargo.lock, cvc5 1.3.1 static GPL, для линковки неиспользуемого в опыте Z3 использована готовая статическая библиотека официального выпуска Z3 4.16.0 через `Z3_SRC_SOURCE_DIR` и CMake install, одинаковая для обеих сборок. Использованный компоновочный профиль не является проверкой CI. Идентификаторы бинарников, исходников и входов — в [плане](results/plan.json). Результаты заново не обязаны воспроизводить те же времена. Нужен новый пустой путь, не `results`.
 
 ```sh
 q=experiments/positive_quadratic
 cargo fmt --check
 cargo clippy --locked --release --all-targets -- -D warnings
 cargo test --locked --release --lib quadratic_
-cargo build --locked --release --bin noir-determinism --example positive_quadratic
+cargo build --locked --release --bin dovod --example positive_quadratic
 python3 -B "$q/test_cli.py"
 bin=${CARGO_TARGET_DIR:-target}/release
-python3 -B "$q/measure.py" new-positive-run "$BASE" "$bin/noir-determinism" "$bin/examples/positive_quadratic"
-python3 -B "$q/ablation.py" new-positive-run "$bin/noir-determinism"
+python3 -B "$q/measure.py" new-positive-run "$BASE" "$bin/dovod" "$bin/examples/positive_quadratic"
+python3 -B "$q/ablation.py" new-positive-run "$bin/dovod"
 ```
 
 Время запуска полной серии на исходном хосте превысило 400 с. `resume.py` привязан к одному историческому прерыванию, это не универсальная команда перезапуска. В текущем опыте запускались целевые тесты, а не полный набор регрессий проекта.

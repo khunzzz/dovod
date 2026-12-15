@@ -77,4 +77,4 @@ jobs:
       - name: Corpus regression
         run: bash experiments/datasets/corpus/check_corpus.sh
         env:
-          ADAPTER: ./target/release/noir-determinism
+          ADAPTER: ./target/release/dovod

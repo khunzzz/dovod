@@ -1,6 +1,7 @@
 [package]
-name = "noir-determinism"
-description = "Detect non-deterministic outputs and witnesses in Noir ACIR circuits"
+name = "dovod"
+description = "DOVOD — Formal determinism analysis for Noir ACIR circuits"
+repository = "https://github.com/khunzzz/dovod"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.89.0"

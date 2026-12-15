@@ -15,11 +15,11 @@ BUILD_ADAPTER=0
 if [[ -z "${ADAPTER:-}" ]]; then
   BUILD_ADAPTER=1
 fi
-ADAPTER="${ADAPTER:-$ROOT/target/debug/noir-determinism}"
-TIMEOUT_MS="${NOIR_DETERMINISM_TIMEOUT_MS:-3000}"
-SCAN_WALL_TIMEOUT_SEC="${NOIR_DETERMINISM_SCAN_WALL_TIMEOUT_SEC:-30}"
-OUT_DIR="${NOIR_DETERMINISM_COMPILER_REGRESSION_OUT:-/tmp/noir-determinism-compiler-regression}"
-KEEP_TARGETS="${NOIR_DETERMINISM_KEEP_TARGETS:-0}"
+ADAPTER="${ADAPTER:-$ROOT/target/debug/dovod}"
+TIMEOUT_MS="${DOVOD_TIMEOUT_MS:-3000}"
+SCAN_WALL_TIMEOUT_SEC="${DOVOD_SCAN_WALL_TIMEOUT_SEC:-30}"
+OUT_DIR="${DOVOD_COMPILER_REGRESSION_OUT:-/tmp/dovod-compiler-regression}"
+KEEP_TARGETS="${DOVOD_KEEP_TARGETS:-0}"
 
 SUMMARY="$OUT_DIR/summary.tsv"
 
@@ -107,7 +107,7 @@ if [[ "$BUILD_ADAPTER" == "1" ]]; then
     cargo build --quiet
   )
 fi
-require_executable "$ADAPTER" "noir-determinism"
+require_executable "$ADAPTER" "dovod"
 
 assert_header "$MANIFEST" $'case\tartifact\tscan_fixed\tscan_targets\tscan_solver\tscan_theory\texpected_scan'
 assert_header "$PROVENANCE" $'case\tsource_url\tsource_bug_id\taffected_versions\tpatched_versions\tregression_type\tnotes'
