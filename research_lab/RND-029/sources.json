@@ -1,0 +1,40 @@
+[
+  {
+    "id": 1,
+    "url": "https://www.ijcai.org/proceedings/2023/0736.pdf",
+    "title": "Cerna D. M., Kutsia T. Anti-unification and Generalization: A Survey. IJCAI 2023, §1, PDF 1.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "mismatched sub-terms are replaced by variables",
+        "added": "2026-12-15"
+      }
+    ],
+    "path": "au.pdf",
+    "pages": 11,
+    "bytes": 258925,
+    "sha256": "fa769c470e36c8d0fc6e7cfdf30509704599da55c6f8fcd7b10378b770236255",
+    "scope": "PDF 1"
+  },
+  {
+    "id": 2,
+    "url": "https://arxiv.org/pdf/1407.4286v3",
+    "title": "Ganardi M., Hucke D., Jeż A., Lohrey M., Noeth E. Constructing small tree grammars and small circuits for formulas. arXiv:1407.4286v3, PDF 1, 6–8.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "compressed representation of the input tree",
+        "added": "2026-12-15"
+      },
+      {
+        "text": "by replacing the subtree rooted at v by a new parameter",
+        "added": "2026-12-15"
+      }
+    ],
+    "path": "tree.pdf",
+    "pages": 29,
+    "bytes": 432598,
+    "sha256": "f219c285775de855aa97c4a6e49daaf103a71ac3b1cb3d86a5a4c94dce329af3",
+    "scope": "PDF 1, 6–8"
+  }
+]

@@ -426,5 +426,19 @@
         ]
       ]
     }
+  },
+  "RND-029": {
+    "archives": {
+      "RND-028.zip": [
+        2026,
+        12,
+        15,
+        8,
+        4,
+        36
+      ]
+    },
+    "manifest": "92ec58f8d4e9389c699e2ce8afe7a2f723f0322f4d70016b4fe86abd9dd39b58",
+    "restore": {}
   }
 }

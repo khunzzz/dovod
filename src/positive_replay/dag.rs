@@ -1,6 +1,7 @@
 //! Fixed positive corpus only. Structure sharing never reuses a call's output value.
 use super::*;
 use std::collections::BTreeSet;
+mod templates;
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(untagged)]
 enum Step {
@@ -193,7 +194,7 @@ fn validate(all: &[Rule], jobs: u8) -> Result<()> {
     }
     Ok(())
 }
-fn build(jobs: u8) -> Result<Proof> {
+fn assemble() -> Result<Proof> {
     let mut entries = catalog()?;
     entries.extend(controls()?);
     let deep: Vec<Reference> = serde_json::from_str(include_str!("deep.json"))?;
@@ -232,15 +233,24 @@ fn build(jobs: u8) -> Result<Proof> {
             refs,
         });
     }
-    validate(&rules, jobs)?;
     Ok(Proof {
         version: VERSION,
         rules,
         programs,
     })
 }
-pub(crate) fn run(jobs: u8) -> Result<()> {
-    println!("{}", serde_json::to_string(&build(jobs)?)?);
+fn build(jobs: u8) -> Result<Proof> {
+    let proof = assemble()?;
+    validate(&proof.rules, jobs)?;
+    Ok(proof)
+}
+pub(crate) fn run(jobs: u8, templates: bool) -> Result<()> {
+    let text = if templates {
+        templates::encode(assemble()?, jobs)?
+    } else {
+        serde_json::to_string(&build(jobs)?)?
+    };
+    println!("{text}");
     Ok(())
 }
 #[cfg(test)]

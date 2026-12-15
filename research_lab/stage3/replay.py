@@ -36,7 +36,7 @@ def items(raw):
 
 def materialize(root):
     policy = json.loads((HERE / 'replay.json').read_bytes())
-    require(list(policy) == [f'RND-{i:03}' for i in range(7, 29)], 'study list')
+    require(list(policy) == [f'RND-{i:03}' for i in range(7, 30)], 'study list')
     files = items((HERE / 'files.sha256').read_bytes())
     for name, cfg in policy.items():
         src, dest = LAB / name, root / name
@@ -82,7 +82,7 @@ def materialize(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('studies', nargs='*', type=int, choices=range(7, 29))
+    parser.add_argument('studies', nargs='*', type=int, choices=range(7, 30))
     parser.add_argument('--only-files', action='store_true', help='check bytes without running studies')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:

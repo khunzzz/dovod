@@ -24,6 +24,9 @@ pub(crate) enum Command {
 
     /// Share local proof rules across 80 embedded scalar and vector controls. No input files or solver.
     ProofDag {
+        /// Share the proof of the wiring; retain each instance's coefficients and child links.
+        #[arg(long)]
+        templates: bool,
         /// Number of local rule validation workers. Results are deterministic.
         #[arg(long,default_value_t=1,value_parser=clap::value_parser!(u8).range(1..=2))]
         jobs: u8,
