@@ -1,0 +1,55 @@
+* {box-sizing:border-box}
+:root {color-scheme:dark; --paper:#121d29; --line:#304151; --muted:#a5b8ca; --ink:#ecf3fa;
+  --ok:#6ee6b3; --call:#87c9fa; --trace:#ffd083; --mono:"DejaVu Sans Mono",monospace}
+body {margin:0; background:#0b131d; color:var(--ink); font:14px/1.5 "Segoe UI", "DejaVu Sans",sans-serif;
+  height:100vh; height:100dvh; display:flex; flex-direction:column}
+header, .switch, nav, .heading, .outputs {display:flex; align-items:center}
+header {padding:15px 22px; gap:16px; border-bottom:1px solid var(--line); background:var(--paper); flex-wrap:wrap}
+strong {letter-spacing:.16em; color:var(--ok); font-size:17px}
+.sub {color:var(--muted); margin-right:auto}
+button, select {font:inherit; background:transparent; border:1px solid transparent; border-radius:5px; color:inherit;
+  padding:7px 11px; cursor:pointer}
+select {background:#0b131d; border-color:var(--line); font-family:var(--mono)}
+.switch,nav {border-radius:7px; border:1px solid var(--line); background:var(--paper); padding:2px}
+button[aria-pressed=true] {background:#2c4658; color:#fff}
+button:hover,button:focus-visible,select:focus-visible {outline:1px solid var(--call); outline-offset:-1px}
+main {flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 324px}
+#canvas {overflow:hidden; position:relative; cursor:grab; touch-action:none; user-select:none;
+  background:radial-gradient(#253344 1px,transparent 1px) 0 0/22px 22px}
+#canvas.drag {cursor:grabbing}
+#world {position:absolute; transform-origin:0 0}
+svg {position:absolute; overflow:visible; pointer-events:none}
+path {fill:none; stroke:#557c9a; stroke-width:1.8}
+path.trace {stroke:var(--trace);stroke-width:2.6}
+article {position:absolute; border-radius:9px; background:var(--paper); border:1px solid #43586e; font:14px/1.4 var(--mono)}
+.heading {padding:11px 12px 6px; justify-content:space-between; font-size:16px}
+.heading span {color:var(--ok); font-size:13px}
+.heading .shared,#legend b,.expand {color:var(--call)}
+.inputs {padding:0 10px 9px; font-size:12px; color:var(--muted)}
+.step {border-top:1px solid var(--line); padding:6px 8px}
+.expand {width:100%;display:flex;justify-content:space-between;padding:4px 5px}
+.outputs {gap:5px}
+.wire {padding:5px; border-color:var(--line); background:#182637; flex:1; text-align:left; white-space:nowrap}
+.inputs .wire {padding:3px 9px; margin-left:5px}
+.wire span {font-size:11px;color:var(--class);float:right;margin:2px 0 0 5px}
+.wire.dep {border-color:#b69262; color:var(--trace)}
+.wire.selected {color:#fff;background:#344954; outline:2px solid var(--ok);outline-offset:-1px}
+nav,#legend {position:absolute;bottom:14px;cursor:default}
+nav {right:16px; font:15px var(--mono)}
+#legend {left:14px; background:#0b131d; padding:6px; font-size:12px; color:var(--ok)}
+#legend em {font-style:normal; color:var(--trace)}
+#legend b {font-weight:400}
+aside {background:var(--paper); border-left:1px solid var(--line); padding:22px; overflow:auto; overflow-wrap:anywhere}
+small {text-transform:uppercase; letter-spacing:.085em; color:var(--muted); font-size:11px}
+h2 {font-size:17px; margin:6px 0 9px; font-weight:600}
+#groups,p {font-size:13px; color:var(--muted); margin:8px 0 14px}
+hr {border:none;border-top:1px solid var(--line);margin:19px 0}
+code,pre {display:block; background:#0a141e; padding:12px; font:13px/1.55 var(--mono); white-space:pre-wrap; border-radius:6px}
+code {font-size:15px; color:var(--ok); margin:8px 0 12px}
+summary {cursor:pointer; color:var(--call); padding:6px 0}
+#detail button {display:block;width:100%;text-align:left;font:12px var(--mono);padding:8px 2px}
+@media(max-width:940px){.sub,#legend{display:none}header{gap:8px;padding:8px 12px}strong{margin-right:auto}}
+@media(max-width:760px){main{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) 36%}
+  aside{border-left:0;border-top:1px solid var(--line);padding:12px 16px}
+  header,button,select{font-size:12px}button,select,#detail button{min-height:44px}
+  .switch{margin-left:auto}nav{bottom:6px;right:6px}#groups,hr{display:none}h2{font-size:15px}}

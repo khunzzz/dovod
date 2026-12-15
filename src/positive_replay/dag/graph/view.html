@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOVOD · Граф доказательства</title>
+<style>/* STYLE */</style>
+<header>
+  <strong>DOVOD</strong><span class="sub">Граф доказательства</span>
+  <select id="program" aria-label="Программа"></select>
+  <div class="switch"><button id="source">Вызовы</button><button id="dag">DAG правил</button></div>
+</header>
+<main>
+  <section id="canvas" aria-label="Граф вызовов">
+    <div id="world"><svg id="links" aria-hidden="true"></svg><div id="cards"></div></div>
+    <nav aria-label="Масштаб"><button id="minus" aria-label="Уменьшить">−</button><button id="fit" title="Вписать граф"></button><button id="plus" aria-label="Увеличить">+</button></nav>
+    <div id="legend"><span>✓ Проверено</span> · <b>↩ Общее правило</b> · <em>Зависимости</em></div>
+  </section>
+  <aside>
+    <small>Весь корпус · <span id="count"></span></small>
+    <h2 id="totals"></h2><div id="groups"></div>
+    <hr><small id="context"></small><p id="hint"></p>
+    <div id="detail" aria-live="polite"></div>
+  </aside>
+</main>
+<script id="data" type="application/json">/* DATA */</script>
+<script>/* SCRIPT */</script>
+</html>
