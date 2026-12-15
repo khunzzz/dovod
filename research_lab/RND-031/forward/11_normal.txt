@@ -1,0 +1,14 @@
+global G_A: bool = true;
+global G_B: bool = true;
+fn main(a: pub [i32; 4]) -> pub bool {
+    let mut ctx_limit: u32 = 25_u32;
+    let c = unsafe { func_1_proxy(ctx_limit) };
+    (((a[1_u32] * 470849375_i32) as i64) < (a[2_u32] as i64))
+}
+unconstrained fn func_1(_ctx_limit: &mut u32) -> () {
+    ()
+}
+unconstrained fn func_1_proxy(mut ctx_limit: u32) -> () {
+    func_1((&mut ctx_limit))
+}
+

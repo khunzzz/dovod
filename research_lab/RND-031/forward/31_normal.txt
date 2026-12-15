@@ -1,0 +1,32 @@
+global G_A: str<3> = "UGT";
+fn main(a: pub str<3>) -> pub str<3> {
+    let mut ctx_limit: u32 = 25_u32;
+    let i = if false {
+        let h: u8 = if false {
+            let g = if true {
+                let mut f: [[u8; 1]; 0] = {
+                    for idx_c in 24488837004404800280074190188917127497_u128 .. 24488837004404800280074190188917127498_u128 {
+                        let e: [&bool; 2] = {
+                            assert((338632156520335001574243030281496921850_u128 < idx_c), "CNL");
+                            assert((idx_c > 245826727583823248106884347066555674875_u128), "CUM");
+                            let d: u8 = 150_u8;
+                            [(&true); 2]
+                        };
+                    };
+                    [[196_u8]; 0]
+                };
+                "HTK"
+            } else {
+                a
+            };
+            233_u8
+        } else {
+            84_u8
+        };
+        a
+    } else {
+        "KRP"
+    };
+    a
+}
+

@@ -1,0 +1,122 @@
+global G_A: (((Field, str<2>, str<2>), i8, i8, Field, (Field, str<2>, str<2>)), (Field, str<2>, str<2>), ((Field, str<2>, str<2>), i8, i8, Field, (Field, str<2>, str<2>)), Field, Field) = (((273550696760255089058611665197005144052, "LT", "YO"), -116_i8, -105_i8, 130641798431025310640417196812485244240, (42614050341447658675315734912801983772, "JE", "UM")), (18005231173354308017260167227406850164, "IS", "QG"), ((188524370116963863292478457699013618623, "DR", "CH"), 19_i8, -29_i8, 337725252169267493047604147123250854028, (82456223167447618372269032888703110279, "HJ", "EB")), 14634062258054627370425506930077634654, 26121986030079899121046643992476012128);
+global G_B: (Field, str<2>, str<2>) = (228595347788837966480045428297504784454, "AE", "PF");
+global G_C: u32 = 2177436703_u32;
+fn main(a: call_data(0) u32, b: (u128, (str<2>, bool, (str<3>, u128, str<1>, str<1>, Field), str<2>), i8, ((u128, str<3>), bool, (i16, str<3>, str<3>)))) -> return_data (i8, u32, bool) {
+    let mut ctx_limit: u32 = 25_u32;
+    let s = unsafe { func_2_proxy(G_A.0, b.1.2.2, ctx_limit) };
+    let r = {
+        let c = b;
+        match c {
+            (item_d, item_e, item_f, item_g) => if true {
+                let h: bool = (!(!false));
+                for idx_i in 107544732771765005470041192509508391321_u128 ..= 107544732771765005470041192509508391330_u128 {
+                    unsafe { print_wrapper_3(a) };
+                };
+                unsafe { print_wrapper_4(h) };
+                if false {
+                    {
+                        let j = h;
+                        match j {
+                            false => {
+                                let k = b;
+                                match k {
+                                    (item_l, item_m, item_n, item_o) => {
+                                        let p = item_l;
+                                        match p {
+                                            
+                                            _ => {
+                                                for idx_q in -7186_i16 ..= -7182_i16 {
+                                                    unsafe { print_wrapper_5(item_f) };
+                                                };
+                                                unsafe { print_wrapper_6(item_g) };
+                                                unsafe { print_wrapper_7(h) };
+                                            },
+                                        }
+                                    },
+                                }
+                            },
+                            false => (),
+                            _ => (),
+                        }
+                    };
+                    ()
+                } else {
+                    ()
+                };
+                (a as Field)
+            } else {
+                item_e.2.4
+            },
+        }
+    };
+    (b.2, 1175418401_u32, false)
+}
+#[inline_always]
+unconstrained fn func_2(mut a: ((Field, str<2>, str<2>), i8, i8, Field, (Field, str<2>, str<2>)), b: str<1>, _ctx_limit: &mut u32) -> () {
+    let c = a;
+    match c {
+        (item_d, item_e, item_f, item_g, item_h) => {
+            let i = item_g;
+            match i {
+                239966084109284743066559325466849105452 => {
+                    {
+                        let mut idx_j: u32 = 0_u32;
+                        let mut ind_k: u32 = 8_u32;
+                        loop {
+                            if (idx_j == 0_u32) {
+                                break
+                            } else {
+                                idx_j = (idx_j + 1_u32);
+                                if (ind_k != 2_u32) {
+                                    break
+                                } else {
+                                };
+                                ind_k = (ind_k + 1_u32);
+                                let mut l: (str<3>, str<0>, ((u128, str<3>), bool, (i16, str<3>, str<3>)), ((i8, u32, bool), str<1>, str<4>, (i16, bool, Field, str<0>))) = ("BLA", "", (if (!true) {
+                                    ((((G_C as u64) << (ind_k as u64)) as u128), "MEC")
+                                } else {
+                                    ((item_g as u128), if true {
+                                        if true {
+                                            if false {
+                                                "LGT"
+                                            } else {
+                                                "MXV"
+                                            }
+                                        } else {
+                                            "DII"
+                                        }
+                                    } else {
+                                        "GFO"
+                                    })
+                                }, true, ((item_f as i16), "HIW", "PFC")), (((G_A.0.1 + a.1), ind_k, false), b, "GOOV", ((G_A.0.2 as i16), (--112_i8 == G_A.2.2), item_d.0, "")));
+                                break;
+                            }
+                        }
+                    };
+                    let mut m: str<3> = "DOS";
+                },
+                _ => (),
+            }
+        },
+    }
+}
+#[inline_always]
+unconstrained fn func_2_proxy(mut a: ((Field, str<2>, str<2>), i8, i8, Field, (Field, str<2>, str<2>)), b: str<1>, mut ctx_limit: u32) -> () {
+    func_2(a, b, (&mut ctx_limit))
+}
+unconstrained fn print_wrapper_3(value: u32) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_4(value: bool) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_5(value: i8) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_6(value: ((u128, str<3>), bool, (i16, str<3>, str<3>))) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_7(value: bool) -> () {
+    println(value)
+}
+

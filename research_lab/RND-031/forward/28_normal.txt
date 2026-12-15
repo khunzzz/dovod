@@ -1,0 +1,82 @@
+global G_A: Field = 227905835162538900704914981888898037332;
+global G_B: Field = 110991721543033751507002827926380480116;
+unconstrained fn main() -> pub Field {
+    let mut ctx_limit: u32 = 25_u32;
+    let a = func_1(true, @["BF"], (&mut ctx_limit));
+    -G_A
+}
+#[inline_never]
+unconstrained fn func_1(mut a: bool, mut b: [str<2>], _ctx_limit: &mut u32) -> str<2> {
+    a = {
+        let c = a;
+        match c {
+            
+            _ => {
+                a = {
+                    a = {
+                        {
+                            let mut idx_d: u32 = 0_u32;
+                            while a {
+                                if (idx_d == 1_u32) {
+                                    break
+                                } else {
+                                    idx_d = (idx_d + 1_u32);
+                                    {
+                                        let mut idx_e: u32 = 0_u32;
+                                        let mut ind_f: u32 = 1_u32;
+                                        loop {
+                                            if (idx_e == 4_u32) {
+                                                break
+                                            } else {
+                                                idx_e = (idx_e + 1_u32);
+                                                if (ind_f < 7_u32) {
+                                                    break
+                                                } else {
+                                                };
+                                                ind_f = (ind_f + 3_u32);
+                                                if ({
+                                                    let g = a;
+                                                    match g {
+                                                        
+                                                        _ => true,
+                                                    }
+                                                } > {
+                                                    let h = a;
+                                                    match h {
+                                                        true => a,
+                                                        false => a,
+                                                        true => {
+                                                            let i = a;
+                                                            match i {
+                                                                true => (true <= false),
+                                                                false => (!a),
+                                                                false => (!false),
+                                                            }
+                                                        },
+                                                    }
+                                                }) {
+                                                    b = {
+                                                        b
+                                                    };
+                                                    break;
+                                                } else {
+                                                    ()
+                                                }
+                                            }
+                                        }
+                                    };
+                                    ()
+                                }
+                            }
+                        };
+                        a
+                    };
+                    ((a < a) >= false)
+                };
+                (false != a)
+            },
+        }
+    };
+    b[(4187577566_u32 % b.len())]
+}
+

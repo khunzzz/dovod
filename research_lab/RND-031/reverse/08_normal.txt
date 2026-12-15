@@ -1,0 +1,38 @@
+global G_A: u16 = 27901_u16;
+global G_B: u16 = 39322_u16;
+fn main(a: call_data(0) (str<4>, u16, bool), b: (str<4>, u16, bool)) -> pub u16 {
+    let mut ctx_limit: u32 = 25_u32;
+    if true {
+        let k = {
+            for idx_c in -121_i8 .. -117_i8 {
+                for idx_d in 2286151705_u32 ..= 2286151713_u32 {
+                    let mut j = if true {
+                        let mut i = (G_A, if b.2 {
+                            let e = a;
+                            match e {
+                                (item_f, item_g, item_h) => (-750571508_i32 > (idx_c as i32)),
+                            }
+                        } else {
+                            false
+                        });
+                        i.0 = if (!a.2) {
+                            (62844_u16 >> a.1)
+                        } else {
+                            G_B
+                        };
+                        (31109_u16, true)
+                    } else {
+                        (a.1, a.2)
+                    };
+                    j = (j.0, true);
+                };
+            };
+            ((b.1 << b.1), (!a.2))
+        };
+        let mut l = G_A;
+    } else {
+        assert(false, "SOI")
+    };
+    b.1
+}
+

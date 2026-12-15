@@ -1,0 +1,158 @@
+global G_A: i16 = -27364_i16;
+global G_B: bool = false;
+fn main(a: call_data(0) i16, b: i16) -> pub i16 {
+    let mut ctx_limit: u32 = 25_u32;
+    let m = unsafe { func_2_proxy(["RZY", "WAB"], {
+        let c = G_B;
+        match c {
+            true => (G_B as Field),
+            false => {
+                {
+                    let d = G_B;
+                    match d {
+                        false => -((G_B as Field) * (G_B as Field)),
+                        false => -{
+                            let e = G_B;
+                            match e {
+                                
+                                _ => ((G_B as Field) + 113372282502096498466330872824587818754),
+                            }
+                        },
+                        false => ({
+                            let f = G_B;
+                            match f {
+                                true => -(G_B as Field),
+                                false => {
+                                    let g = G_B;
+                                    match g {
+                                        true => (G_B as Field),
+                                        true => (G_B as Field),
+                                        _ => {
+                                            let h = G_B;
+                                            match h {
+                                                
+                                                _ => {
+                                                    let i = G_B;
+                                                    match i {
+                                                        false => if G_B {
+                                                            let l = {
+                                                                if G_B {
+                                                                    for idx_j in 12454_i16 .. 12455_i16 {
+                                                                        unsafe { print_wrapper_3(b) };
+                                                                    };
+                                                                    let k: [[str<3>; 2]; 1] = [["DBW"; 2]];
+                                                                };
+                                                                G_B
+                                                            };
+                                                            (l as Field)
+                                                        } else {
+                                                            (G_B as Field)
+                                                        },
+                                                        true => (G_B as Field),
+                                                        false => (G_B as Field),
+                                                        _ => (G_B as Field),
+                                                    }
+                                                },
+                                            }
+                                        },
+                                    }
+                                },
+                                false => ((G_B as Field) * (G_B as Field)),
+                            }
+                        } / (G_B as Field)),
+                        _ => (G_B as Field),
+                    }
+                }
+            },
+            false => (G_B as Field),
+            _ => (G_B as Field),
+        }
+    }, [["DSO"; 2]], ctx_limit) };
+    G_A
+}
+#[inline_always]
+unconstrained fn func_2(mut a: [str<3>; 2], b: Field, mut c: [[str<3>; 2]; 1], _ctx_limit: &mut u32) -> () {
+    if false {
+        let d: &mut [(str<3>, Field)] = (&mut @[("QGO", 101597637821942274319681114591348899764); 0]);
+        {
+            let mut idx_e: u32 = 0_u32;
+            let mut ind_f: u32 = 6_u32;
+            while (ind_f <= 5_u32) {
+                if (idx_e == 1_u32) {
+                    break
+                } else {
+                    idx_e = (idx_e + 1_u32);
+                    ind_f = (ind_f - 1_u32);
+                    for idx_g in 45852585799239512829529430093642866832_u128 .. 45852585799239512829529430093642866832_u128 {
+                        {
+                            let mut idx_h: u32 = 0_u32;
+                            loop {
+                                if (idx_h == 0_u32) {
+                                    break
+                                } else {
+                                    idx_h = (idx_h + 1_u32);
+                                    {
+                                        let mut idx_i: u32 = 0_u32;
+                                        let mut ind_j: u32 = 0_u32;
+                                        loop {
+                                            if (idx_i == 8_u32) {
+                                                break
+                                            } else {
+                                                idx_i = (idx_i + 1_u32);
+                                                if (ind_j >= 6_u32) {
+                                                    break
+                                                } else {
+                                                };
+                                                ind_j = (ind_j + 1_u32);
+                                                let k: &str<2> = (&"RP");
+                                                c = c;
+                                                {
+                                                    let mut idx_l: u32 = 0_u32;
+                                                    while G_B {
+                                                        if (idx_l == 4_u32) {
+                                                            break
+                                                        } else {
+                                                            idx_l = (idx_l + 1_u32);
+                                                            {
+                                                                let m = idx_g;
+                                                                match m {
+                                                                    299907281998775469198593719649961555746 => {
+                                                                        continue;
+                                                                    },
+                                                                    311319313504294628941779924615714564888 => {
+                                                                        let o: str<3> = "WVD";
+                                                                    },
+                                                                    257730590232120247544376388418240145662 => (),
+                                                                    _ => (),
+                                                                }
+                                                            };
+                                                            break;
+                                                        }
+                                                    }
+                                                };
+                                                println(f"v{ind_f}");
+                                            }
+                                        }
+                                    };
+                                }
+                            }
+                        };
+                        continue;
+                    };
+                    break;
+                }
+            }
+        };
+        *d = (*d);
+    } else {
+        ()
+    }
+}
+#[inline_always]
+unconstrained fn func_2_proxy(mut a: [str<3>; 2], b: Field, mut c: [[str<3>; 2]; 1], mut ctx_limit: u32) -> () {
+    func_2(a, b, c, (&mut ctx_limit))
+}
+unconstrained fn print_wrapper_3(value: i16) -> () {
+    println(value)
+}
+

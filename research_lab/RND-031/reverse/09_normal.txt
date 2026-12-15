@@ -1,0 +1,57 @@
+global G_A: u16 = 48398_u16;
+global G_B: u16 = 15129_u16;
+fn main() -> pub u16 {
+    let mut ctx_limit: u32 = 25_u32;
+    let i = unsafe { func_3_proxy((G_A / 23609_u16), "FGFW", false, ctx_limit) };
+    let a = G_B;
+    match a {
+        14088 => {
+            for idx_b in 17038_u16 .. 17046_u16 {
+                unsafe { print_wrapper_3(idx_b) };
+                assert(((idx_b as u32) > if true {
+                    (G_B as u32)
+                } else {
+                    ((idx_b as u32) / (G_B as u32))
+                }), "ZYN");
+                ()
+            };
+            for idx_c in 92640652826266728054375729380255470932_u128 .. 92640652826266728054375729380255470935_u128 {
+                let d: [(str<1>, &mut bool); 3] = {
+                    [("H", (&mut false)); 3]
+                };
+                for idx_e in 13793089929600643599_u64 .. 13793089929600643607_u64 {
+                    for idx_f in 1567467063_u32 .. 1567467067_u32 {
+                        if (!((*d[2_u32].1) == false)) {
+                            let g: [str<2>; 4] = ["RB"; 4];
+                            unsafe { print_wrapper_4(idx_c) };
+                        };
+                        unsafe { print_wrapper_5(idx_f) };
+                    };
+                    assert((idx_e != (G_A as u64)), "NIQ");
+                };
+                let h: &(str<2>, (&i32, str<4>)) = (&("IN", ((&1049036938_i32), "XDLE")));
+            };
+            G_A
+        },
+        14113 => G_B,
+        _ => ((G_A % 28840_u16) % G_B),
+    }
+}
+#[inline_never]
+unconstrained fn func_3(a: u16, b: str<4>, c: bool, _ctx_limit: &mut u32) -> () {
+    ()
+}
+#[inline_never]
+unconstrained fn func_3_proxy(a: u16, b: str<4>, c: bool, mut ctx_limit: u32) -> () {
+    func_3(a, b, c, (&mut ctx_limit))
+}
+unconstrained fn print_wrapper_3(value: u16) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_4(value: u128) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_5(value: u32) -> () {
+    println(value)
+}
+

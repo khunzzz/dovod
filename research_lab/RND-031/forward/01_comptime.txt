@@ -1,0 +1,18 @@
+fn main() -> pub bool {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(895265161776446132706863697432424421, ctx_limit) }
+    }
+}
+unconstrained fn func_1(a: Field, ctx_limit: &mut u32) -> bool {
+    if ((*ctx_limit) == 0_u32) {
+        false
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        (!func_1(83185162052484305661775895544888414836, ctx_limit))
+    }
+}
+unconstrained fn func_1_proxy(a: Field, mut ctx_limit: u32) -> bool {
+    func_1(a, (&mut ctx_limit))
+}
+

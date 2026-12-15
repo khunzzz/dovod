@@ -1,0 +1,177 @@
+fn main(a: pub bool) -> pub ((bool, bool, bool), Field) {
+    let mut ctx_limit: u32 = 25_u32;
+    (({
+        let b = a;
+        match b {
+            
+            _ => if (!((a as Field) != (a as Field))) {
+                (-(a as Field) != unsafe { func_2_proxy(ctx_limit) })
+            } else {
+                for idx_c in 36_i8 ..= 43_i8 {
+                    if a {
+                        let h: &mut (Field, (bool, bool, bool)) = {
+                            let d: &mut Field = (&mut 16262101068056254208195133977601465716);
+                            let g = {
+                                let e = a;
+                                match e {
+                                    false => a,
+                                    false => {
+                                        let f: ((bool, bool, bool), Field) = if a {
+                                            ((false, true, true), (*d))
+                                        } else {
+                                            (((!a), a, true), (a as Field))
+                                        };
+                                        a
+                                    },
+                                    true => a,
+                                    _ => a,
+                                }
+                            };
+                            (&mut (224681165827935089622638555510812152539, (false, true, false)))
+                        };
+                        let i: &mut [Field] = (&mut @[156268504996257992547848076406744067449; 3]);
+                    };
+                    unsafe { print_wrapper_5(a) };
+                };
+                a
+            },
+        }
+    }, a, ((false < a) == a)), (a as Field))
+}
+unconstrained fn func_2(ctx_limit: &mut u32) -> Field {
+    if ((*ctx_limit) == 0_u32) {
+        273270578135033047507552151530504281366
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        if true {
+            {
+                if func_5(func_2, ((if true {
+                    func_5(func_2, ((false, false, false), (&mut (90856902351693870220940976888825284832, (false, true, true))), (&mut 283790195392647729506355123370178907290)), {
+                        let mut a = func_4;
+                        (&mut a)
+                    }, ctx_limit)
+                } else {
+                    if false {
+                        if false {
+                            func_5(func_2, ((true, true, true), (&mut (131906237330155693315020443226968028432, (false, true, false))), (&mut 324683525615727073526672303049970981941)), {
+                                let mut b = func_4;
+                                (&mut b)
+                            }, ctx_limit)
+                        } else {
+                            func_5(func_2, ((false, true, true), (&mut (120143006668915868573179620957055105924, (false, false, true))), (&mut 290318269754216375194472494618520715853)), {
+                                let mut c = func_4;
+                                (&mut c)
+                            }, ctx_limit)
+                        }
+                    } else {
+                        func_5(func_2, ((false, true, false), (&mut (158810012767371903256063382544288370411, (true, false, true))), (&mut 267500578628201028000243825547887148773)), {
+                            let mut d = func_4;
+                            (&mut d)
+                        }, ctx_limit)
+                    }
+                }, (!true), if false {
+                    func_5(func_2, ((true, false, false), (&mut (69976621119413677747140760153885887368, (true, true, true))), (&mut 13970220937609568689472011182044556498)), {
+                        let mut e = func_4;
+                        (&mut e)
+                    }, ctx_limit)
+                } else {
+                    func_5(func_2, ((true, true, true), (&mut (298350281284873180860932998847518298517, (false, false, false))), (&mut 299368323431229159426918210410645049140)), {
+                        let mut f = func_4;
+                        (&mut f)
+                    }, ctx_limit)
+                }), (&mut (196504893898497386681886841211304526783, (false, false, false))), (&mut 19319454619768113438644223428451468949)), {
+                    let mut g = func_4;
+                    (&mut g)
+                }, ctx_limit) {
+                    ()
+                } else {
+                    ()
+                };
+                93323062447409553606451705343713208302
+            }
+        } else {
+            17362786530579780064418424644316648283
+        }
+    }
+}
+#[inline_always]
+unconstrained fn func_4(mut a: ((bool, bool, bool), Field), _ctx_limit: &mut u32) -> &mut str<2> {
+    {
+        {
+            {
+                let mut idx_b: u32 = 0_u32;
+                let mut ind_c: u32 = 0_u32;
+                while (ind_c > 1_u32) {
+                    if (idx_b == 4_u32) {
+                        break
+                    } else {
+                        idx_b = (idx_b + 1_u32);
+                        ind_c = (ind_c - 1_u32);
+                        for idx_m in ({
+                            let d = ind_c;
+                            match d {
+                                
+                                _ => {
+                                    let e = ind_c;
+                                    match e {
+                                        966175320 => ind_c,
+                                        2397822145 => {
+                                            {
+                                                let f = a;
+                                                match f {
+                                                    (item_g, item_h) => {
+                                                        break;
+                                                    },
+                                                }
+                                            };
+                                            {
+                                                let mut idx_i: u32 = 0_u32;
+                                                let mut ind_j: i32 = 4_i32;
+                                                while (ind_j == -8_i32) {
+                                                    if (idx_i == 2_u32) {
+                                                        break
+                                                    } else {
+                                                        idx_i = (idx_i + 1_u32);
+                                                        ind_j = (ind_j - 2_i32);
+                                                        ind_j = -{
+                                                            let k = ind_j;
+                                                            match k {
+                                                                1742334396 => ind_j,
+                                                                _ => -ind_j,
+                                                            }
+                                                        };
+                                                        assert(((ind_c as u128) >= (ind_c as u128)), "HQE");
+                                                        break;
+                                                        continue;
+                                                    }
+                                                }
+                                            };
+                                            let mut l = (ind_c as Field);
+                                            1781105920_u32
+                                        },
+                                        _ => 1619872009_u32,
+                                    }
+                                },
+                            }
+                        } % 1_u32) .. ((ind_c * 2469037107_u32) % 1_u32) {
+                            ()
+                        };
+                        let n: &mut (Field, (bool, bool, bool)) = (&mut (32866178966018957388181332004216078997, (true, true, false)));
+                    }
+                }
+            };
+            (&mut "UI")
+        }
+    }
+}
+#[inline_never]
+unconstrained fn func_5(a: unconstrained fn(&mut u32) -> Field, mut b: ((bool, bool, bool), &mut (Field, (bool, bool, bool)), &mut Field), c: &mut unconstrained fn(((bool, bool, bool), Field), &mut u32) -> &mut str<2>, _ctx_limit: &mut u32) -> bool {
+    true
+}
+unconstrained fn func_2_proxy(mut ctx_limit: u32) -> Field {
+    func_2((&mut ctx_limit))
+}
+unconstrained fn print_wrapper_5(value: bool) -> () {
+    println(value)
+}
+

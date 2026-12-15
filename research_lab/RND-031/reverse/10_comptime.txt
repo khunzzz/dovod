@@ -1,0 +1,18 @@
+fn main() -> pub (str<2>, bool, str<2>) {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(ctx_limit) }
+    }
+}
+unconstrained fn func_1(ctx_limit: &mut u32) -> (str<2>, bool, str<2>) {
+    if ((*ctx_limit) == 0_u32) {
+        ("TW", true, "FO")
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        func_1(ctx_limit)
+    }
+}
+unconstrained fn func_1_proxy(mut ctx_limit: u32) -> (str<2>, bool, str<2>) {
+    func_1((&mut ctx_limit))
+}
+

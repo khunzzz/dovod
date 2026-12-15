@@ -1,0 +1,138 @@
+fn main() -> pub (bool, str<3>) {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy((false, "XCJ"), "P", ctx_limit) }
+    }
+}
+#[inline_never]
+unconstrained fn func_1(mut a: (bool, str<3>), b: str<1>, ctx_limit: &mut u32) -> (bool, str<3>) {
+    if ((*ctx_limit) == 0_u32) {
+        (false, "GFI")
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        let c = a;
+        match c {
+            (item_d, item_e) => ({
+                let f = a;
+                match f {
+                    (item_g, item_h) => {
+                        a = {
+                            let i = a;
+                            match i {
+                                (item_j, item_k) => (func_1(if (true >= false) {
+                                    a
+                                } else {
+                                    a
+                                }, "W", ctx_limit).0, func_5(b, func_5(b, [(true, "DSO"); 2], ctx_limit), ctx_limit)[1_u32].1),
+                            }
+                        };
+                        let o: [(bool, str<3>); 2] = {
+                            {
+                                for idx_n in (318107575_i32 % 3_i32) ..= (303892424_i32 % 3_i32) {
+                                    ()
+                                };
+                                [(a.0, "EFH"), ((false != item_g), a.1)]
+                            }
+                        };
+                        (item_g == a.0)
+                    },
+                }
+            }, "BOC"),
+        }
+    }
+}
+#[inline_always]
+unconstrained fn func_5(mut a: str<1>, mut b: [(bool, str<3>); 2], ctx_limit: &mut u32) -> [(bool, str<3>); 2] {
+    if ((*ctx_limit) == 0_u32) {
+        [(false, "WOP"); 2]
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        {
+            let mut idx_c: u32 = 0_u32;
+            let mut ind_d: u32 = 7_u32;
+            while (ind_d != 6_u32) {
+                if (idx_c == 2_u32) {
+                    break
+                } else {
+                    idx_c = (idx_c + 1_u32);
+                    ind_d = (ind_d + 2_u32);
+                    {
+                        let mut idx_e: u32 = 0_u32;
+                        let mut ind_f: i32 = -4_i32;
+                        while (ind_f == -3_i32) {
+                            if (idx_e == 8_u32) {
+                                break
+                            } else {
+                                idx_e = (idx_e + 1_u32);
+                                ind_f = (ind_f + 2_i32);
+                                {
+                                    let mut idx_g: u32 = 0_u32;
+                                    while (b[0_u32].0 <= false) {
+                                        if (idx_g == 4_u32) {
+                                            break
+                                        } else {
+                                            idx_g = (idx_g + 1_u32);
+                                            {
+                                                let mut idx_h: u32 = 0_u32;
+                                                let mut ind_i: i32 = -5_i32;
+                                                while (ind_i >= -3_i32) {
+                                                    if (idx_h == 9_u32) {
+                                                        break
+                                                    } else {
+                                                        idx_h = (idx_h + 1_u32);
+                                                        ind_i = (ind_i + 3_i32);
+                                                        {
+                                                            let mut idx_j: u32 = 0_u32;
+                                                            loop {
+                                                                if (idx_j == 2_u32) {
+                                                                    break
+                                                                } else {
+                                                                    idx_j = (idx_j + 1_u32);
+                                                                    if func_1(func_5("N", b, ctx_limit)[(if (ind_i > -898035481_i32) {
+                                                                        (ind_d * ind_d)
+                                                                    } else {
+                                                                        (971772384_u32 >> ind_d)
+                                                                    } % 2_u32)], a, ctx_limit).0 {
+                                                                        {
+                                                                            let mut idx_l: u32 = 0_u32;
+                                                                            let mut ind_m: u32 = 3_u32;
+                                                                            while (ind_m >= 5_u32) {
+                                                                                if (idx_l == 9_u32) {
+                                                                                    break
+                                                                                } else {
+                                                                                    idx_l = (idx_l + 1_u32);
+                                                                                    ind_m = (ind_m - 2_u32);
+                                                                                    let mut n = b;
+                                                                                }
+                                                                            }
+                                                                        };
+                                                                        continue;
+                                                                    }
+                                                                }
+                                                            }
+                                                        };
+                                                    }
+                                                }
+                                            };
+                                        }
+                                    }
+                                };
+                                break;
+                            }
+                        }
+                    };
+                    {
+                        let idx_o = (ind_d % 2_u32);
+                        b[idx_o] = b[0_u32]
+                    };
+                }
+            }
+        };
+        [b[1_u32]; 2]
+    }
+}
+#[inline_never]
+unconstrained fn func_1_proxy(mut a: (bool, str<3>), b: str<1>, mut ctx_limit: u32) -> (bool, str<3>) {
+    func_1(a, b, (&mut ctx_limit))
+}
+

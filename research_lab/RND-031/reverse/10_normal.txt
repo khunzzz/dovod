@@ -1,0 +1,103 @@
+unconstrained fn main(a: str<4>) -> pub str<2> {
+    let mut ctx_limit: u32 = 25_u32;
+    let c = (func_4(func_2, {
+        let mut b = func_2;
+        (&mut b)
+    }, ("EEK", (&mut (@[220637984067437521422626307428782065070, 112521559694213551383351486396129981807], "OV", 316946611873964558845255651572243087431, "LHRI")), 1387801353141932236_i64), (&mut ctx_limit)) as i16);
+    "FR"
+}
+unconstrained fn func_2(a: (str<2>, str<1>), b: (Field, (str<2>, str<1>), Field), c: (Field, (str<2>, str<1>), Field), ctx_limit: &mut u32) -> () {
+    if ((*ctx_limit) == 0_u32) {
+        ()
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        func_2(("LS", "P"), b, if true {
+            c
+        } else {
+            (b.2, (if true {
+                b.1.0
+            } else {
+                let d = a;
+                match d {
+                    (item_e, item_f) => item_e,
+                }
+            }, b.1.1), if true {
+                104741592655476269102826471671587576678
+            } else {
+                let g = b;
+                match g {
+                    (item_h, item_i, item_j) => if ((item_h as u128) > 247964780865850647466076193990185756190_u128) {
+                        {
+                            let mut idx_k: u32 = 0_u32;
+                            loop {
+                                if (idx_k == 0_u32) {
+                                    break
+                                } else {
+                                    idx_k = (idx_k + 1_u32);
+                                    assert(((item_h as u128) < (b.0 as u128)), "ADM");
+                                    break;
+                                }
+                            }
+                        };
+                        item_h
+                    } else {
+                        120883583822795104971673849436023405690
+                    },
+                }
+            })
+        }, ctx_limit)
+    }
+}
+unconstrained fn func_4(a: unconstrained fn((str<2>, str<1>), (Field, (str<2>, str<1>), Field), (Field, (str<2>, str<1>), Field), &mut u32) -> (), mut b: &mut unconstrained fn((str<2>, str<1>), (Field, (str<2>, str<1>), Field), (Field, (str<2>, str<1>), Field), &mut u32) -> (), c: (str<3>, &mut ([Field], str<2>, Field, str<4>), i64), _ctx_limit: &mut u32) -> i8 {
+    if (if (7398311912775188100_i64 >= c.2) {
+        29626257842852287850484541788153284419_u128
+    } else {
+        221853187435920197451863040952793496866_u128
+    } < if (310996157723993694865696674557746476241_u128 <= 288143554579629869370339772743974560742_u128) {
+        if true {
+            154626175055401810791147783612068880408_u128
+        } else {
+            90727624947463389508639669800117173811_u128
+        }
+    } else {
+        42985833220512143134502814074379976470_u128
+    }) {
+        *b = func_2;
+        assert((-2782517405004690154_i64 == {
+            let d = c;
+            match d {
+                (item_e, item_f, item_g) => --3915041162648921687_i64,
+            }
+        }), "WWD");
+        {
+            let mut idx_h: u32 = 0_u32;
+            let mut ind_i: u32 = 1_u32;
+            while (ind_i <= 0_u32) {
+                if (idx_h == 4_u32) {
+                    break
+                } else {
+                    idx_h = (idx_h + 1_u32);
+                    ind_i = (ind_i - 3_u32);
+                    {
+                        let mut idx_j: u32 = 0_u32;
+                        loop {
+                            if (idx_j == 7_u32) {
+                                break
+                            } else {
+                                idx_j = (idx_j + 1_u32);
+                                break;
+                                continue;
+                                *b = a;
+                            }
+                        }
+                    };
+                    let k: str<0> = "";
+                }
+            }
+        };
+        -113_i8
+    } else {
+        -79_i8
+    }
+}
+

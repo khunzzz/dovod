@@ -1,0 +1,167 @@
+global G_A: (Field, Field, Field, Field) = (243863831948041994864742175827618026962, 44555752904950563895942532024108271838, 192244469633029294749700671423808985483, 42742011637301527618395712050863716401);
+global G_B: bool = true;
+fn main() -> pub bool {
+    let mut ctx_limit: u32 = 25_u32;
+    let l = (unsafe { func_2_proxy([{
+        let a = G_B;
+        match a {
+            true => (unsafe { func_2_proxy([(G_B as Field), (G_B as Field), G_A.0], G_A, [153473418137946760199079356557868103988; 3], ctx_limit) } + {
+                let b = G_A;
+                match b {
+                    (item_c, item_d, item_e, item_f) => if unsafe { func_3_proxy(func_2, 36_i8, ctx_limit) } {
+                        -(unsafe { func_3_proxy(func_2, 75_i8, ctx_limit) } as Field)
+                    } else {
+                        unsafe { print_wrapper_5(item_d) };
+                        assert(((item_d as u128) == (item_e as u128)), "UHS");
+                        for idx_g in 331648943428717329595483300182630918741_u128 ..= 331648943428717329595483300182630918748_u128 {
+                            if (!{
+                                let h = G_B;
+                                match h {
+                                    false => {
+                                        let i = G_B;
+                                        match i {
+                                            true => {
+                                                let j = G_B;
+                                                match j {
+                                                    
+                                                    _ => unsafe { func_3_proxy(func_2, -24_i8, ctx_limit) },
+                                                }
+                                            },
+                                            _ => G_B,
+                                        }
+                                    },
+                                    false => if false {
+                                        {
+                                            let k = G_B;
+                                            match k {
+                                                
+                                                _ => G_B,
+                                            }
+                                        }
+                                    } else {
+                                        ((item_d as u128) < 77951233424285137237628441272107570369_u128)
+                                    },
+                                    _ => G_B,
+                                }
+                            }) {
+                                ()
+                            };
+                            unsafe { print_wrapper_6(item_f) };
+                        };
+                        item_d
+                    },
+                }
+            }),
+            true => G_A.0,
+            false => ((G_B as Field) - (G_A.2 * (G_B as Field))),
+        }
+    }; 3], G_A, [(G_B as Field); 3], ctx_limit) } as u128);
+    G_B
+}
+unconstrained fn func_2(a: [Field; 3], mut b: (Field, Field, Field, Field), c: [Field; 3], ctx_limit: &mut u32) -> Field {
+    if ((*ctx_limit) == 0_u32) {
+        71522305048062796086032795065521059213
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        if G_B {
+            let mut i = if func_3(func_2, 62_i8, ctx_limit) {
+                println(f"v{b}");
+                {
+                    {
+                        let mut idx_e: u32 = 0_u32;
+                        let mut ind_f: i32 = -2_i32;
+                        while (ind_f >= 3_i32) {
+                            if (idx_e == 9_u32) {
+                                break
+                            } else {
+                                idx_e = (idx_e + 1_u32);
+                                ind_f = (ind_f - 1_i32);
+                                {
+                                    let mut idx_g: u32 = 0_u32;
+                                    loop {
+                                        if (idx_g == 4_u32) {
+                                            break
+                                        } else {
+                                            idx_g = (idx_g + 1_u32);
+                                            {
+                                                let mut idx_h: u32 = 0_u32;
+                                                while (7486564732180152306_i64 <= -5804430228957034401_i64) {
+                                                    if (idx_h == 0_u32) {
+                                                        break
+                                                    } else {
+                                                        idx_h = (idx_h + 1_u32);
+                                                        ind_f = (-537194365_i32 - if G_B {
+                                                            ind_f
+                                                        } else {
+                                                            (ind_f * -1205801401_i32)
+                                                        });
+                                                        break;
+                                                        assert(((c[(2889886770_u32 % 3_u32)] as u128) == (b.1 as u128)), "NAV");
+                                                        println(f"v{c}");
+                                                    }
+                                                }
+                                            };
+                                            ()
+                                        }
+                                    }
+                                };
+                            }
+                        }
+                    };
+                    c[1_u32]
+                }
+            } else {
+                c[2_u32]
+            };
+            b.3
+        } else {
+            (a[(3836660695_u32 % 3_u32)] + b.1)
+        }
+    }
+}
+#[inline_always]
+unconstrained fn func_3(a: unconstrained fn([Field; 3], (Field, Field, Field, Field), [Field; 3], &mut u32) -> Field, b: i8, ctx_limit: &mut u32) -> bool {
+    if ((*ctx_limit) == 0_u32) {
+        true
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        let c = G_B;
+        match c {
+            false => (if (2096928037_i32 >= 2062767239_i32) {
+                (func_2([G_A.2, 229826476667736644110343502128006826415, 42281445192872230697231888195042083038], G_A, [10083515920528985793647028029331508571, (G_B as Field), 205499542214839376256688816196659002547], ctx_limit) as u128)
+            } else {
+                if func_3(a, b, ctx_limit) {
+                    (a([268732208277134460163531695591552286469, (G_B as Field), 175159119273727990852542059268849697799], G_A, [35697655168826007555723731670413230780, 328333771720157915743268387376703023833, 300263010360949377654962680848174937445], ctx_limit) as u128)
+                } else {
+                    (func_2([125097088219752007748577264243529694747; 3], G_A, [334346229678832295510196666598425067675; 3], ctx_limit) as u128)
+                }
+            } < {
+                let e = G_A;
+                match e {
+                    (item_f, item_g, item_h, item_i) => {
+                        let j = G_A;
+                        match j {
+                            (item_k, item_l, item_m, item_n) => (a([item_n; 3], G_A, [(G_B as Field), 20285522890545030773862388719423452537, (G_B as Field)], ctx_limit) as u128),
+                        }
+                    },
+                }
+            }),
+            true => ((28689_i16 - (b as i16)) <= ((b * b) as i16)),
+            _ => G_B,
+        }
+    }
+}
+unconstrained fn func_2_proxy(a: [Field; 3], mut b: (Field, Field, Field, Field), c: [Field; 3], mut ctx_limit: u32) -> Field {
+    func_2(a, b, c, (&mut ctx_limit))
+}
+#[inline_always]
+unconstrained fn func_3_proxy(a: unconstrained fn([Field; 3], (Field, Field, Field, Field), [Field; 3], &mut u32) -> Field, b: i8, mut ctx_limit: u32) -> bool {
+    func_3(a, b, (&mut ctx_limit))
+}
+unconstrained fn print_wrapper_5(value: Field) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_6(value: Field) -> () {
+    println(value)
+}
+

@@ -1,0 +1,69 @@
+fn main() -> pub str<2> {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(ctx_limit) }
+    }
+}
+#[inline_always]
+unconstrained fn func_1(_ctx_limit: &mut u32) -> str<2> {
+    {
+        let mut idx_a: u32 = 0_u32;
+        loop {
+            if (idx_a == 6_u32) {
+                break
+            } else {
+                idx_a = (idx_a + 1_u32);
+                {
+                    let mut idx_b: u32 = 0_u32;
+                    loop {
+                        if (idx_b == 4_u32) {
+                            break
+                        } else {
+                            idx_b = (idx_b + 1_u32);
+                            if true {
+                                continue;
+                                {
+                                    let mut idx_c: u32 = 0_u32;
+                                    loop {
+                                        if (idx_c == 0_u32) {
+                                            break
+                                        } else {
+                                            idx_c = (idx_c + 1_u32);
+                                            {
+                                                let mut idx_d: u32 = 0_u32;
+                                                while true {
+                                                    if (idx_d == 0_u32) {
+                                                        break
+                                                    } else {
+                                                        idx_d = (idx_d + 1_u32);
+                                                        for idx_e in (335504839491349618929880531582074922936_u128 % 6_u128) .. (133654532916414840128565733809863250602_u128 % 6_u128) {
+                                                            continue;
+                                                            continue;
+                                                            let mut f: &mut Field = (&mut 217067277404914597814906824487586101690);
+                                                        };
+                                                        break;
+                                                    }
+                                                }
+                                            };
+                                        }
+                                    }
+                                };
+                                continue;
+                            } else {
+                                ()
+                            };
+                            break;
+                        }
+                    }
+                };
+                let mut g: i32 = -1925250249_i32;
+            }
+        }
+    };
+    "HD"
+}
+#[inline_always]
+unconstrained fn func_1_proxy(mut ctx_limit: u32) -> str<2> {
+    func_1((&mut ctx_limit))
+}
+

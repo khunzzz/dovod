@@ -1,0 +1,176 @@
+fn main() -> pub u32 {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(4010305603_u32, 177090208364376920379674725728123573717, false, ctx_limit) }
+    }
+}
+#[inline_never]
+unconstrained fn func_1(a: u32, mut b: Field, c: bool, ctx_limit: &mut u32) -> u32 {
+    if ((*ctx_limit) == 0_u32) {
+        3507177052_u32
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        if true {
+            {
+                let mut idx_d: u32 = 0_u32;
+                while true {
+                    if (idx_d == 6_u32) {
+                        break
+                    } else {
+                        idx_d = (idx_d + 1_u32);
+                        {
+                            let mut idx_e: u32 = 0_u32;
+                            loop {
+                                if (idx_e == 9_u32) {
+                                    break
+                                } else {
+                                    idx_e = (idx_e + 1_u32);
+                                    {
+                                        let mut idx_f: u32 = 0_u32;
+                                        let mut ind_g: i32 = 3_i32;
+                                        while (ind_g <= 3_i32) {
+                                            if (idx_f == 1_u32) {
+                                                break
+                                            } else {
+                                                idx_f = (idx_f + 1_u32);
+                                                ind_g = (ind_g + 3_i32);
+                                                {
+                                                    let mut idx_h: u32 = 0_u32;
+                                                    let mut ind_i: u32 = 3_u32;
+                                                    while (ind_i >= 3_u32) {
+                                                        if (idx_h == 7_u32) {
+                                                            break
+                                                        } else {
+                                                            idx_h = (idx_h + 1_u32);
+                                                            ind_i = (ind_i - 3_u32);
+                                                            println(ind_i);
+                                                            for idx_k in ((func_1(1528792609_u32, ((c as Field) / (c as Field)), if func_2(ctx_limit) {
+                                                                func_2(ctx_limit)
+                                                            } else {
+                                                                func_2(ctx_limit)
+                                                            }, ctx_limit) as u64) % 6_u64) .. ({
+                                                                let j = a;
+                                                                match j {
+                                                                    2182461446 => (a as u64),
+                                                                    950874228 => (a as u64),
+                                                                    915366848 => (ind_i as u64),
+                                                                    _ => (a as u64),
+                                                                }
+                                                            } % 6_u64) {
+                                                                ()
+                                                            };
+                                                            ()
+                                                        }
+                                                    }
+                                                };
+                                                ()
+                                            }
+                                        }
+                                    };
+                                    println(f"v{b}");
+                                }
+                            }
+                        };
+                        break;
+                    }
+                }
+            };
+            a
+        } else {
+            a
+        }
+    }
+}
+unconstrained fn func_2(ctx_limit: &mut u32) -> bool {
+    if ((*ctx_limit) == 0_u32) {
+        false
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        if func_2(ctx_limit) {
+            if func_2(ctx_limit) {
+                {
+                    let mut idx_a: u32 = 0_u32;
+                    let mut ind_b: u32 = 2_u32;
+                    loop {
+                        if (idx_a == 7_u32) {
+                            break
+                        } else {
+                            idx_a = (idx_a + 1_u32);
+                            if (ind_b < 2_u32) {
+                                break
+                            } else {
+                            };
+                            ind_b = (ind_b - 3_u32);
+                            {
+                                let mut idx_c: u32 = 0_u32;
+                                let mut ind_d: u32 = 2_u32;
+                                while (ind_d == 5_u32) {
+                                    if (idx_c == 9_u32) {
+                                        break
+                                    } else {
+                                        idx_c = (idx_c + 1_u32);
+                                        ind_d = (ind_d - 3_u32);
+                                        for idx_e in 293126476442331225241590367409002328697_u128 .. 293126476442331225241590367409002328699_u128 {
+                                            {
+                                                let f = ind_d;
+                                                match f {
+                                                    
+                                                    _ => {
+                                                        let g = ind_b;
+                                                        match g {
+                                                            
+                                                            _ => {
+                                                                let h = ind_b;
+                                                                match h {
+                                                                    3589957032 => {
+                                                                        let i = ind_b;
+                                                                        match i {
+                                                                            1213392587 => {
+                                                                                assert((func_1(ind_d, (idx_e as Field), false, ctx_limit) <= {
+                                                                                    let j = ind_b;
+                                                                                    match j {
+                                                                                        2258309145 => if ((ind_b as Field) != (ind_b as Field)) {
+                                                                                            892367892_u32
+                                                                                        } else {
+                                                                                            ind_d
+                                                                                        },
+                                                                                        _ => ind_d,
+                                                                                    }
+                                                                                }), "ZHP");
+                                                                                break;
+                                                                            },
+                                                                            2533239981 => (),
+                                                                            _ => (),
+                                                                        }
+                                                                    },
+                                                                    _ => (),
+                                                                }
+                                                            },
+                                                        }
+                                                    },
+                                                }
+                                            };
+                                            break;
+                                        };
+                                        ind_b = ind_d;
+                                    }
+                                }
+                            };
+                            ind_b = ind_b;
+                        }
+                    }
+                };
+                false
+            } else {
+                true
+            }
+        } else {
+            true
+        }
+    }
+}
+#[inline_never]
+unconstrained fn func_1_proxy(a: u32, mut b: Field, c: bool, mut ctx_limit: u32) -> u32 {
+    func_1(a, b, c, (&mut ctx_limit))
+}
+

@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/tooling/ast_fuzzer/examples/sample.rs",
+    "title": "Noir, tooling/ast_fuzzer/examples/sample.rs, 9cdc6086.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "let program = arb_program(&mut u, Config::default())",
+        "added": "2026-12-15"
+      }
+    ],
+    "path": "sample.rs",
+    "sha256": "726b368b97565fb72dfdce8e2a3c250e4675c5aef04dd8003387e4ae0235ed5f",
+    "bytes": 541
+  },
+  {
+    "id": 2,
+    "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/tooling/ast_fuzzer/examples/sample_comptime.rs",
+    "title": "Noir, tooling/ast_fuzzer/examples/sample_comptime.rs, 9cdc6086.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "let config = Config { max_globals: 0",
+        "added": "2026-12-15"
+      }
+    ],
+    "path": "sample_comptime.rs",
+    "sha256": "c08ab2566d19f7be331d6415593b31651e52fb2a9db1105f89bb6d0ccc1af0c4",
+    "bytes": 648
+  },
+  {
+    "id": 3,
+    "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/tooling/ast_fuzzer/README.md",
+    "title": "Noir, tooling/ast_fuzzer/README.md, 9cdc6086.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "not guaranteed to parse back unchanged",
+        "added": "2026-12-15"
+      }
+    ],
+    "path": "printer.md",
+    "sha256": "f7db634793237ba00ad562be3ee0277467a088d4acc05e0f33ea265cf8edc5b9",
+    "bytes": 4396
+  }
+]

@@ -1,0 +1,15 @@
+fn main(a: (i16, [i16; 3], [i16; 3], Field), b: call_data(1) u32) -> pub (i16, (i16, [i16; 3], [i16; 3], Field), Field, bool) {
+    let mut ctx_limit: u32 = 25_u32;
+    let c: Field = ((225040703479915557157521906389775420689 + a.3) * if true {
+        ((b as Field) * a.3)
+    } else {
+        ((b as Field) / 6453834591339126971377353615099196617)
+    });
+    ({
+        let d = a;
+        match d {
+            (item_e, item_f, item_g, item_h) => item_e,
+        }
+    }, a, a.3, false)
+}
+

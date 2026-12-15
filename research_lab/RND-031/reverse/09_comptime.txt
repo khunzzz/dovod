@@ -1,0 +1,84 @@
+fn main() -> pub u16 {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(true, false, ctx_limit) }
+    }
+}
+#[inline_never]
+unconstrained fn func_1(a: bool, b: bool, ctx_limit: &mut u32) -> u16 {
+    if ((*ctx_limit) == 0_u32) {
+        51399_u16
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        if ({
+            let c = a;
+            match c {
+                true => if true {
+                    {
+                        assert(({
+                            let d = a;
+                            match d {
+                                false => (b == false),
+                                true => {
+                                    let e = b;
+                                    match e {
+                                        true => {
+                                            let f = a;
+                                            match f {
+                                                true => (!true),
+                                                _ => if true {
+                                                    (false > b)
+                                                } else {
+                                                    for idx_h in ((func_1(a, if true {
+                                                        b
+                                                    } else {
+                                                        ((a as Field) == (a as Field))
+                                                    }, ctx_limit) as u128) % 1_u128) ..= (if (!{
+                                                        let g = b;
+                                                        match g {
+                                                            
+                                                            _ => (true >= a),
+                                                        }
+                                                    }) {
+                                                        if (!b) {
+                                                            261144811403748163022262741556928511006_u128
+                                                        } else {
+                                                            82886505292779161950802799257743042695_u128
+                                                        }
+                                                    } else {
+                                                        264085711432577381155910983982891401164_u128
+                                                    } % 1_u128) {
+                                                        ()
+                                                    };
+                                                    (114654316646778535670445197665926140346 == 317497340858785294599465374956433101921)
+                                                },
+                                            }
+                                        },
+                                        false => (b < a),
+                                        false => ((b as Field) == (a as Field)),
+                                        _ => true,
+                                    }
+                                },
+                                _ => b,
+                            }
+                        } != a), "ZMZ");
+                        b
+                    }
+                } else {
+                    a
+                },
+                true => true,
+                _ => true,
+            }
+        } < a) {
+            53852_u16
+        } else {
+            55826_u16
+        }
+    }
+}
+#[inline_never]
+unconstrained fn func_1_proxy(a: bool, b: bool, mut ctx_limit: u32) -> u16 {
+    func_1(a, b, (&mut ctx_limit))
+}
+

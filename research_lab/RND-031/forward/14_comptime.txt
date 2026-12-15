@@ -1,0 +1,20 @@
+fn main() -> pub [((i16, str<3>, bool, bool, Field), Field, (Field, u8), (str<4>, Field, str<4>)); 3] {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(((11262_i16, "UNA", false, false, 13183207146560370061583597123641864868), 37978875505011858947719729084058129202, ("KDT", "AD", false, (-19087_i16, "OLI", true, true, 111250009754655511757324461735871120336))), ctx_limit) }
+    }
+}
+#[inline_never]
+unconstrained fn func_1(a: ((i16, str<3>, bool, bool, Field), Field, (str<3>, str<2>, bool, (i16, str<3>, bool, bool, Field))), ctx_limit: &mut u32) -> [((i16, str<3>, bool, bool, Field), Field, (Field, u8), (str<4>, Field, str<4>)); 3] {
+    if ((*ctx_limit) == 0_u32) {
+        [((13011_i16, "VKR", true, false, 144293584480286359352716629865310650681), 122471398933181804959931761813342156966, (104160753698419041236216233310069863817, 168_u8), ("UPFZ", 19645039310327016981323629818540111091, "DFFY")), ((3766_i16, "SKI", true, false, 95758587941623021402233507226957393063), 243561129515446657061308885265499536423, (221463020157209750774882050157269710230, 6_u8), ("AMFT", 55969730608828554766083313854527569752, "HUTU")), ((30595_i16, "NZS", false, true, 246471834759024543156869618430271655195), 105658261754583416409623026414936007003, (132274866678012440483939771153707551707, 34_u8), ("DAPN", 235225753442418689542572724575627989991, "JWAA"))]
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        [func_1(a, ctx_limit)[1_u32]; 3]
+    }
+}
+#[inline_never]
+unconstrained fn func_1_proxy(a: ((i16, str<3>, bool, bool, Field), Field, (str<3>, str<2>, bool, (i16, str<3>, bool, bool, Field))), mut ctx_limit: u32) -> [((i16, str<3>, bool, bool, Field), Field, (Field, u8), (str<4>, Field, str<4>)); 3] {
+    func_1(a, (&mut ctx_limit))
+}
+
