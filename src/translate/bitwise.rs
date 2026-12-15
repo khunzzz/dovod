@@ -3,10 +3,10 @@
 
 use std::collections::BTreeSet;
 
+use crate::model::{Constraint, ProductTerm, Term};
 use acir::{AcirField, FieldElement, circuit::opcodes::FunctionInput, native_types::Witness};
 use num_bigint::BigUint;
 use num_traits::{One, Zero};
-use picus_smt::query::{IRConstraint, IRProductTerm, IRTerm};
 
 use super::TranslatedGroup;
 use super::ir::{field_to_biguint, neg_mod_coeff, picus_wire, var_name};
@@ -91,7 +91,7 @@ fn bitwise_constraints(
     aux_wires: &BitwiseAuxWires,
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> Result<Vec<IRConstraint>, String> {
+) -> Result<Vec<Constraint>, String> {
     let num_bits = call.num_bits;
     let mut constraints = Vec::new();
     constraints.extend(range_constraints(
@@ -185,7 +185,7 @@ fn bitwise_bit_constraint(
     output: BitRef,
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> IRConstraint {
+) -> Constraint {
     match op {
         BitwiseOp::And => and_bit_constraint(lhs, rhs, output, is_alt, input_indices),
         BitwiseOp::Xor => xor_bit_constraint(lhs, rhs, output, is_alt, input_indices),
@@ -198,7 +198,7 @@ fn and_bit_constraint(
     output: BitRef,
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> IRConstraint {
+) -> Constraint {
     match (lhs, rhs) {
         (BitRef::Constant(false), _) | (_, BitRef::Constant(false)) => {
             bit_linear_constraint(vec![(BigUint::one(), output)], is_alt, input_indices)
@@ -211,8 +211,8 @@ fn and_bit_constraint(
             is_alt,
             input_indices,
         ),
-        (BitRef::Wire(lhs), BitRef::Wire(rhs)) => IRConstraint::NonLinear {
-            lhs_terms: vec![IRProductTerm {
+        (BitRef::Wire(lhs), BitRef::Wire(rhs)) => Constraint::NonLinear {
+            lhs_terms: vec![ProductTerm {
                 coeff: BigUint::one(),
                 var_a: var_name(lhs, is_alt, input_indices),
                 var_b: var_name(rhs, is_alt, input_indices),
@@ -228,7 +228,7 @@ fn xor_bit_constraint(
     output: BitRef,
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> IRConstraint {
+) -> Constraint {
     match (lhs, rhs) {
         (BitRef::Constant(false), bit) | (bit, BitRef::Constant(false)) => bit_linear_constraint(
             vec![
@@ -247,8 +247,8 @@ fn xor_bit_constraint(
             is_alt,
             input_indices,
         ),
-        (BitRef::Wire(lhs), BitRef::Wire(rhs)) => IRConstraint::NonLinear {
-            lhs_terms: vec![IRProductTerm {
+        (BitRef::Wire(lhs), BitRef::Wire(rhs)) => Constraint::NonLinear {
+            lhs_terms: vec![ProductTerm {
                 coeff: BigUint::from(2u32),
                 var_a: var_name(lhs, is_alt, input_indices),
                 var_b: var_name(rhs, is_alt, input_indices),
@@ -270,15 +270,15 @@ fn bit_linear_constraint(
     terms: Vec<(BigUint, BitRef)>,
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> IRConstraint {
-    IRConstraint::Linear(bit_linear_terms(terms, is_alt, input_indices))
+) -> Constraint {
+    Constraint::Linear(bit_linear_terms(terms, is_alt, input_indices))
 }
 
 fn bit_linear_terms(
     terms: Vec<(BigUint, BitRef)>,
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> Vec<IRTerm> {
+) -> Vec<Term> {
     let mut ir_terms = Vec::new();
     for (coeff, bit) in terms {
         if coeff.is_zero() {
@@ -286,11 +286,11 @@ fn bit_linear_terms(
         }
         match bit {
             BitRef::Constant(false) => {}
-            BitRef::Constant(true) => ir_terms.push(IRTerm {
+            BitRef::Constant(true) => ir_terms.push(Term {
                 coeff,
                 var: var_name(0, is_alt, input_indices),
             }),
-            BitRef::Wire(wire) => ir_terms.push(IRTerm {
+            BitRef::Wire(wire) => ir_terms.push(Term {
                 coeff,
                 var: var_name(wire, is_alt, input_indices),
             }),

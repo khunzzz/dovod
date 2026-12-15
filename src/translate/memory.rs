@@ -3,13 +3,13 @@
 
 use std::collections::{BTreeSet, HashMap};
 
+use crate::model::{Constraint, ProductTerm, Term};
 use acir::{
     circuit::opcodes::{BlockId, MemOp, MemOpKind},
     native_types::Witness,
 };
 use num_bigint::BigUint;
 use num_traits::{One, Zero};
-use picus_smt::query::{IRConstraint, IRProductTerm, IRTerm};
 
 use super::TranslatedGroup;
 use super::ir::{boolean_wire_constraint, neg_mod_coeff, picus_wire, var_name};
@@ -64,7 +64,7 @@ fn memory_op_constraints(
     new_cells: &[usize],
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> Vec<IRConstraint> {
+) -> Vec<Constraint> {
     let mut constraints = memory_selector_constraints(op.index, selectors, is_alt, input_indices);
     match op.operation {
         MemOpKind::Read => {
@@ -97,7 +97,7 @@ fn memory_selector_constraints(
     selectors: &[usize],
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> Vec<IRConstraint> {
+) -> Vec<Constraint> {
     let mut constraints = Vec::with_capacity(selectors.len() + 2);
     for &selector in selectors {
         constraints.push(boolean_wire_constraint(selector, is_alt, input_indices));
@@ -105,18 +105,18 @@ fn memory_selector_constraints(
 
     let mut one_hot_terms = selectors
         .iter()
-        .map(|&selector| IRTerm {
+        .map(|&selector| Term {
             coeff: BigUint::one(),
             var: var_name(selector, is_alt, input_indices),
         })
         .collect::<Vec<_>>();
-    one_hot_terms.push(IRTerm {
+    one_hot_terms.push(Term {
         coeff: neg_mod_coeff(&BigUint::one()),
         var: var_name(0, is_alt, input_indices),
     });
-    constraints.push(IRConstraint::Linear(one_hot_terms));
+    constraints.push(Constraint::Linear(one_hot_terms));
 
-    let mut index_terms = vec![IRTerm {
+    let mut index_terms = vec![Term {
         coeff: BigUint::one(),
         var: var_name(picus_wire(index), is_alt, input_indices),
     }];
@@ -125,12 +125,12 @@ fn memory_selector_constraints(
         if coeff.is_zero() {
             continue;
         }
-        index_terms.push(IRTerm {
+        index_terms.push(Term {
             coeff,
             var: var_name(selector, is_alt, input_indices),
         });
     }
-    constraints.push(IRConstraint::Linear(index_terms));
+    constraints.push(Constraint::Linear(index_terms));
 
     constraints
 }
@@ -141,18 +141,18 @@ fn memory_read_constraint(
     selectors: &[usize],
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> IRConstraint {
-    IRConstraint::NonLinear {
+) -> Constraint {
+    Constraint::NonLinear {
         lhs_terms: cells
             .iter()
             .zip(selectors)
-            .map(|(&cell, &selector)| IRProductTerm {
+            .map(|(&cell, &selector)| ProductTerm {
                 coeff: BigUint::one(),
                 var_a: var_name(cell, is_alt, input_indices),
                 var_b: var_name(selector, is_alt, input_indices),
             })
             .collect(),
-        rhs_terms: vec![IRTerm {
+        rhs_terms: vec![Term {
             coeff: BigUint::one(),
             var: var_name(value, is_alt, input_indices),
         }],
@@ -166,26 +166,26 @@ fn memory_write_constraint(
     selector: usize,
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> IRConstraint {
-    IRConstraint::NonLinear {
+) -> Constraint {
+    Constraint::NonLinear {
         lhs_terms: vec![
-            IRProductTerm {
+            ProductTerm {
                 coeff: BigUint::one(),
                 var_a: var_name(selector, is_alt, input_indices),
                 var_b: var_name(value, is_alt, input_indices),
             },
-            IRProductTerm {
+            ProductTerm {
                 coeff: neg_mod_coeff(&BigUint::one()),
                 var_a: var_name(selector, is_alt, input_indices),
                 var_b: var_name(old_cell, is_alt, input_indices),
             },
         ],
         rhs_terms: vec![
-            IRTerm {
+            Term {
                 coeff: BigUint::one(),
                 var: var_name(new_cell, is_alt, input_indices),
             },
-            IRTerm {
+            Term {
                 coeff: neg_mod_coeff(&BigUint::one()),
                 var: var_name(old_cell, is_alt, input_indices),
             },

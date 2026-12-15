@@ -1,6 +1,6 @@
-//! ACIR -> Picus IR translation.
+//! ACIR -> DOVOD constraints.
 //!
-//! This module owns the model (`AcirPicusModel`), the per-opcode translation
+//! This module owns the model (`AcirModel`), the per-opcode translation
 //! driver (`build_model`), cone-of-influence slicing and unsupported-opcode
 //! tracking. Per-opcode constraint emission lives in the submodules:
 //!
@@ -19,6 +19,7 @@ use std::{
     ops::Range,
 };
 
+use crate::model::{Constraint, Query};
 use acir::{
     AcirField, FieldElement,
     circuit::{
@@ -28,7 +29,6 @@ use acir::{
     native_types::Witness,
 };
 use num_bigint::BigUint;
-use picus_smt::query::IRConstraint;
 
 mod bitwise;
 mod determinism;
@@ -60,14 +60,14 @@ use wires::{expression_wires, function_input_wires, max_witness_index};
 
 /// One translated opcode: the wires it touches plus the constraints emitted
 /// for the original and alternative self-composition copies.
-type TranslatedGroup = Result<(Vec<usize>, Vec<IRConstraint>, Vec<IRConstraint>), String>;
+type TranslatedGroup = Result<(Vec<usize>, Vec<Constraint>, Vec<Constraint>), String>;
 
 #[derive(Clone, Debug)]
-pub(crate) struct AcirPicusModel {
+pub(crate) struct AcirModel {
     pub(crate) n_wires: usize,
     pub(crate) input_indices: BTreeSet<usize>,
-    pub(crate) orig_constraints: Vec<IRConstraint>,
-    pub(crate) alt_constraints: Vec<IRConstraint>,
+    pub(crate) orig_constraints: Vec<Constraint>,
+    pub(crate) alt_constraints: Vec<Constraint>,
     pub(crate) unsupported_reasons: Vec<String>,
     pub(crate) abstracted_reasons: Vec<String>,
     pub(crate) fixed_known_signals: BTreeSet<usize>,
@@ -101,8 +101,8 @@ struct WireIndex {
 
 /// One sliced per-target query plus whether the slice is already exact.
 pub(crate) struct SlicedQuery {
-    pub(crate) orig: Vec<IRConstraint>,
-    pub(crate) alt: Vec<IRConstraint>,
+    pub(crate) orig: Vec<Constraint>,
+    pub(crate) alt: Vec<Constraint>,
     /// `true` when no constraint that could affect the target was dropped, so
     /// a `SAT` verdict can be reported as a real finding.
     pub(crate) is_exact: bool,
@@ -167,10 +167,7 @@ struct ConstraintGroup {
     alt_range: Range<usize>,
 }
 
-pub(crate) fn build_model(
-    circuit: &Circuit<FieldElement>,
-    options: ModelOptions,
-) -> AcirPicusModel {
+pub(crate) fn build_model(circuit: &Circuit<FieldElement>, options: ModelOptions) -> AcirModel {
     build_model_with_calls(circuit, options, &BTreeSet::new())
 }
 
@@ -181,7 +178,7 @@ pub(crate) fn build_model_with_calls(
     circuit: &Circuit<FieldElement>,
     options: ModelOptions,
     deterministic_calls: &BTreeSet<u32>,
-) -> AcirPicusModel {
+) -> AcirModel {
     let fixed_mode = options.fixed_mode;
     let mut input_indices = BTreeSet::new();
     input_indices.insert(0);
@@ -500,7 +497,7 @@ pub(crate) fn build_model_with_calls(
     let fixed_known_signals = infer_fixed_known_signals(circuit, &input_indices);
     let constant_signals = infer_constant_signals(circuit);
 
-    AcirPicusModel {
+    AcirModel {
         n_wires: next_aux_wire,
         input_indices,
         orig_constraints,
@@ -519,7 +516,19 @@ pub(crate) fn build_model_with_calls(
     }
 }
 
-impl AcirPicusModel {
+impl AcirModel {
+    /// Materialize the common query without copying circuit-wide signal sets.
+    pub(crate) fn query(&self, target: Witness, slice: SlicedQuery) -> Query<'_> {
+        Query {
+            n_wires: self.n_wires,
+            inputs: &self.input_indices,
+            known: &self.fixed_known_signals,
+            target: target_signal(target),
+            orig: slice.orig,
+            alt: slice.alt,
+        }
+    }
+
     fn wire_index(&self) -> &WireIndex {
         self.wire_index.get_or_init(|| {
             let mut index = WireIndex::default();
@@ -584,10 +593,7 @@ impl AcirPicusModel {
 
     /// The exact query for a target, i.e. the fixpoint of `target_constraints_at`.
     #[cfg(test)]
-    pub(crate) fn target_constraints(
-        &self,
-        target: Witness,
-    ) -> (Vec<IRConstraint>, Vec<IRConstraint>) {
+    pub(crate) fn target_constraints(&self, target: Witness) -> (Vec<Constraint>, Vec<Constraint>) {
         let query = self.target_constraints_at(target, usize::MAX);
         assert!(query.is_exact);
         (query.orig, query.alt)
@@ -596,7 +602,7 @@ impl AcirPicusModel {
     /// Constraints for one target at abstraction level `depth`.
     ///
     /// Level 0 is the coarsest abstraction: the cone stops at every wire that
-    /// propagation proved determined by the fixed inputs, keeping only Picus's
+    /// propagation proved determined by the fixed inputs, keeping only the equality
     /// `x_s = y_s`. Each further level admits one more hop past that boundary,
     /// pulling the constraints that *define* those wires back in. The sequence
     /// is monotone and reaches the exact query in finitely many steps.
@@ -654,9 +660,9 @@ impl AcirPicusModel {
         // and it is restored explicitly.
         for wire in pinned {
             let value = &self.constant_signals[&wire];
-            orig.push(IRConstraint::VarEq(format!("x{wire}"), value.clone()));
+            orig.push(Constraint::VarEq(format!("x{wire}"), value.clone()));
             if !self.input_indices.contains(&wire) {
-                alt.push(IRConstraint::VarEq(format!("y{wire}"), value.clone()));
+                alt.push(Constraint::VarEq(format!("y{wire}"), value.clone()));
             }
         }
 
@@ -751,9 +757,9 @@ impl AcirPicusModel {
 
         for wire in pinned {
             let value = &self.constant_signals[&wire];
-            orig.push(IRConstraint::VarEq(format!("x{wire}"), value.clone()));
+            orig.push(Constraint::VarEq(format!("x{wire}"), value.clone()));
             if !self.input_indices.contains(&wire) {
-                alt.push(IRConstraint::VarEq(format!("y{wire}"), value.clone()));
+                alt.push(Constraint::VarEq(format!("y{wire}"), value.clone()));
             }
         }
 
@@ -872,15 +878,15 @@ impl AcirPicusModel {
 }
 
 fn push_constraint_group(
-    orig_constraints: &mut Vec<IRConstraint>,
-    alt_constraints: &mut Vec<IRConstraint>,
+    orig_constraints: &mut Vec<Constraint>,
+    alt_constraints: &mut Vec<Constraint>,
     constraint_groups: &mut Vec<ConstraintGroup>,
     global_groups: &mut Vec<ConstraintGroup>,
     mut wires: Vec<usize>,
-    orig: Vec<IRConstraint>,
-    alt: Vec<IRConstraint>,
+    orig: Vec<Constraint>,
+    alt: Vec<Constraint>,
 ) {
-    // ACIR opcodes can expand to several Picus constraints, especially
+    // ACIR opcodes can expand to several constraints, especially
     // RANGE/AND/XOR with decomposition wires. We keep them as an indivisible
     // group so slicing cannot keep the public-facing wire and drop its aux bits.
     let orig_start = orig_constraints.len();

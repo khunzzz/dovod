@@ -2,31 +2,29 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 
 use acir::{AcirField, FieldElement, circuit::Circuit, native_types::Witness};
-use color_eyre::eyre::{Context, Result, eyre};
+use color_eyre::eyre::Result;
 use num_bigint::BigUint;
-use picus_smt::{
-    SolverKind, Theory, backends::SolverResult, create_backend, query::UniquenessQuery,
-};
 
 use crate::{
+    backend::{Backend, Engine},
     certify::{self, Certificate, CertificateStatus, WitnessValues},
+    model::Answer,
     report::{Counterexample, DecidedBy, SolverOutcome, TargetReport, TargetStatus, WitnessPair},
     targets::Target,
-    translate::{AcirPicusModel, field_modulus, target_signal},
+    translate::{AcirModel, target_signal},
 };
 
 #[derive(Debug)]
 pub(crate) struct SolverOptions {
     pub(crate) timeout_ms: u64,
     pub(crate) dump_smt_dir: Option<PathBuf>,
-    pub(crate) solver: SolverKind,
-    pub(crate) theory: Theory,
+    pub(crate) engine: Engine,
     /// Re-check every reported divergence against ACIR semantics.
     pub(crate) certify: bool,
 }
 
 pub(crate) fn solve_target(
-    model: &AcirPicusModel,
+    model: &AcirModel,
     circuit: &Circuit<FieldElement>,
     target: &Target,
     options: &SolverOptions,
@@ -77,9 +75,9 @@ pub(crate) fn solve_target(
     // A `SAT` is only reported once the slice is exact.
     let mut depth = 0;
     let outcome = loop {
-        let run = run_query(model, target_signal, options, label, depth)?;
+        let run = run_query(model, target.witness, options, label, depth)?;
         match run.result {
-            SolverResult::Unsat => {
+            Answer::Unsat => {
                 break SolverOutcome {
                     status: TargetStatus::Verified,
                     decided_by: DecidedBy::Solver,
@@ -91,7 +89,7 @@ pub(crate) fn solve_target(
                     certificate: None,
                 };
             }
-            SolverResult::Sat(model_values) if run.is_exact => {
+            Answer::Sat(model_values) if run.is_exact => {
                 let certificate = options
                     .certify
                     .then(|| certificate(model, circuit, target.witness, &model_values));
@@ -127,7 +125,7 @@ pub(crate) fn solve_target(
                     certificate,
                 };
             }
-            SolverResult::Unknown if run.is_exact => {
+            Answer::Unknown if run.is_exact => {
                 break SolverOutcome {
                     status: TargetStatus::Unknown,
                     decided_by: DecidedBy::Solver,
@@ -152,48 +150,32 @@ pub(crate) fn solve_target(
 }
 
 struct QueryRun {
-    result: SolverResult,
+    result: Answer,
     orig_count: usize,
     alt_count: usize,
     is_exact: bool,
 }
 
 fn run_query(
-    model: &AcirPicusModel,
-    target_signal: usize,
+    model: &AcirModel,
+    witness: Witness,
     options: &SolverOptions,
     label: &str,
     depth: usize,
 ) -> Result<QueryRun> {
-    let sliced = model.target_constraints_at(Witness((target_signal - 1) as u32), depth);
+    let sliced = model.target_constraints_at(witness, depth);
     let is_exact = sliced.is_exact;
-    let query = UniquenessQuery {
-        prime: field_modulus(),
-        n_wires: model.n_wires,
-        input_indices: model.input_indices.iter().copied().collect(),
-        orig_constraints: sliced.orig,
-        alt_constraints: sliced.alt,
-        constants: Vec::new(),
-        known_signals: model.fixed_known_signals.iter().copied().collect(),
-        target_signal,
-    };
-    let orig_count = query.orig_constraints.len();
-    let alt_count = query.alt_constraints.len();
-
-    let mut backend = create_backend(options.solver, options.theory)
-        .map_err(|message| eyre!("failed to create Picus backend: {message}"))?
-        .ok_or_else(|| eyre!("Picus backend creation returned no solver"))?;
-
-    if let Some(dump_smt_dir) = &options.dump_smt_dir {
-        let file_name = format!("{}_depth{depth}.smt2", sanitize_file_name(label));
-        let smt_path = dump_smt_dir.join(file_name);
-        std::fs::write(&smt_path, backend.dump_smt(&query))
-            .wrap_err_with(|| format!("failed to write SMT dump {}", smt_path.display()))?;
-    }
-
-    let result = backend
-        .solve(&query, options.timeout_ms)
-        .map_err(|error| eyre!("Picus solver failed: {error}"))?;
+    let orig_count = sliced.orig.len();
+    let alt_count = sliced.alt.len();
+    let dump = options
+        .dump_smt_dir
+        .as_ref()
+        .map(|dir| dir.join(format!("{}_depth{depth}.smt2", sanitize_file_name(label))));
+    let query = model.query(witness, sliced);
+    let result = options
+        .engine
+        .target(dump.as_deref())
+        .solve(query, options.timeout_ms)?;
 
     Ok(QueryRun {
         result,
@@ -206,7 +188,7 @@ fn run_query(
 /// Re-check the divergence against ACIR itself. See `certify` for what a
 /// passing certificate does and does not establish.
 fn certificate(
-    model: &AcirPicusModel,
+    model: &AcirModel,
     circuit: &Circuit<FieldElement>,
     target: Witness,
     model_values: &HashMap<String, BigUint>,
@@ -258,7 +240,7 @@ fn certificate(
 /// copies differ. Wires this crate invented for bit decomposition, one-hot
 /// selectors and memory state are dropped — they are not ACIR witnesses.
 fn counterexample(
-    model: &AcirPicusModel,
+    model: &AcirModel,
     target_signal: usize,
     model_values: &HashMap<String, BigUint>,
 ) -> Counterexample {

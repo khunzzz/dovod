@@ -4,8 +4,8 @@
 use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use picus_smt::{SolverKind, Theory};
 
+use crate::backend::Engine;
 use crate::targets::TargetMode;
 use crate::translate::FixedMode;
 
@@ -284,11 +284,16 @@ impl CliTargetMode {
     }
 }
 
-impl From<CliSolverKind> for SolverKind {
-    fn from(value: CliSolverKind) -> Self {
-        match value {
-            CliSolverKind::Cvc5 => SolverKind::Cvc5,
-            CliSolverKind::Z3 => SolverKind::Z3,
+impl ScanArgs {
+    pub(crate) fn engine(&self) -> color_eyre::eyre::Result<Engine> {
+        match (self.solver, self.theory) {
+            (CliSolverKind::Cvc5, CliTheory::Ff) => Ok(Engine::Cvc5Ff),
+            (CliSolverKind::Cvc5, CliTheory::Nia) => Ok(Engine::Cvc5Nia),
+            (CliSolverKind::Z3, CliTheory::Nia) => Ok(Engine::Z3Nia),
+            // Keep the existing CLI diagnostic even though no adapter is created.
+            (CliSolverKind::Z3, CliTheory::Ff) => color_eyre::eyre::bail!(
+                "invalid Picus solver/theory combination: z3 does not support finite field theory (QF_FF). Use --theory nia, or switch to --solver cvc5."
+            ),
         }
     }
 }
@@ -298,15 +303,6 @@ impl CliSolverKind {
         match self {
             CliSolverKind::Cvc5 => "cvc5",
             CliSolverKind::Z3 => "z3",
-        }
-    }
-}
-
-impl From<CliTheory> for Theory {
-    fn from(value: CliTheory) -> Self {
-        match value {
-            CliTheory::Ff => Theory::Ff,
-            CliTheory::Nia => Theory::Nia,
         }
     }
 }

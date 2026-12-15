@@ -1,24 +1,25 @@
 #![forbid(unsafe_code)]
 
-//! Detect non-determinism in Noir ACIR circuits.
+//! Formal determinism analysis for Noir ACIR circuits.
 //!
-//! - `translate` + `solver` + `refine`: the static path. ACIR is translated to
-//!   Picus IR and a self-composition query decides whether a target can take
-//!   two values (see `docs/SOUNDNESS.md`).
+//! - `translate`: ACIR to the constraints in `model`.
+//! - `analysis`: target and refinement policy, independent of solver libraries.
+//! - `backend`: adapters for Picus and isolated cvc5 windows.
 //! - `certify` + `concrete`: independent validation against ACIR.
 //! - `scan`: CLI orchestration and isolated workers.
 
+mod analysis;
 mod artifact;
+mod backend;
 mod certify;
 mod cli;
 mod concrete;
 mod debug_info;
 mod field;
+mod model;
 mod positive_replay;
-mod refine;
 mod report;
 mod scan;
-mod solver;
 mod targets;
 mod translate;
 
@@ -48,6 +49,6 @@ pub fn run() -> Result<()> {
         } => positive_replay::batch::run(jobs, rounds, measure),
         Command::ScanTarget(args) => scan::scan_one_target(args),
         Command::RefineCircuit(args) => scan::refine_one_circuit(args),
-        Command::SolveWindow => refine::solve_window(),
+        Command::SolveWindow => backend::solve_window(),
     }
 }

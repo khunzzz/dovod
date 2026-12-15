@@ -3,10 +3,10 @@
 
 use std::collections::BTreeSet;
 
+use crate::model::{Constraint, Term};
 use acir::{FieldElement, circuit::opcodes::BlackBoxFuncCall};
 use num_bigint::BigUint;
 use num_traits::One;
-use picus_smt::query::{IRConstraint, IRTerm};
 
 use super::ir::{neg_mod_coeff, picus_wire, var_name};
 
@@ -51,7 +51,7 @@ pub(super) fn is_functional_black_box(black_box: &BlackBoxFuncCall<FieldElement>
 pub(super) fn determinism_constraint_group(
     black_box: &BlackBoxFuncCall<FieldElement>,
     input_indices: &BTreeSet<usize>,
-) -> Option<(Vec<usize>, Vec<IRConstraint>)> {
+) -> Option<(Vec<usize>, Vec<Constraint>)> {
     if !is_functional_black_box(black_box) {
         return None;
     }
@@ -101,7 +101,7 @@ pub(super) fn call_determinism_group(
     input_wires: Vec<usize>,
     output_wires: Vec<usize>,
     input_indices: &BTreeSet<usize>,
-) -> Option<(Vec<usize>, Vec<IRConstraint>)> {
+) -> Option<(Vec<usize>, Vec<Constraint>)> {
     if output_wires.is_empty() {
         return None;
     }
@@ -127,13 +127,13 @@ fn determinism_constraint(
     output: usize,
     inputs: &[usize],
     input_indices: &BTreeSet<usize>,
-) -> IRConstraint {
-    let mut disjuncts = vec![IRConstraint::Linear(vec![
-        IRTerm {
+) -> Constraint {
+    let mut disjuncts = vec![Constraint::Linear(vec![
+        Term {
             coeff: BigUint::one(),
             var: var_name(output, false, input_indices),
         },
-        IRTerm {
+        Term {
             coeff: neg_mod_coeff(&BigUint::one()),
             var: var_name(output, true, input_indices),
         },
@@ -143,9 +143,9 @@ fn determinism_constraint(
         let original = var_name(input, false, input_indices);
         let alternative = var_name(input, true, input_indices);
         if original != alternative {
-            disjuncts.push(IRConstraint::VarNeq(original, alternative));
+            disjuncts.push(Constraint::VarNeq(original, alternative));
         }
     }
 
-    IRConstraint::Or(disjuncts)
+    Constraint::Or(disjuncts)
 }

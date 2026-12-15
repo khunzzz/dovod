@@ -1,9 +1,9 @@
-//! Differential / metamorphic tests for the ACIR -> Picus IR translation.
+//! Differential / metamorphic tests for the ACIR -> DOVOD constraints.
 //!
 //! The unit tests in `mod tests` assert the *shape* of the emitted IR
 //! (constraint kind, wires, coefficients). These tests instead validate the
 //! *solution set*: they evaluate the generated constraints against concrete
-//! assignments and assert that the set of assignments the Picus IR accepts
+//! assignments and assert that the set of assignments the DOVOD IR accepts
 //! matches the semantics of the original ACIR opcode, exhaustively over a
 //! small domain.
 //!
@@ -17,6 +17,7 @@
 
 use std::collections::HashMap;
 
+use crate::model::{Constraint, ProductTerm, Term};
 use acir::{
     AcirField, FieldElement,
     circuit::{
@@ -28,7 +29,6 @@ use acir::{
 };
 use num_bigint::BigUint;
 use num_traits::Zero;
-use picus_smt::query::{IRConstraint, IRProductTerm, IRTerm};
 
 use super::{FixedMode, ModelOptions, build_model, picus_wire};
 
@@ -69,7 +69,7 @@ fn var<'a>(assignment: &'a Assignment, name: &str) -> &'a BigUint {
         .unwrap_or_else(|| panic!("assignment is missing variable {name}"))
 }
 
-fn linear_sum(terms: &[IRTerm], assignment: &Assignment, modulus: &BigUint) -> BigUint {
+fn linear_sum(terms: &[Term], assignment: &Assignment, modulus: &BigUint) -> BigUint {
     let mut acc = BigUint::zero();
     for term in terms {
         acc = (acc + &term.coeff * var(assignment, &term.var)) % modulus;
@@ -77,7 +77,7 @@ fn linear_sum(terms: &[IRTerm], assignment: &Assignment, modulus: &BigUint) -> B
     acc
 }
 
-fn product_sum(terms: &[IRProductTerm], assignment: &Assignment, modulus: &BigUint) -> BigUint {
+fn product_sum(terms: &[ProductTerm], assignment: &Assignment, modulus: &BigUint) -> BigUint {
     let mut acc = BigUint::zero();
     for term in terms {
         let contribution =
@@ -93,26 +93,26 @@ fn product_sum(terms: &[IRProductTerm], assignment: &Assignment, modulus: &BigUi
 /// disjunct holds; `VarNeq(a, b)` holds iff the two variables differ;
 /// `VarEq(v, c)` iff `v == c`. The determinism abstraction emits `Or` /
 /// `VarNeq`; the other variants round out the evaluator.
-fn constraint_holds(constraint: &IRConstraint, assignment: &Assignment, modulus: &BigUint) -> bool {
+fn constraint_holds(constraint: &Constraint, assignment: &Assignment, modulus: &BigUint) -> bool {
     match constraint {
-        IRConstraint::Linear(terms) => linear_sum(terms, assignment, modulus).is_zero(),
-        IRConstraint::NonLinear {
+        Constraint::Linear(terms) => linear_sum(terms, assignment, modulus).is_zero(),
+        Constraint::NonLinear {
             lhs_terms,
             rhs_terms,
         } => {
             product_sum(lhs_terms, assignment, modulus)
                 == linear_sum(rhs_terms, assignment, modulus)
         }
-        IRConstraint::Or(subs) => subs
+        Constraint::Or(subs) => subs
             .iter()
             .any(|sub| constraint_holds(sub, assignment, modulus)),
-        IRConstraint::VarNeq(a, b) => var(assignment, a) != var(assignment, b),
-        IRConstraint::VarEq(name, value) => var(assignment, name) == value,
+        Constraint::VarNeq(a, b) => var(assignment, a) != var(assignment, b),
+        Constraint::VarEq(name, value) => var(assignment, name) == value,
     }
 }
 
 /// True iff every constraint in the first ("x") copy holds for `assignment`.
-fn orig_holds(constraints: &[IRConstraint], assignment: &Assignment, modulus: &BigUint) -> bool {
+fn orig_holds(constraints: &[Constraint], assignment: &Assignment, modulus: &BigUint) -> bool {
     constraints
         .iter()
         .all(|constraint| constraint_holds(constraint, assignment, modulus))

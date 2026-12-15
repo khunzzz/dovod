@@ -7,6 +7,11 @@ use num_bigint::BigUint;
 
 use crate::certify::WitnessValues;
 
+/// Convert through bytes: ACIR and DOVOD use different `num-bigint` versions.
+pub(crate) fn field_modulus() -> BigUint {
+    BigUint::from_bytes_be(&FieldElement::modulus().to_bytes_be())
+}
+
 /// The canonical residue in `[0, p)` as an integer.
 pub(crate) fn to_biguint(value: FieldElement) -> BigUint {
     BigUint::from_bytes_be(&value.to_be_bytes())

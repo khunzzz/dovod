@@ -19,18 +19,10 @@
 //! outputs are determined the values downstream of it fall to plain
 //! propagation.
 
-use acir::native_types::Witness;
-use picus_smt::{
-    SolverKind, Theory, backends::SolverResult, create_backend, query::UniquenessQuery,
-};
-
-mod window;
-
-pub(crate) use window::serve_one as solve_window;
-
 use crate::{
-    solver::SolverOptions,
-    translate::{AcirPicusModel, field_modulus, target_signal},
+    backend::Backend,
+    model::Answer,
+    translate::{AcirModel, target_signal},
 };
 
 #[derive(Debug, Default)]
@@ -60,8 +52,8 @@ const MAX_WINDOW_CONSTRAINTS: usize = 64;
 /// A sweep that proved something is repeated, because a newly determined wire
 /// shrinks every later window; a sweep that proved nothing ends the pass.
 pub(crate) fn refine(
-    model: &mut AcirPicusModel,
-    options: &SolverOptions,
+    model: &mut AcirModel,
+    backend: &dyn Backend,
     radii: &[usize],
     timeout_ms: u64,
     budget_ms: u64,
@@ -89,7 +81,10 @@ pub(crate) fn refine(
                     witness.witness_index(),
                     query.orig.len()
                 );
-                if !is_unique(model, witness, query, options, timeout_ms) {
+                // Local relaxation: only a clean UNSAT is conclusive. An error,
+                // SAT or unknown leaves the signal unchanged.
+                let query = model.query(witness, query);
+                if !matches!(backend.solve(query, timeout_ms), Ok(Answer::Unsat)) {
                     continue;
                 }
                 model.mark_determined(target_signal(witness));
@@ -103,48 +98,4 @@ pub(crate) fn refine(
             return stats;
         }
     }
-}
-
-fn is_unique(
-    model: &AcirPicusModel,
-    witness: Witness,
-    query: crate::translate::SlicedQuery,
-    options: &SolverOptions,
-    timeout_ms: u64,
-) -> bool {
-    // The native path: cvc5 on just this window, with the split field engine,
-    // in a child process with a hard deadline.
-    if matches!(
-        (options.solver, options.theory),
-        (SolverKind::Cvc5, Theory::Ff)
-    ) {
-        return window::is_unique_isolated(
-            &window::Window {
-                prime: &field_modulus(),
-                orig: &query.orig,
-                alt: &query.alt,
-                known: &model.fixed_known_signals,
-                target: target_signal(witness),
-            },
-            timeout_ms,
-        );
-    }
-
-    let query = UniquenessQuery {
-        prime: field_modulus(),
-        n_wires: model.n_wires,
-        input_indices: model.input_indices.iter().copied().collect(),
-        orig_constraints: query.orig,
-        alt_constraints: query.alt,
-        constants: Vec::new(),
-        known_signals: model.fixed_known_signals.iter().copied().collect(),
-        target_signal: target_signal(witness),
-    };
-
-    let Ok(Some(mut backend)) = create_backend(options.solver, options.theory) else {
-        return false;
-    };
-    // Anything other than a clean `UNSAT` — including a solver error — leaves
-    // the wire undetermined, which is the safe direction.
-    matches!(backend.solve(&query, timeout_ms), Ok(SolverResult::Unsat))
 }

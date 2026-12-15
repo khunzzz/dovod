@@ -25,23 +25,44 @@
 use std::collections::{BTreeSet, HashMap};
 
 use num_bigint::BigUint;
-use picus_smt::query::{IRConstraint, IRProductTerm, IRTerm};
 use serde::{Deserialize, Serialize};
+
+use crate::model::{Answer, Constraint, ProductTerm, Query, Term};
+
+pub(super) struct Isolated;
+
+impl super::Backend for Isolated {
+    fn solve(&self, query: Query<'_>, timeout_ms: u64) -> color_eyre::eyre::Result<Answer> {
+        let window = Window {
+            prime: &crate::field::field_modulus(),
+            orig: &query.orig,
+            alt: &query.alt,
+            known: query.known,
+            target: query.target,
+        };
+        // This worker returns no assignment. Only a proof of uniqueness is usable.
+        Ok(if is_unique_isolated(&window, timeout_ms) {
+            Answer::Unsat
+        } else {
+            Answer::Unknown
+        })
+    }
+}
 
 /// Everything a window query needs. Variable names follow `var_name`: `x{n}`
 /// for the first copy and for shared wires, `y{n}` for the second copy.
-pub(super) struct Window<'a> {
-    pub(super) prime: &'a BigUint,
-    pub(super) orig: &'a [IRConstraint],
-    pub(super) alt: &'a [IRConstraint],
-    pub(super) known: &'a BTreeSet<usize>,
-    pub(super) target: usize,
+struct Window<'a> {
+    prime: &'a BigUint,
+    orig: &'a [Constraint],
+    alt: &'a [Constraint],
+    known: &'a BTreeSet<usize>,
+    target: usize,
 }
 
 /// Solve `window` in a child process with a hard deadline. `true` only on a
 /// clean `UNSAT`; a `SAT`, a give-up, a crash and a kill all leave the wire
 /// undetermined, which is the safe direction.
-pub(super) fn is_unique_isolated(window: &Window, timeout_ms: u64) -> bool {
+fn is_unique_isolated(window: &Window, timeout_ms: u64) -> bool {
     use std::io::{Read, Write};
     use std::process::{Command, Stdio};
 
@@ -122,7 +143,7 @@ pub(crate) fn serve_one() -> color_eyre::eyre::Result<()> {
     let known = request.known.into_iter().collect();
     let verdict = is_unique(
         &Window {
-            prime: &crate::translate::field_modulus(),
+            prime: &crate::field::field_modulus(),
             orig: &orig,
             alt: &alt,
             known: &known,
@@ -150,7 +171,7 @@ struct Request {
     timeout_ms: u64,
 }
 
-/// `IRConstraint` on the wire; coefficients as decimal strings.
+/// `Constraint` on the wire; coefficients as decimal strings.
 #[derive(Serialize, Deserialize)]
 enum Encoded {
     Linear(Vec<(String, String)>),
@@ -160,17 +181,17 @@ enum Encoded {
     VarNeq(String, String),
 }
 
-impl From<&IRConstraint> for Encoded {
-    fn from(constraint: &IRConstraint) -> Self {
-        let linear = |terms: &[IRTerm]| {
+impl From<&Constraint> for Encoded {
+    fn from(constraint: &Constraint) -> Self {
+        let linear = |terms: &[Term]| {
             terms
                 .iter()
                 .map(|term| (term.coeff.to_string(), term.var.clone()))
                 .collect()
         };
         match constraint {
-            IRConstraint::Linear(terms) => Encoded::Linear(linear(terms)),
-            IRConstraint::NonLinear {
+            Constraint::Linear(terms) => Encoded::Linear(linear(terms)),
+            Constraint::NonLinear {
                 lhs_terms,
                 rhs_terms,
             } => Encoded::NonLinear(
@@ -186,21 +207,21 @@ impl From<&IRConstraint> for Encoded {
                     .collect(),
                 linear(rhs_terms),
             ),
-            IRConstraint::Or(subs) => Encoded::Or(subs.iter().map(Encoded::from).collect()),
-            IRConstraint::VarEq(var, value) => Encoded::VarEq(var.clone(), value.to_string()),
-            IRConstraint::VarNeq(a, b) => Encoded::VarNeq(a.clone(), b.clone()),
+            Constraint::Or(subs) => Encoded::Or(subs.iter().map(Encoded::from).collect()),
+            Constraint::VarEq(var, value) => Encoded::VarEq(var.clone(), value.to_string()),
+            Constraint::VarNeq(a, b) => Encoded::VarNeq(a.clone(), b.clone()),
         }
     }
 }
 
 impl Encoded {
-    fn decode(&self) -> Option<IRConstraint> {
+    fn decode(&self) -> Option<Constraint> {
         let number = |text: &str| text.parse::<BigUint>().ok();
         let linear = |terms: &[(String, String)]| {
             terms
                 .iter()
                 .map(|(coeff, var)| {
-                    Some(IRTerm {
+                    Some(Term {
                         coeff: number(coeff)?,
                         var: var.clone(),
                     })
@@ -208,12 +229,12 @@ impl Encoded {
                 .collect::<Option<Vec<_>>>()
         };
         Some(match self {
-            Encoded::Linear(terms) => IRConstraint::Linear(linear(terms)?),
-            Encoded::NonLinear(lhs, rhs) => IRConstraint::NonLinear {
+            Encoded::Linear(terms) => Constraint::Linear(linear(terms)?),
+            Encoded::NonLinear(lhs, rhs) => Constraint::NonLinear {
                 lhs_terms: lhs
                     .iter()
                     .map(|(coeff, a, b)| {
-                        Some(IRProductTerm {
+                        Some(ProductTerm {
                             coeff: number(coeff)?,
                             var_a: a.clone(),
                             var_b: b.clone(),
@@ -223,10 +244,10 @@ impl Encoded {
                 rhs_terms: linear(rhs)?,
             },
             Encoded::Or(subs) => {
-                IRConstraint::Or(subs.iter().map(Encoded::decode).collect::<Option<_>>()?)
+                Constraint::Or(subs.iter().map(Encoded::decode).collect::<Option<_>>()?)
             }
-            Encoded::VarEq(var, value) => IRConstraint::VarEq(var.clone(), number(value)?),
-            Encoded::VarNeq(a, b) => IRConstraint::VarNeq(a.clone(), b.clone()),
+            Encoded::VarEq(var, value) => Constraint::VarEq(var.clone(), number(value)?),
+            Encoded::VarNeq(a, b) => Constraint::VarNeq(a.clone(), b.clone()),
         })
     }
 }
@@ -287,10 +308,10 @@ fn is_unique(window: &Window, timeout_ms: u64) -> Option<bool> {
     }
 }
 
-fn collect_names(constraint: &IRConstraint, names: &mut BTreeSet<String>) {
+fn collect_names(constraint: &Constraint, names: &mut BTreeSet<String>) {
     match constraint {
-        IRConstraint::Linear(terms) => names.extend(terms.iter().map(|term| term.var.clone())),
-        IRConstraint::NonLinear {
+        Constraint::Linear(terms) => names.extend(terms.iter().map(|term| term.var.clone())),
+        Constraint::NonLinear {
             lhs_terms,
             rhs_terms,
         } => {
@@ -300,15 +321,15 @@ fn collect_names(constraint: &IRConstraint, names: &mut BTreeSet<String>) {
             }
             names.extend(rhs_terms.iter().map(|term| term.var.clone()));
         }
-        IRConstraint::Or(subs) => {
+        Constraint::Or(subs) => {
             for sub in subs {
                 collect_names(sub, names);
             }
         }
-        IRConstraint::VarEq(var, _) => {
+        Constraint::VarEq(var, _) => {
             names.insert(var.clone());
         }
-        IRConstraint::VarNeq(a, b) => {
+        Constraint::VarNeq(a, b) => {
             names.insert(a.clone());
             names.insert(b.clone());
         }
@@ -320,7 +341,7 @@ fn build<'tm>(
     tm: &'tm cvc5_ff::TermManager,
     field: &cvc5_ff::Sort<'tm>,
     vars: &HashMap<String, cvc5_ff::Term<'tm>>,
-    constraint: &IRConstraint,
+    constraint: &Constraint,
 ) -> Option<cvc5_ff::Term<'tm>> {
     let element = |value: &BigUint| tm.mk_ff_elem(&value.to_string(), field.clone(), 10);
     let sum = |parts: Vec<cvc5_ff::Term<'tm>>| match parts.len() {
@@ -328,7 +349,7 @@ fn build<'tm>(
         1 => parts.into_iter().next().expect("one part"),
         _ => tm.mk_term(cvc5_ff::Kind::FiniteFieldAdd, &parts),
     };
-    let linear = |terms: &[IRTerm]| -> Vec<cvc5_ff::Term<'tm>> {
+    let linear = |terms: &[Term]| -> Vec<cvc5_ff::Term<'tm>> {
         terms
             .iter()
             .map(|term| {
@@ -341,10 +362,10 @@ fn build<'tm>(
     };
     let zero = || tm.mk_ff_elem("0", field.clone(), 10);
     match constraint {
-        IRConstraint::Linear(terms) => {
+        Constraint::Linear(terms) => {
             Some(tm.mk_term(cvc5_ff::Kind::Equal, &[sum(linear(terms)), zero()]))
         }
-        IRConstraint::NonLinear {
+        Constraint::NonLinear {
             lhs_terms,
             rhs_terms,
         } => {
@@ -363,7 +384,7 @@ fn build<'tm>(
                 .collect();
             Some(tm.mk_term(cvc5_ff::Kind::Equal, &[sum(lhs), sum(linear(rhs_terms))]))
         }
-        IRConstraint::Or(subs) => {
+        Constraint::Or(subs) => {
             let terms: Vec<_> = subs
                 .iter()
                 .filter_map(|sub| build(tm, field, vars, sub))
@@ -374,10 +395,10 @@ fn build<'tm>(
                 _ => Some(tm.mk_term(cvc5_ff::Kind::Or, &terms)),
             }
         }
-        IRConstraint::VarEq(var, value) => {
+        Constraint::VarEq(var, value) => {
             Some(tm.mk_term(cvc5_ff::Kind::Equal, &[vars[var].clone(), element(value)]))
         }
-        IRConstraint::VarNeq(a, b) => {
+        Constraint::VarNeq(a, b) => {
             let same = tm.mk_term(cvc5_ff::Kind::Equal, &[vars[a].clone(), vars[b].clone()]);
             Some(tm.mk_term(cvc5_ff::Kind::Not, &[same]))
         }
@@ -388,22 +409,23 @@ fn build<'tm>(
 mod tests {
     use super::*;
 
-    fn term(coeff: BigUint, var: &str) -> IRTerm {
-        IRTerm {
+    fn term(coeff: BigUint, var: &str) -> Term {
+        Term {
             coeff,
             var: var.to_string(),
         }
     }
 
-    fn solve(orig: Vec<IRConstraint>, alt: Vec<IRConstraint>) -> Option<bool> {
+    fn solve(orig: Vec<Constraint>, alt: Vec<Constraint>) -> Option<bool> {
         // cvc5's finite-field engine (CoCoA) keeps global state and crashes
         // when two solvers run in one process at once. Production never does
         // that — each window gets its own process — but the test harness
         // runs tests on parallel threads.
-        static CVC5: std::sync::Mutex<()> = std::sync::Mutex::new(());
-        let _guard = CVC5.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let _guard = crate::backend::CVC5
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         // Encode and decode on the way, as the child process would.
-        let roundtrip = |constraints: &[IRConstraint]| {
+        let roundtrip = |constraints: &[Constraint]| {
             constraints
                 .iter()
                 .map(|constraint| {
@@ -415,7 +437,7 @@ mod tests {
                 })
                 .collect::<Vec<_>>()
         };
-        let prime = crate::translate::field_modulus();
+        let prime = crate::field::field_modulus();
         is_unique(
             &Window {
                 prime: &prime,
@@ -431,9 +453,9 @@ mod tests {
     // w2 = 3 * w1 with w1 shared: unique.
     #[test]
     fn a_linear_function_of_a_shared_wire_is_unique() {
-        let minus_three = crate::translate::field_modulus() - BigUint::from(3u8);
+        let minus_three = crate::field::field_modulus() - BigUint::from(3u8);
         let copy = |own: &str| {
-            IRConstraint::Linear(vec![
+            Constraint::Linear(vec![
                 term(BigUint::from(1u8), own),
                 term(minus_three.clone(), "x1"),
             ])
@@ -444,8 +466,8 @@ mod tests {
     // w2 * w2 = w1: both square roots satisfy it, so not unique.
     #[test]
     fn a_square_root_is_not_unique() {
-        let copy = |own: &str| IRConstraint::NonLinear {
-            lhs_terms: vec![IRProductTerm {
+        let copy = |own: &str| Constraint::NonLinear {
+            lhs_terms: vec![ProductTerm {
                 coeff: BigUint::from(1u8),
                 var_a: own.to_string(),
                 var_b: own.to_string(),

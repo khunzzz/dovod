@@ -4,10 +4,10 @@
 
 use std::collections::BTreeSet;
 
+use crate::model::{Constraint, Term};
 use acir::{AcirField, FieldElement, circuit::opcodes::FunctionInput};
 use num_bigint::BigUint;
 use num_traits::One;
-use picus_smt::query::{IRConstraint, IRTerm};
 
 use super::ir::{
     boolean_wire_constraint, constant_fits_in_bits, neg_mod_coeff, picus_wire, var_name,
@@ -47,7 +47,7 @@ pub(super) fn range_constraints(
     aux_wires: &[usize],
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> Result<Vec<IRConstraint>, String> {
+) -> Result<Vec<Constraint>, String> {
     match input {
         FunctionInput::Constant(value) => {
             if constant_fits_in_bits(value, num_bits) {
@@ -60,7 +60,7 @@ pub(super) fn range_constraints(
         }
         FunctionInput::Witness(_) if num_bits >= FieldElement::max_num_bits() => Ok(Vec::new()),
         FunctionInput::Witness(witness) if num_bits == 0 => {
-            Ok(vec![IRConstraint::Linear(vec![IRTerm {
+            Ok(vec![Constraint::Linear(vec![Term {
                 coeff: BigUint::one(),
                 var: var_name(picus_wire(witness), is_alt, input_indices),
             }])])
@@ -85,19 +85,19 @@ pub(super) fn range_constraints(
                 constraints.push(boolean_wire_constraint(wire, is_alt, input_indices));
             }
 
-            let mut linear_terms = vec![IRTerm {
+            let mut linear_terms = vec![Term {
                 coeff: BigUint::one(),
                 var: var_name(picus_wire(witness), is_alt, input_indices),
             }];
             let mut power_of_two = BigUint::one();
             for &wire in aux_wires {
-                linear_terms.push(IRTerm {
+                linear_terms.push(Term {
                     coeff: neg_mod_coeff(&power_of_two),
                     var: var_name(wire, is_alt, input_indices),
                 });
                 power_of_two <<= 1usize;
             }
-            constraints.push(IRConstraint::Linear(linear_terms));
+            constraints.push(Constraint::Linear(linear_terms));
 
             Ok(constraints)
         }

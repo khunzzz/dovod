@@ -90,6 +90,7 @@ SMT-провода; `classification` даёт общий вывод по выб�
 ## Где что лежит
 
 - [Основной механизм](docs/ARCHITECTURE.md) — `scan` и [учебные примеры](examples/README.md).
+- [Карта модулей Rust](docs/ARCHITECTURE.md#карта-модулей) · [Интерфейс решателей и схема адаптеров](docs/research/MERMAID.md).
 - [Эксперименты](experiments/) — [подготовка данных и оценка `scan`](docs/research/README.md#воспроизведение-эксперимента).
 - [Исследования RND-001–039](research_lab/README.md) — постановка задачи, доказательства и результаты экспериментов.
 - [Итоговый отчёт третьего этапа](research_lab/stage3/REPORT.md) · [Данные и воспроизведение](research_lab/stage3/README.md). Команды `proof-dag --jobs 2` и `proof-batch --jobs 2` проверяют встроенные положительные примеры. Это не новые режимы решателя.

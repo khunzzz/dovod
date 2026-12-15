@@ -2,6 +2,7 @@
 //! emitted for each supported opcode, plus the fixed-known and
 //! unsupported-blocking model queries.
 
+use crate::model::Constraint;
 use acir::{
     AcirField, FieldElement,
     circuit::{
@@ -11,7 +12,6 @@ use acir::{
     native_types::{Expression, Witness},
 };
 use num_bigint::BigUint;
-use picus_smt::query::IRConstraint;
 
 use super::{FixedMode, ModelOptions, build_model, expr::expression_to_ir, picus_wire};
 
@@ -36,7 +36,7 @@ fn linear_assert_zero_encodes_constant_on_synthetic_wire() {
     let input_indices = [0].into_iter().collect();
     let constraint = expression_to_ir(&expression, false, &input_indices).unwrap();
 
-    let IRConstraint::Linear(terms) = constraint else {
+    let Constraint::Linear(terms) = constraint else {
         panic!("expected linear constraint");
     };
     assert_eq!(terms.len(), 2);
@@ -55,7 +55,7 @@ fn nonlinear_assert_zero_moves_linear_terms_to_rhs() {
     let input_indices = [0].into_iter().collect();
     let constraint = expression_to_ir(&expression, false, &input_indices).unwrap();
 
-    let IRConstraint::NonLinear {
+    let Constraint::NonLinear {
         lhs_terms,
         rhs_terms,
     } = constraint
@@ -394,7 +394,7 @@ fn range_allocates_bit_decomposition_constraints() {
     assert_eq!(model.alt_constraints.len(), 4);
 
     for (index, constraint) in model.orig_constraints.iter().take(3).enumerate() {
-        let IRConstraint::NonLinear {
+        let Constraint::NonLinear {
             lhs_terms,
             rhs_terms,
         } = constraint
@@ -407,7 +407,7 @@ fn range_allocates_bit_decomposition_constraints() {
         assert_eq!(rhs_terms[0].var, bit_var);
     }
 
-    let IRConstraint::Linear(terms) = &model.orig_constraints[3] else {
+    let Constraint::Linear(terms) = &model.orig_constraints[3] else {
         panic!("expected range sum constraint");
     };
     let modulus = super::field_modulus();
@@ -444,7 +444,7 @@ fn range_zero_constrains_witness_to_zero() {
     assert!(model.unsupported_reasons.is_empty());
     assert_eq!(model.orig_constraints.len(), 1);
 
-    let IRConstraint::Linear(terms) = &model.orig_constraints[0] else {
+    let Constraint::Linear(terms) = &model.orig_constraints[0] else {
         panic!("expected zero constraint");
     };
     assert_eq!(terms.len(), 1);
@@ -605,7 +605,7 @@ fn bitwise_and_allocates_bit_decomposition_constraints() {
     assert_eq!(model.orig_constraints.len(), 11);
     assert_eq!(model.alt_constraints.len(), 11);
 
-    let IRConstraint::NonLinear {
+    let Constraint::NonLinear {
         lhs_terms,
         rhs_terms,
     } = &model.orig_constraints[9]
@@ -618,7 +618,7 @@ fn bitwise_and_allocates_bit_decomposition_constraints() {
     assert_eq!(rhs_terms[0].coeff, BigUint::from(1u32));
     assert_eq!(rhs_terms[0].var, "x8");
 
-    let IRConstraint::NonLinear {
+    let Constraint::NonLinear {
         lhs_terms,
         rhs_terms,
     } = &model.orig_constraints[10]
@@ -656,7 +656,7 @@ fn bitwise_xor_with_constant_uses_linear_bit_relations() {
     assert_eq!(model.alt_constraints.len(), 8);
 
     let modulus = super::field_modulus();
-    let IRConstraint::Linear(terms) = &model.orig_constraints[6] else {
+    let Constraint::Linear(terms) = &model.orig_constraints[6] else {
         panic!("expected first XOR bit relation");
     };
     assert_eq!(terms.len(), 3);
@@ -667,7 +667,7 @@ fn bitwise_xor_with_constant_uses_linear_bit_relations() {
     assert_eq!(terms[2].coeff, &modulus - BigUint::from(1u32));
     assert_eq!(terms[2].var, "x0");
 
-    let IRConstraint::Linear(terms) = &model.orig_constraints[7] else {
+    let Constraint::Linear(terms) = &model.orig_constraints[7] else {
         panic!("expected second XOR bit relation");
     };
     assert_eq!(terms.len(), 2);
@@ -804,10 +804,10 @@ fn indexed_local_window_matches_the_full_rescan() {
     use std::collections::BTreeSet;
 
     fn reference(
-        model: &super::AcirPicusModel,
+        model: &super::AcirModel,
         target: Witness,
         radius: usize,
-    ) -> (Vec<IRConstraint>, Vec<IRConstraint>) {
+    ) -> (Vec<Constraint>, Vec<Constraint>) {
         let signal = super::target_signal(target);
         let mut cut = BTreeSet::new();
         cut.insert(0);
@@ -857,9 +857,9 @@ fn indexed_local_window_matches_the_full_rescan() {
         }
         for wire in pinned {
             let value = &model.constant_signals[&wire];
-            orig.push(IRConstraint::VarEq(format!("x{wire}"), value.clone()));
+            orig.push(Constraint::VarEq(format!("x{wire}"), value.clone()));
             if !model.input_indices.contains(&wire) {
-                alt.push(IRConstraint::VarEq(format!("y{wire}"), value.clone()));
+                alt.push(Constraint::VarEq(format!("y{wire}"), value.clone()));
             }
         }
         (orig, alt)

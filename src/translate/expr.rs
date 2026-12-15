@@ -1,11 +1,11 @@
-//! Translation of `AssertZero` expressions (linear and nonlinear) into Picus
+//! Translation of `AssertZero` expressions (linear and nonlinear) into DOVOD
 //! IR constraints.
 
 use std::collections::BTreeSet;
 
+use crate::model::{Constraint, ProductTerm, Term};
 use acir::{FieldElement, native_types::Expression};
 use num_traits::Zero;
-use picus_smt::query::{IRConstraint, IRProductTerm, IRTerm};
 
 use super::ir::{field_to_biguint, picus_wire, var_name};
 
@@ -13,10 +13,10 @@ pub(super) fn expression_to_ir(
     expression: &Expression<FieldElement>,
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
-) -> Option<IRConstraint> {
+) -> Option<Constraint> {
     if expression.mul_terms.is_empty() {
         let terms = expression_linear_terms(expression, is_alt, input_indices, false);
-        return (!terms.is_empty()).then_some(IRConstraint::Linear(terms));
+        return (!terms.is_empty()).then_some(Constraint::Linear(terms));
     }
 
     let lhs_terms = expression
@@ -24,7 +24,7 @@ pub(super) fn expression_to_ir(
         .iter()
         .filter_map(|(coefficient, lhs, rhs)| {
             let coeff = field_to_biguint(*coefficient);
-            (!coeff.is_zero()).then(|| IRProductTerm {
+            (!coeff.is_zero()).then(|| ProductTerm {
                 coeff,
                 var_a: var_name(picus_wire(*lhs), is_alt, input_indices),
                 var_b: var_name(picus_wire(*rhs), is_alt, input_indices),
@@ -34,11 +34,11 @@ pub(super) fn expression_to_ir(
 
     if lhs_terms.is_empty() {
         let terms = expression_linear_terms(expression, is_alt, input_indices, false);
-        return (!terms.is_empty()).then_some(IRConstraint::Linear(terms));
+        return (!terms.is_empty()).then_some(Constraint::Linear(terms));
     }
 
     let rhs_terms = expression_linear_terms(expression, is_alt, input_indices, true);
-    Some(IRConstraint::NonLinear {
+    Some(Constraint::NonLinear {
         lhs_terms,
         rhs_terms,
     })
@@ -49,7 +49,7 @@ fn expression_linear_terms(
     is_alt: bool,
     input_indices: &BTreeSet<usize>,
     negate: bool,
-) -> Vec<IRTerm> {
+) -> Vec<Term> {
     let mut terms = Vec::new();
     for (coefficient, witness) in &expression.linear_combinations {
         push_linear_term(
@@ -66,7 +66,7 @@ fn expression_linear_terms(
 }
 
 fn push_linear_term(
-    terms: &mut Vec<IRTerm>,
+    terms: &mut Vec<Term>,
     coefficient: FieldElement,
     wire: usize,
     is_alt: bool,
@@ -78,7 +78,7 @@ fn push_linear_term(
     if coeff.is_zero() {
         return;
     }
-    terms.push(IRTerm {
+    terms.push(Term {
         coeff,
         var: var_name(wire, is_alt, input_indices),
     });
