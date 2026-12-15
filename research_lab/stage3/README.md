@@ -13,7 +13,7 @@
 python3 -IB research_lab/stage3/replay.py --only-files
 # Проверить конкретные работы
 python3 -IB research_lab/stage3/replay.py 14 15 28
-# Выполнить автономные проверки всех работ 007–035
+# Выполнить автономные проверки всех работ 007–036
 python3 -IB research_lab/stage3/replay.py
 ```
 
@@ -65,6 +65,7 @@ target/release/noir-determinism proof-batch --jobs 2
 | [RND-033](../RND-033/FINAL_REPORT.md) | Сводная оценка: по программам и по координатам | [Вывод](../RND-033/MATH.md) · [Раздел НИР](../RND-033/NIR_SECTION.md) |
 | [RND-034](../RND-034/FINAL_REPORT.md) | Равенство локальных функций на 526 позициях | [Вывод](../RND-034/MATH.md) · [Раздел НИР](../RND-034/NIR_SECTION.md) |
 | [RND-035](../RND-035/FINAL_REPORT.md) | Расхождения компилятора и полнота сравнения | [Вывод](../RND-035/MATH.md) · [Раздел НИР](../RND-035/NIR_SECTION.md) |
+| [RND-036](../RND-036/FINAL_REPORT.md) | Предупреждение, постоянство и однозначность | [Вывод](../RND-036/MATH.md) · [Раздел НИР](../RND-036/NIR_SECTION.md) |
 
 ## Публичная редакция
 

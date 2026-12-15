@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/compiler/noirc_evaluator/src/acir/mod.rs",
+    "title": "Noir, 9cdc608, compiler/noirc_evaluator/src/acir/mod.rs, строки 686–706.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "has_constant_return |= self.acir_context.is_constant(&acir_var);",
+        "added": "2026-12-15"
+      },
+      {
+        "text": "if has_constant_return && !dfg.allow_constant_return",
+        "added": "2026-12-15"
+      }
+    ],
+    "sha256": "dec16501416fa6b56aebd3ad6a169afb709d8fd84266857664e2c30ea7caf5a0",
+    "file": "acir.rs"
+  },
+  {
+    "id": 2,
+    "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/tooling/noirc_artifacts/src/ssa.rs",
+    "title": "Noir, 9cdc608, tooling/noirc_artifacts/src/ssa.rs, строки 11–14.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "Return variable contains a constant value",
+        "added": "2026-12-15"
+      }
+    ],
+    "sha256": "44d117a982caef6dc53dfcf8ca64d6076369c0bae797aa2dff503a4db1288f0a",
+    "file": "ssa.rs"
+  }
+]
