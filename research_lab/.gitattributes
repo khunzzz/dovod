@@ -219,3 +219,5 @@ RND-032/integration.patch -whitespace
 RND-032/from031.patch -whitespace
 RND-034/integration.patch -whitespace
 RND-034/from033.patch -whitespace
+RND-037/integration.patch -whitespace
+RND-037/from035.patch -whitespace

@@ -11,6 +11,16 @@ use std::collections::{BTreeMap, BTreeSet};
 type Key = Vec<(usize, BigUint)>;
 type Env = BTreeMap<u32, Form>;
 
+struct Previous<'a> {
+    rule: usize,
+    env: &'a Env,
+    logical_calls: usize,
+}
+
+fn identity(parent: u32, child: u32, args: &[u32]) -> bool {
+    parent == child && args.iter().copied().eq(0..parent)
+}
+
 // Basis zero is one, 1 and 2 are local variables. Interned squares start at 3.
 #[derive(Clone)]
 struct Form {
@@ -54,6 +64,8 @@ impl Form {
 struct Algebra {
     squares: BTreeMap<Key, usize>,
     calls: usize,
+    hits: usize,
+    saved: usize,
 }
 
 impl Algebra {
@@ -66,9 +78,15 @@ impl Algebra {
         Form::basis(*self.squares.entry(x.key()).or_insert(fresh), value)
     }
 
-    // Every nested call is expanded with its own actual arguments. Only a
-    // whole helper on its canonical tuple of local variables can be reused.
-    fn apply(&mut self, rules: &[Rule], k: usize, args: Vec<Form>) -> Result<Env> {
+    // Only a root starts on the canonical tuple. Never forward `previous`
+    // to recursive calls: their local indices refer to different forms.
+    fn apply(
+        &mut self,
+        rules: &[Rule],
+        k: usize,
+        args: Vec<Form>,
+        previous: Option<Previous<'_>>,
+    ) -> Result<Env> {
         let r = &rules[k];
         ensure!(args.len() == r.arity as usize, "arity");
         let mut env: Env = (0u32..).zip(args).collect();
@@ -91,11 +109,22 @@ impl Algebra {
                 }
                 Step::Call { rule, args, outs } => {
                     ensure!(*rule < k, "non-descending edge");
-                    self.calls += 1;
-                    let inputs = args.iter().map(|w| env[w].clone()).collect();
-                    let sub = self.apply(rules, *rule, inputs)?;
                     let n = rules[*rule].arity;
                     ensure!(outs.len() == n as usize, "return count");
+                    let fresh;
+                    let sub = if let Some(prev) = previous
+                        .as_ref()
+                        .filter(|prev| prev.rule == *rule && identity(r.arity, n, args))
+                    {
+                        self.hits += 1;
+                        self.saved += 1 + prev.logical_calls;
+                        prev.env
+                    } else {
+                        self.calls += 1;
+                        let inputs = args.iter().map(|w| env[w].clone()).collect();
+                        fresh = self.apply(rules, *rule, inputs, None)?;
+                        &fresh
+                    };
                     for (&w, j) in outs.iter().zip(n..2 * n) {
                         ensure!(
                             env.insert(w, sub[&j].clone()).is_none(),
@@ -124,6 +153,12 @@ struct Representative {
     value: String,
 }
 #[derive(Debug, PartialEq, Eq, Serialize)]
+struct Reuse {
+    expanded: usize,
+    hits: usize,
+    saved: usize,
+}
+#[derive(Debug, PartialEq, Eq, Serialize)]
 struct Group {
     point: Vec<u32>,
     roots: usize,
@@ -133,6 +168,8 @@ struct Group {
     squares: usize,
     rows: Vec<Row>,
     representatives: Vec<Representative>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reuse: Option<Reuse>,
 }
 #[derive(Debug, PartialEq, Eq, Serialize)]
 pub(super) struct Packet {
@@ -141,6 +178,10 @@ pub(super) struct Packet {
 }
 
 fn group(p: &Proof, point: &[u32]) -> Result<Group> {
+    compute_group(p, point, false)
+}
+
+fn compute_group(p: &Proof, point: &[u32], reuse: bool) -> Result<Group> {
     let n = point.len() as u32;
     ensure!((1..=2).contains(&n), "local point");
     let mut sites = BTreeMap::new();
@@ -175,15 +216,27 @@ fn group(p: &Proof, point: &[u32]) -> Result<Group> {
     let mut algebra = Algebra::default();
     let mut envs = BTreeMap::new();
     let mut unshared_calls = 0;
+    let mut last_cost = 0;
     for (&k, &count) in &multiplicities {
-        let before = algebra.calls;
+        let before = algebra.calls + algebra.saved;
         let args = point
             .iter()
             .enumerate()
             .map(|(i, &x)| Form::basis(i + 1, F::from(x)))
             .collect();
-        envs.insert(k, algebra.apply(&p.rules, k, args)?);
-        unshared_calls += (algebra.calls - before) * count;
+        let previous = if reuse {
+            envs.last_key_value().map(|(&rule, env)| Previous {
+                rule,
+                env,
+                logical_calls: last_cost,
+            })
+        } else {
+            None
+        };
+        let env = algebra.apply(&p.rules, k, args, previous)?;
+        envs.insert(k, env);
+        last_cost = algebra.calls + algebra.saved - before;
+        unshared_calls += last_cost * count;
     }
     let mut classes = BTreeMap::new();
     let mut images = BTreeSet::new();
@@ -222,15 +275,32 @@ fn group(p: &Proof, point: &[u32]) -> Result<Group> {
         point: point.to_vec(),
         roots: envs.len(),
         unshared_roots: multiplicities.values().sum(),
-        calls: algebra.calls,
+        calls: algebra.calls + algebra.saved,
         unshared_calls,
         squares: algebra.squares.len(),
         rows,
         representatives,
+        reuse: reuse.then_some(Reuse {
+            expanded: algebra.calls,
+            hits: algebra.hits,
+            saved: algebra.saved,
+        }),
     })
 }
 
 pub(super) fn packet(p: &Proof, jobs: u8) -> Result<Packet> {
+    assemble_packet(p, jobs, group)
+}
+
+pub(super) fn with_reuse(p: &Proof, jobs: u8) -> Result<Packet> {
+    assemble_packet(p, jobs, |proof, point| compute_group(proof, point, true))
+}
+
+fn assemble_packet(
+    p: &Proof,
+    jobs: u8,
+    group: fn(&Proof, &[u32]) -> Result<Group>,
+) -> Result<Packet> {
     ensure!((1..=2).contains(&jobs), "class jobs");
     let groups = if jobs == 1 {
         [group(p, &[0])?, group(p, &[0, 1])?]

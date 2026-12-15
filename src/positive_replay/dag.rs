@@ -1,4 +1,4 @@
-//! Fixed positive corpus only. Structure sharing never reuses a call's output value.
+//! Fixed positive corpus only. Different actual arguments never share a result.
 use super::*;
 use std::collections::BTreeSet;
 mod classes;
@@ -245,9 +245,12 @@ fn build(jobs: u8) -> Result<Proof> {
     validate(&proof.rules, jobs)?;
     Ok(proof)
 }
-pub(crate) fn run(jobs: u8, templates: bool, classes: bool) -> Result<()> {
+pub(crate) fn run(jobs: u8, templates: bool, classes: bool, reuse: bool) -> Result<()> {
     ensure!(!(templates && classes), "conflicting proof views");
-    let text = if classes {
+    ensure!(!reuse || classes, "reuse requires classes");
+    let text = if reuse {
+        serde_json::to_string(&classes::with_reuse(&build(jobs)?, jobs)?)?
+    } else if classes {
         serde_json::to_string(&classes::packet(&build(jobs)?, jobs)?)?
     } else if templates {
         templates::encode(assemble()?, jobs)?

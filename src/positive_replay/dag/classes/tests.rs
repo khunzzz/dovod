@@ -59,3 +59,40 @@ fn distinct_arguments_do_not_reuse_a_value() {
     assert_eq!(y.key(), Form::constant(F::zero()).key());
     assert_eq!(algebra.squares.len(), 2);
 }
+
+#[test]
+fn reuse_keeps_entire_packet() {
+    let p = build(1).unwrap();
+    let mut out = with_reuse(&p, 1).unwrap();
+    assert_eq!(out, with_reuse(&p, 2).unwrap());
+    assert!(with_reuse(&p, 0).is_err());
+    for g in &mut out.groups {
+        let counts = g.reuse.take().unwrap();
+        assert!(counts.hits > 0 && counts.saved > counts.hits);
+        assert_eq!(counts.expanded + counts.saved, g.calls);
+    }
+    assert_eq!(
+        serde_json::to_vec(&out).unwrap(),
+        serde_json::to_vec(&packet(&p, 1).unwrap()).unwrap()
+    );
+}
+
+#[test]
+fn lookup_checks_arity_and_order() {
+    assert!(identity(2, 2, &[0, 1]));
+    for x in [&[1, 0][..], &[0, 0], &[0], &[2, 3], &[]] {
+        assert!(!identity(2, 2, x));
+    }
+    assert!(!identity(1, 2, &[0]));
+}
+
+#[test]
+fn nested_identity_wiring_cannot_use_root_values() {
+    let p = build(1).unwrap();
+    for point in [&[17u32][..], &[17, 31]] {
+        let mut fast = compute_group(&p, point, true).unwrap();
+        fast.reuse.take().unwrap();
+        assert_eq!(fast, group(&p, point).unwrap());
+    }
+    assert!(compute_group(&p, &[0, 0], true).is_err());
+}

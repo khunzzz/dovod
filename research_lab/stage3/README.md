@@ -13,7 +13,7 @@
 python3 -IB research_lab/stage3/replay.py --only-files
 # Проверить конкретные работы
 python3 -IB research_lab/stage3/replay.py 14 15 28
-# Выполнить автономные проверки всех работ 007–036
+# Выполнить автономные проверки всех работ 007–037
 python3 -IB research_lab/stage3/replay.py
 ```
 
@@ -24,6 +24,7 @@ python3 -IB research_lab/stage3/replay.py
 ```sh
 target/release/noir-determinism proof-dag --jobs 2
 target/release/noir-determinism proof-dag --classes --jobs 2
+target/release/noir-determinism proof-dag --classes --reuse --jobs 2
 target/release/noir-determinism proof-dag --templates --jobs 2
 target/release/noir-determinism proof-triples --jobs 2
 target/release/noir-determinism proof-masks --jobs 2
@@ -66,6 +67,7 @@ target/release/noir-determinism proof-batch --jobs 2
 | [RND-034](../RND-034/FINAL_REPORT.md) | Равенство локальных функций на 526 позициях | [Вывод](../RND-034/MATH.md) · [Раздел НИР](../RND-034/NIR_SECTION.md) |
 | [RND-035](../RND-035/FINAL_REPORT.md) | Расхождения компилятора и полнота сравнения | [Вывод](../RND-035/MATH.md) · [Раздел НИР](../RND-035/NIR_SECTION.md) |
 | [RND-036](../RND-036/FINAL_REPORT.md) | Предупреждение, постоянство и однозначность | [Вывод](../RND-036/MATH.md) · [Раздел НИР](../RND-036/NIR_SECTION.md) |
+| [RND-037](../RND-037/FINAL_REPORT.md) | Повторное использование локальных форм и время полной команды | [Вывод](../RND-037/MATH.md) · [Раздел НИР](../RND-037/NIR_SECTION.md) |
 
 ## Публичная редакция
 

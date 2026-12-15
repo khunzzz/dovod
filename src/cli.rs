@@ -44,6 +44,9 @@ pub(crate) enum Command {
         /// Partition local helper intermediates of this fixed corpus by function.
         #[arg(long, conflicts_with = "templates")]
         classes: bool,
+        /// Reuse an adjacent root only on identical formal arguments; include expansion counts.
+        #[arg(long, requires = "classes", conflicts_with = "templates")]
+        reuse: bool,
         /// Number of local rule validation workers. Results are deterministic.
         #[arg(long,default_value_t=1,value_parser=clap::value_parser!(u8).range(1..=2))]
         jobs: u8,

@@ -1,0 +1,271 @@
+diff --git a/src/cli.rs b/src/cli.rs
+index a4579a9f7f3b5ede71f9fd48f52893ccbb93f7f2..83e6aa232d541f006bad2520ae9275c4121cff48 100644
+--- a/src/cli.rs
++++ b/src/cli.rs
+@@ -44,6 +44,9 @@ pub(crate) enum Command {
+         /// Partition local helper intermediates of this fixed corpus by function.
+         #[arg(long, conflicts_with = "templates")]
+         classes: bool,
++        /// Reuse an adjacent root only on identical formal arguments; include expansion counts.
++        #[arg(long, requires = "classes", conflicts_with = "templates")]
++        reuse: bool,
+         /// Number of local rule validation workers. Results are deterministic.
+         #[arg(long,default_value_t=1,value_parser=clap::value_parser!(u8).range(1..=2))]
+         jobs: u8,
+diff --git a/src/lib.rs b/src/lib.rs
+index b76d7a7334a46d121ee52775733d326f190ab584..084ba21a9909a40a02f940328dd304098065a1a0 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -39,7 +39,8 @@ pub fn run() -> Result<()> {
+             jobs,
+             templates,
+             classes,
+-        } => positive_replay::dag::run(jobs, templates, classes),
++            reuse,
++        } => positive_replay::dag::run(jobs, templates, classes, reuse),
+         Command::ProofBatch {
+             jobs,
+             rounds,
+diff --git a/src/positive_replay/dag.rs b/src/positive_replay/dag.rs
+index b73b69d133d293acdf36dca9199aaff4072a78df..5bf3b2083263262bb3f98fcbd6e5c50141c8ddff 100644
+--- a/src/positive_replay/dag.rs
++++ b/src/positive_replay/dag.rs
+@@ -1,4 +1,4 @@
+-//! Fixed positive corpus only. Structure sharing never reuses a call's output value.
++//! Fixed positive corpus only. Different actual arguments never share a result.
+ use super::*;
+ use std::collections::BTreeSet;
+ mod classes;
+@@ -245,9 +245,12 @@ fn build(jobs: u8) -> Result<Proof> {
+     validate(&proof.rules, jobs)?;
+     Ok(proof)
+ }
+-pub(crate) fn run(jobs: u8, templates: bool, classes: bool) -> Result<()> {
++pub(crate) fn run(jobs: u8, templates: bool, classes: bool, reuse: bool) -> Result<()> {
+     ensure!(!(templates && classes), "conflicting proof views");
+-    let text = if classes {
++    ensure!(!reuse || classes, "reuse requires classes");
++    let text = if reuse {
++        serde_json::to_string(&classes::with_reuse(&build(jobs)?, jobs)?)?
++    } else if classes {
+         serde_json::to_string(&classes::packet(&build(jobs)?, jobs)?)?
+     } else if templates {
+         templates::encode(assemble()?, jobs)?
+diff --git a/src/positive_replay/dag/classes.rs b/src/positive_replay/dag/classes.rs
+index ee6bb2495d69e2f43686513682efb7920c06fdfd..e2255f052e2aef450885d8b78f52b1f8f1a3aa62 100644
+--- a/src/positive_replay/dag/classes.rs
++++ b/src/positive_replay/dag/classes.rs
+@@ -11,6 +11,16 @@ use std::collections::{BTreeMap, BTreeSet};
+ type Key = Vec<(usize, BigUint)>;
+ type Env = BTreeMap<u32, Form>;
+ 
++struct Previous<'a> {
++    rule: usize,
++    env: &'a Env,
++    logical_calls: usize,
++}
++
++fn identity(parent: u32, child: u32, args: &[u32]) -> bool {
++    parent == child && args.iter().copied().eq(0..parent)
++}
++
+ // Basis zero is one, 1 and 2 are local variables. Interned squares start at 3.
+ #[derive(Clone)]
+ struct Form {
+@@ -54,6 +64,8 @@ impl Form {
+ struct Algebra {
+     squares: BTreeMap<Key, usize>,
+     calls: usize,
++    hits: usize,
++    saved: usize,
+ }
+ 
+ impl Algebra {
+@@ -66,9 +78,15 @@ impl Algebra {
+         Form::basis(*self.squares.entry(x.key()).or_insert(fresh), value)
+     }
+ 
+-    // Every nested call is expanded with its own actual arguments. Only a
+-    // whole helper on its canonical tuple of local variables can be reused.
+-    fn apply(&mut self, rules: &[Rule], k: usize, args: Vec<Form>) -> Result<Env> {
++    // Only a root starts on the canonical tuple. Never forward `previous`
++    // to recursive calls: their local indices refer to different forms.
++    fn apply(
++        &mut self,
++        rules: &[Rule],
++        k: usize,
++        args: Vec<Form>,
++        previous: Option<Previous<'_>>,
++    ) -> Result<Env> {
+         let r = &rules[k];
+         ensure!(args.len() == r.arity as usize, "arity");
+         let mut env: Env = (0u32..).zip(args).collect();
+@@ -91,11 +109,22 @@ impl Algebra {
+                 }
+                 Step::Call { rule, args, outs } => {
+                     ensure!(*rule < k, "non-descending edge");
+-                    self.calls += 1;
+-                    let inputs = args.iter().map(|w| env[w].clone()).collect();
+-                    let sub = self.apply(rules, *rule, inputs)?;
+                     let n = rules[*rule].arity;
+                     ensure!(outs.len() == n as usize, "return count");
++                    let fresh;
++                    let sub = if let Some(prev) = previous
++                        .as_ref()
++                        .filter(|prev| prev.rule == *rule && identity(r.arity, n, args))
++                    {
++                        self.hits += 1;
++                        self.saved += 1 + prev.logical_calls;
++                        prev.env
++                    } else {
++                        self.calls += 1;
++                        let inputs = args.iter().map(|w| env[w].clone()).collect();
++                        fresh = self.apply(rules, *rule, inputs, None)?;
++                        &fresh
++                    };
+                     for (&w, j) in outs.iter().zip(n..2 * n) {
+                         ensure!(
+                             env.insert(w, sub[&j].clone()).is_none(),
+@@ -124,6 +153,12 @@ struct Representative {
+     value: String,
+ }
+ #[derive(Debug, PartialEq, Eq, Serialize)]
++struct Reuse {
++    expanded: usize,
++    hits: usize,
++    saved: usize,
++}
++#[derive(Debug, PartialEq, Eq, Serialize)]
+ struct Group {
+     point: Vec<u32>,
+     roots: usize,
+@@ -133,6 +168,8 @@ struct Group {
+     squares: usize,
+     rows: Vec<Row>,
+     representatives: Vec<Representative>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    reuse: Option<Reuse>,
+ }
+ #[derive(Debug, PartialEq, Eq, Serialize)]
+ pub(super) struct Packet {
+@@ -141,6 +178,10 @@ pub(super) struct Packet {
+ }
+ 
+ fn group(p: &Proof, point: &[u32]) -> Result<Group> {
++    compute_group(p, point, false)
++}
++
++fn compute_group(p: &Proof, point: &[u32], reuse: bool) -> Result<Group> {
+     let n = point.len() as u32;
+     ensure!((1..=2).contains(&n), "local point");
+     let mut sites = BTreeMap::new();
+@@ -175,15 +216,27 @@ fn group(p: &Proof, point: &[u32]) -> Result<Group> {
+     let mut algebra = Algebra::default();
+     let mut envs = BTreeMap::new();
+     let mut unshared_calls = 0;
++    let mut last_cost = 0;
+     for (&k, &count) in &multiplicities {
+-        let before = algebra.calls;
++        let before = algebra.calls + algebra.saved;
+         let args = point
+             .iter()
+             .enumerate()
+             .map(|(i, &x)| Form::basis(i + 1, F::from(x)))
+             .collect();
+-        envs.insert(k, algebra.apply(&p.rules, k, args)?);
+-        unshared_calls += (algebra.calls - before) * count;
++        let previous = if reuse {
++            envs.last_key_value().map(|(&rule, env)| Previous {
++                rule,
++                env,
++                logical_calls: last_cost,
++            })
++        } else {
++            None
++        };
++        let env = algebra.apply(&p.rules, k, args, previous)?;
++        envs.insert(k, env);
++        last_cost = algebra.calls + algebra.saved - before;
++        unshared_calls += last_cost * count;
+     }
+     let mut classes = BTreeMap::new();
+     let mut images = BTreeSet::new();
+@@ -222,15 +275,32 @@ fn group(p: &Proof, point: &[u32]) -> Result<Group> {
+         point: point.to_vec(),
+         roots: envs.len(),
+         unshared_roots: multiplicities.values().sum(),
+-        calls: algebra.calls,
++        calls: algebra.calls + algebra.saved,
+         unshared_calls,
+         squares: algebra.squares.len(),
+         rows,
+         representatives,
++        reuse: reuse.then_some(Reuse {
++            expanded: algebra.calls,
++            hits: algebra.hits,
++            saved: algebra.saved,
++        }),
+     })
+ }
+ 
+ pub(super) fn packet(p: &Proof, jobs: u8) -> Result<Packet> {
++    assemble_packet(p, jobs, group)
++}
++
++pub(super) fn with_reuse(p: &Proof, jobs: u8) -> Result<Packet> {
++    assemble_packet(p, jobs, |proof, point| compute_group(proof, point, true))
++}
++
++fn assemble_packet(
++    p: &Proof,
++    jobs: u8,
++    group: fn(&Proof, &[u32]) -> Result<Group>,
++) -> Result<Packet> {
+     ensure!((1..=2).contains(&jobs), "class jobs");
+     let groups = if jobs == 1 {
+         [group(p, &[0])?, group(p, &[0, 1])?]
+diff --git a/src/positive_replay/dag/classes/tests.rs b/src/positive_replay/dag/classes/tests.rs
+index faef8f3abf7e25995022a854969d8bdbae531fb3..1bbc41d0005f1048d67af2d50aa0ba339d1db23a 100644
+--- a/src/positive_replay/dag/classes/tests.rs
++++ b/src/positive_replay/dag/classes/tests.rs
+@@ -59,3 +59,40 @@ fn distinct_arguments_do_not_reuse_a_value() {
+     assert_eq!(y.key(), Form::constant(F::zero()).key());
+     assert_eq!(algebra.squares.len(), 2);
+ }
++
++#[test]
++fn reuse_keeps_entire_packet() {
++    let p = build(1).unwrap();
++    let mut out = with_reuse(&p, 1).unwrap();
++    assert_eq!(out, with_reuse(&p, 2).unwrap());
++    assert!(with_reuse(&p, 0).is_err());
++    for g in &mut out.groups {
++        let counts = g.reuse.take().unwrap();
++        assert!(counts.hits > 0 && counts.saved > counts.hits);
++        assert_eq!(counts.expanded + counts.saved, g.calls);
++    }
++    assert_eq!(
++        serde_json::to_vec(&out).unwrap(),
++        serde_json::to_vec(&packet(&p, 1).unwrap()).unwrap()
++    );
++}
++
++#[test]
++fn lookup_checks_arity_and_order() {
++    assert!(identity(2, 2, &[0, 1]));
++    for x in [&[1, 0][..], &[0, 0], &[0], &[2, 3], &[]] {
++        assert!(!identity(2, 2, x));
++    }
++    assert!(!identity(1, 2, &[0]));
++}
++
++#[test]
++fn nested_identity_wiring_cannot_use_root_values() {
++    let p = build(1).unwrap();
++    for point in [&[17u32][..], &[17, 31]] {
++        let mut fast = compute_group(&p, point, true).unwrap();
++        fast.reuse.take().unwrap();
++        assert_eq!(fast, group(&p, point).unwrap());
++    }
++    assert!(compute_group(&p, &[0, 0], true).is_err());
++}

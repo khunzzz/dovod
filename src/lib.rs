@@ -39,7 +39,8 @@ pub fn run() -> Result<()> {
             jobs,
             templates,
             classes,
-        } => positive_replay::dag::run(jobs, templates, classes),
+            reuse,
+        } => positive_replay::dag::run(jobs, templates, classes, reuse),
         Command::ProofBatch {
             jobs,
             rounds,
