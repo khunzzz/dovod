@@ -1,0 +1,109 @@
+{
+  "cells": 9364,
+  "distributions": 82,
+  "files": 523,
+  "history": {
+    "equal": 80,
+    "exceptions": {
+      "K086": {
+        "ops": 180
+      }
+    }
+  },
+  "policies": {
+    "after_failure": {
+      "both_rejected": 14,
+      "calls": 104,
+      "distinct": 48,
+      "missing_second": 24,
+      "paired": 40,
+      "paired_successes": 0,
+      "texts": 50,
+      "with_args": 20
+    },
+    "all": {
+      "both_rejected": 14,
+      "calls": 128,
+      "distinct": 48,
+      "missing_second": 0,
+      "paired": 64,
+      "paired_successes": 24,
+      "texts": 50,
+      "with_args": 20
+    },
+    "hint": {
+      "both_rejected": 10,
+      "calls": 100,
+      "distinct": 48,
+      "missing_second": 28,
+      "paired": 36,
+      "paired_successes": 0,
+      "texts": 50,
+      "with_args": 20
+    },
+    "standard": {
+      "both_rejected": 0,
+      "calls": 64,
+      "distinct": 23,
+      "missing_second": 64,
+      "paired": 0,
+      "paired_successes": 0,
+      "texts": 24,
+      "with_args": 9
+    }
+  },
+  "versions": {
+    "by_source": {
+      "H": 830,
+      "R": 816,
+      "T": 830
+    },
+    "classes": 102,
+    "complete_classes": 101,
+    "complete_sources": 107,
+    "distinct": {
+      "H": 102,
+      "R": 102,
+      "T": 102
+    },
+    "duplicates": [
+      [
+        "a_I_2_mono_1",
+        "a_I_2_mono_16",
+        "a_I_2_mono_4"
+      ],
+      [
+        "a_I_2_mono_2",
+        "a_I_2_mono_8"
+      ],
+      [
+        "b_nested_1_inline",
+        "b_one_3_inline"
+      ],
+      [
+        "b_nested_3_inline",
+        "b_one_5_inline"
+      ],
+      [
+        "b_nested_5_inline",
+        "b_one_7_inline"
+      ]
+    ],
+    "functions_per_version": 138,
+    "observed": 2476,
+    "pairwise": {
+      "HR": 816,
+      "HT": 830,
+      "TR": 816
+    },
+    "raw_union": 306,
+    "separate": 14,
+    "triples": 816,
+    "unique": {
+      "H": 803,
+      "R": 789,
+      "T": 803
+    },
+    "unique_triples": 789
+  }
+}
