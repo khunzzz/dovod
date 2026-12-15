@@ -35,7 +35,11 @@ pub fn run() -> Result<()> {
         Command::Scan(args) => scan::scan(args),
         Command::ProofMasks { jobs } => positive_replay::masks::run(jobs),
         Command::ProofTriples { jobs } => positive_replay::triples::run(jobs),
-        Command::ProofDag { jobs, templates } => positive_replay::dag::run(jobs, templates),
+        Command::ProofDag {
+            jobs,
+            templates,
+            classes,
+        } => positive_replay::dag::run(jobs, templates, classes),
         Command::ProofBatch {
             jobs,
             rounds,

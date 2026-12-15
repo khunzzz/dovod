@@ -41,6 +41,9 @@ pub(crate) enum Command {
         /// Share the proof of the wiring; retain each instance's coefficients and child links.
         #[arg(long)]
         templates: bool,
+        /// Partition local helper intermediates of this fixed corpus by function.
+        #[arg(long, conflicts_with = "templates")]
+        classes: bool,
         /// Number of local rule validation workers. Results are deterministic.
         #[arg(long,default_value_t=1,value_parser=clap::value_parser!(u8).range(1..=2))]
         jobs: u8,

@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "url": "https://usr.lmf.cnrs.fr/~jcf/publis/hash-consing2.pdf",
+    "title": "J.-C. Filliâtre, S. Conchon. Type-Safe Modular Hash-Consing. ML 2006, §1 и §2.1, PDF 1–2.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "are structurally equal",
+        "added": "2026-12-15"
+      }
+    ],
+    "path": "sharing.pdf",
+    "sha256": "24297567e617c7769d838d706a84c00694ed0e3d4d942490218713f66c931ef5",
+    "bytes": 119611
+  },
+  {
+    "id": 2,
+    "url": "https://www.cs.tau.ac.il/~shpilka/publications/ForbesSTW16.pdf",
+    "title": "M. A. Forbes, A. Shpilka, I. Tzameret, A. Wigderson. Proof Complexity Lower Bounds from Algebraic Circuit Complexity. 15.06.2016, перед определением 3.1, PDF 17.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "any nonzero circuit from the relevant class evaluates to nonzero",
+        "added": "2026-12-15"
+      }
+    ],
+    "path": "testing.pdf",
+    "sha256": "ece26ab2d4ef8e85e13380a2a0f36378a88d6e684de21c8e7d9fe6f66954059e",
+    "bytes": 987787
+  }
+]

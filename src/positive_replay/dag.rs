@@ -1,6 +1,7 @@
 //! Fixed positive corpus only. Structure sharing never reuses a call's output value.
 use super::*;
 use std::collections::BTreeSet;
+mod classes;
 mod templates;
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(untagged)]
@@ -244,8 +245,11 @@ fn build(jobs: u8) -> Result<Proof> {
     validate(&proof.rules, jobs)?;
     Ok(proof)
 }
-pub(crate) fn run(jobs: u8, templates: bool) -> Result<()> {
-    let text = if templates {
+pub(crate) fn run(jobs: u8, templates: bool, classes: bool) -> Result<()> {
+    ensure!(!(templates && classes), "conflicting proof views");
+    let text = if classes {
+        serde_json::to_string(&classes::packet(&build(jobs)?, jobs)?)?
+    } else if templates {
         templates::encode(assemble()?, jobs)?
     } else {
         serde_json::to_string(&build(jobs)?)?
