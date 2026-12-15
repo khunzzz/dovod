@@ -215,3 +215,5 @@ RND-031/reverse/30_comptime.txt -whitespace
 RND-031/reverse/30_normal.txt -whitespace
 RND-031/reverse/31_comptime.txt -whitespace
 RND-031/reverse/31_normal.txt -whitespace
+RND-032/integration.patch -whitespace
+RND-032/from031.patch -whitespace

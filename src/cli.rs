@@ -22,6 +22,13 @@ pub(crate) enum Command {
     /// (SMT self-composition after propagation and local refinement).
     Scan(ScanArgs),
 
+    /// Certify constant positions of 30 embedded univariate or nullary triples only.
+    ProofMasks {
+        /// Number of workers reconstructing polynomial coefficients.
+        #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(1..=2))]
+        jobs: u8,
+    },
+
     /// Check formal inverses for the twelve embedded three-coordinate maps only.
     ProofTriples {
         /// Number of workers checking the ordered compositions.

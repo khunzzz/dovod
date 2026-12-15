@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/tooling/noirc_artifacts/src/ssa.rs",
+    "title": "Noir, 9cdc6086, tooling/noirc_artifacts/src/ssa.rs, строки 11–14.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "Return variable contains a constant value",
+        "added": "2026-12-15"
+      }
+    ],
+    "path": "ssa.rs",
+    "sha256": "44d117a982caef6dc53dfcf8ca64d6076369c0bae797aa2dff503a4db1288f0a",
+    "bytes": 918
+  },
+  {
+    "id": 2,
+    "url": "https://dlmf.nist.gov/3.3",
+    "title": "NIST DLMF, §3.3(i), Lagrange Interpolation, формула 3.3.1.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "the Lagrange interpolation polynomial is the unique polynomial",
+        "added": "2026-12-15"
+      }
+    ],
+    "path": "interpolation.html",
+    "sha256": "60e32e3e95ad4f79f025206c88779dab324af734f72dcc600487bfa6a6ae522c",
+    "bytes": 314417
+  }
+]

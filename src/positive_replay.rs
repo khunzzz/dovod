@@ -101,6 +101,7 @@ pub(crate) fn replay(input: &LoadedArtifact) -> Result<Receipt> {
 pub(crate) mod batch;
 pub(crate) mod carry;
 pub(crate) mod dag;
+pub(crate) mod masks;
 mod nodes;
 #[cfg(test)]
 mod packing;
