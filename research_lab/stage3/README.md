@@ -13,7 +13,7 @@
 python3 -IB research_lab/stage3/replay.py --only-files
 # Проверить конкретные работы
 python3 -IB research_lab/stage3/replay.py 14 15 28
-# Выполнить автономные проверки всех работ 007–032
+# Выполнить автономные проверки всех работ 007–033
 python3 -IB research_lab/stage3/replay.py
 ```
 
@@ -61,6 +61,7 @@ target/release/noir-determinism proof-batch --jobs 2
 | [RND-030](../RND-030/FINAL_REPORT.md) | Смешанные произведения и обратимость троек | [Описание](../RND-030/README.md) · [Раздел НИР](../RND-030/NIR_SECTION.md) |
 | [RND-031](../RND-031/FINAL_REPORT.md) | Генерация по номеру и отбор с квотами | [Модуль](../RND-031/README.md) · [Раздел НИР](../RND-031/NIR_SECTION.md) |
 | [RND-032](../RND-032/FINAL_REPORT.md) | Маски постоянных координат и разности | [Вывод](../RND-032/MATH.md) · [Раздел НИР](../RND-032/NIR_SECTION.md) |
+| [RND-033](../RND-033/FINAL_REPORT.md) | Сводная оценка: по программам и по координатам | [Вывод](../RND-033/MATH.md) · [Раздел НИР](../RND-033/NIR_SECTION.md) |
 
 ## Публичная редакция
 
