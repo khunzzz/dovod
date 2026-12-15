@@ -1,0 +1,75 @@
+{
+  "fold": {
+    "complete": 0,
+    "local_intermediate": {
+      "total": 54,
+      "unknown": 0,
+      "verified": 54
+    },
+    "local_output": {
+      "total": 24,
+      "unknown": 0,
+      "verified": 24
+    },
+    "main_intermediate": {
+      "total": 36,
+      "unknown": 36,
+      "verified": 0
+    },
+    "main_output": {
+      "total": 48,
+      "unknown": 36,
+      "verified": 12
+    }
+  },
+  "formula_inputs": 1572864,
+  "inline": {
+    "complete": 24,
+    "local_intermediate": {
+      "total": 0,
+      "unknown": 0,
+      "verified": 0
+    },
+    "local_output": {
+      "total": 0,
+      "unknown": 0,
+      "verified": 0
+    },
+    "main_intermediate": {
+      "total": 66,
+      "unknown": 0,
+      "verified": 66
+    },
+    "main_output": {
+      "total": 48,
+      "unknown": 0,
+      "verified": 48
+    }
+  },
+  "literal_warning_anyconstant": {
+    "0/0/0": 24,
+    "1/1/1": 24
+  },
+  "operations": {
+    "AND": 36,
+    "ASSERT": 132,
+    "BRILLIG": 12,
+    "CALL": 24,
+    "RANGE": 168,
+    "XOR": 72
+  },
+  "paired_determinism": null,
+  "pairs": 24,
+  "pilot": {
+    "intermediates": {
+      "deterministic/deterministic": 2,
+      "nondeterministic/nondeterministic": 3
+    },
+    "outputs": {
+      "deterministic/deterministic": 4,
+      "nondeterministic/nondeterministic": 2
+    }
+  },
+  "programs": 48,
+  "vm_per_pass": 144
+}
