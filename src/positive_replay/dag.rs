@@ -2,7 +2,6 @@
 use super::*;
 use std::collections::BTreeSet;
 mod classes;
-pub(crate) mod graph;
 mod templates;
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(untagged)]
@@ -264,12 +263,6 @@ pub(crate) fn run(jobs: u8, templates: bool, classes: bool, reuse: bool) -> Resu
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn graph_cli() {
-        use clap::Parser;
-        let parsed = crate::cli::Cli::try_parse_from(["dovod", "graph", "--format", "terminal"]);
-        assert!(parsed.is_ok(), "{}", parsed.unwrap_err());
-    }
     #[test]
     fn reproducible() {
         let x = build(1).unwrap();

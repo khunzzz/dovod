@@ -36,9 +36,6 @@ pub(crate) enum Command {
         jobs: u8,
     },
 
-    /// Visualize the validated embedded proof-dag corpus (not arbitrary ACIR).
-    Graph(GraphArgs),
-
     /// Share local proof rules across 80 embedded scalar and vector controls. No input files or solver.
     ProofDag {
         /// Share the proof of the wiring; retain each instance's coefficients and child links.
@@ -74,40 +71,6 @@ pub(crate) enum Command {
     ScanTarget(ScanTargetArgs),
     #[command(hide = true)]
     SolveWindow,
-}
-
-#[derive(Debug, Args)]
-pub(crate) struct GraphArgs {
-    /// Embedded ID to display initially. HTML includes all programs.
-    #[arg(long, default_value = "HK_3_3")]
-    pub program: String,
-    /// List available IDs instead of rendering.
-    #[arg(long)]
-    pub list: bool,
-    #[arg(long, value_enum, default_value = "terminal")]
-    pub format: GraphFormat,
-    /// Share local proofs (dag) or show every call (source).
-    #[arg(long, value_enum, default_value = "dag")]
-    pub view: GraphView,
-    /// Write to a file instead of stdout.
-    #[arg(short, long)]
-    pub output: Option<PathBuf>,
-}
-
-#[derive(Debug, Clone, Copy, ValueEnum)]
-pub(crate) enum GraphFormat {
-    Terminal,
-    Html,
-    Dot,
-    Svg,
-    Png,
-    Pdf,
-}
-
-#[derive(Debug, Clone, Copy, ValueEnum, PartialEq, Eq)]
-pub(crate) enum GraphView {
-    Dag,
-    Source,
 }
 
 #[derive(Debug, Args)]

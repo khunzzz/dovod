@@ -177,28 +177,6 @@ pub(super) struct Packet {
     groups: [Group; 2],
 }
 
-impl Packet {
-    pub(super) fn totals(&self) -> (usize, usize) {
-        (
-            self.groups.iter().map(|g| g.rows.len()).sum(),
-            self.groups.iter().map(|g| g.representatives.len()).sum(),
-        )
-    }
-
-    pub(super) fn labels(&self, sha: &str) -> BTreeMap<(usize, u32), String> {
-        let mut labels = BTreeMap::new();
-        for group in &self.groups {
-            for row in group.rows.iter().filter(|r| r.wire == sha) {
-                labels.insert(
-                    (row.function, row.witness),
-                    format!("C{}.{}", group.point.len(), row.class),
-                );
-            }
-        }
-        labels
-    }
-}
-
 fn group(p: &Proof, point: &[u32]) -> Result<Group> {
     compute_group(p, point, false)
 }
