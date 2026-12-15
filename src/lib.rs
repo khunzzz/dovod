@@ -33,6 +33,7 @@ pub fn run() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Command::Scan(args) => scan::scan(args),
+        Command::ProofTriples { jobs } => positive_replay::triples::run(jobs),
         Command::ProofDag { jobs, templates } => positive_replay::dag::run(jobs, templates),
         Command::ProofBatch {
             jobs,

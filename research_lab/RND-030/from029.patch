@@ -1,0 +1,425 @@
+diff --git a/src/cli.rs b/src/cli.rs
+index 3495546d992068ff3eb63926e0a2fd574ef56f80..ae087f5fbdac9abf0052e414f7a234ee026d671c 100644
+--- a/src/cli.rs
++++ b/src/cli.rs
+@@ -22,6 +22,13 @@ pub(crate) enum Command {
+     /// (SMT self-composition after propagation and local refinement).
+     Scan(ScanArgs),
+ 
++    /// Check formal inverses for the twelve embedded three-coordinate maps only.
++    ProofTriples {
++        /// Number of workers checking the ordered compositions.
++        #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(1..=2))]
++        jobs: u8,
++    },
++
+     /// Share local proof rules across 80 embedded scalar and vector controls. No input files or solver.
+     ProofDag {
+         /// Share the proof of the wiring; retain each instance's coefficients and child links.
+diff --git a/src/lib.rs b/src/lib.rs
+index f781733bc5e6e48a6c7942b2a4c1084cb2065dc5..fdf5cfaaa242d6e0851909482072a23025a86c64 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -33,6 +33,7 @@ pub fn run() -> Result<()> {
+     let cli = Cli::parse();
+     match cli.command {
+         Command::Scan(args) => scan::scan(args),
++        Command::ProofTriples { jobs } => positive_replay::triples::run(jobs),
+         Command::ProofDag { jobs, templates } => positive_replay::dag::run(jobs, templates),
+         Command::ProofBatch {
+             jobs,
+diff --git a/src/positive_replay.rs b/src/positive_replay.rs
+index 7ffce2163e1b7889e66c166f0c8320d15661e302..4e82b4d2d9365981c9ec5029ac1accdcdbd2132d 100644
+--- a/src/positive_replay.rs
++++ b/src/positive_replay.rs
+@@ -104,6 +104,7 @@ pub(crate) mod dag;
+ mod nodes;
+ #[cfg(test)]
+ mod packing;
++pub(crate) mod triples;
+ pub(crate) mod words;
+ #[cfg(test)]
+ use packing::make_entry;
+diff --git a/src/positive_replay/triples.json b/src/positive_replay/triples.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec1fe26cceccbc7417f7f3fc584d16b532e43307
+--- /dev/null
++++ b/src/positive_replay/triples.json
+@@ -0,0 +1 @@
++[{"bytecode":"H4sIAAAAAAAA/+2RvwqCUBSH/VupL9FYW9EThARN0RhBg6SBYBr3ujT6BldvOTdYQw8Qtfcibm21tGaWbYH3GgQNnfn8znfO+fgAh9FUM+2lF6maZS1YzLAcLpUrGKFjlckv9hXKApKs0IW2bQgN4A4N4GAUBOQEn/Y09B6Im6v6vt/Zed5gVGuduvPDzFfjK76kTRJxDFMcLFCA5W+ARQqwQgajp01eEFG4npgAuvh9FRKGpRH0yQ9IYI5GUEGwjykO5mi2Y2gs5o85J8ntIQhlhjbQGDu2/lf0s4rQHXVMSD0vBQAA","id":"triple_TT_3_3","sha":"f98655a1806a2a09e9c6d411160ee2164b3ffdfc0f7bc0cc9aa1cb34b3c23827"},{"bytecode":"H4sIAAAAAAAA/+2RvwqCUBSH/VupL9FYW9EThARN0RhBg6SBYBpel0bf4Oot5wZr6AGi9l7Era2WGjPLoCHwXoOgoTOf3/nOOR/royAcK7o5d0NZMYwZjSiaQYViCUG4L1PZRT9DaUAQJbLQugmAZjt9zbYQ9H18gk16amrHjuqL6rbb2rhub1BpHNrT3cSTozM6JU0CdgyVH8wRgMVvgHkCsIQHw4dNluNhsBzpNnDQ+yo4DE0i6JMf4MAMiaCcYA8RHMyQbEeRWMwec4zj610QTA2tgDa0TPWv6LcUXV6K4A2LOkQ7LwUAAA==","id":"triple_TT_3_11","sha":"ba830688004b2314b8e1173fb955bd886c9731500d56fee1ac9c5b1991e6dd17"},{"bytecode":"H4sIAAAAAAAA/+2RvwqCUBSH/VupL9FYW9EThARN0RhBg6SBYBpel0bf4Oot5wZr6AGi9l7Era2WGjPLoCHwXoOgoTOf3/nOOR/royAcK7o5d0NZMYwZjSiaQYViCUG4L1PZRT9DaUAQJbLQugmAZjt9zbYQ9H18gk16amrHjuqL6rbb2rhub1BpHNrT3cSTozM6JU0CdgyVH8wRgMVvgHkCsIQHw4dNluNhsBzpNnDQ+yo4DE0i6JMf4MAMiaCcYA8RHMyQbEeRWMwec4zjy10QTA2tgDa0TPWv6LcUXV+K4A0s8PThLwUAAA==","id":"triple_TT_11_3","sha":"b61a901a99baac31872c9c25f0cc8def72a274142a8dea030fd5e286bb09414d"},{"bytecode":"H4sIAAAAAAAA/7WSPQ6CQBBGFxB/L2GpncYTGGNiZSyNiQURTEgQDNBYcoOFUWoLtPAARnsvQmenja2IYmJBwi4Gtp5v3uy84RxwvYUgqxvL6wmKsmYAMSwUS2XA+FJHyY/5hqJApVqjCx26hiHp5kTSNcCOQ05wYU1LHOp+e9s8jfpHyxpPG53rYHVe2j3/AfewqEJsg9KDCxTgah5gngJcI4PxxyZX4LG7m8u6YUJ8FBKGoRH0zw5IYJZGUEqwDRQfZmmmQzQWk9vcguD5FoQjQ3tDmmmqCLGBSZhQUUbrJHvk0ntEOXjM7HJ5MvinCL8A4gefDy8FAAA=","id":"triple_TU_3_3","sha":"7dd390532df96b98682866a0a40e1a64d700634ba1da516e81cab5398b9cd4a0"},{"bytecode":"H4sIAAAAAAAA/7WSPQ6CQBBGFxD/uISldhpPYIyJlbE0JhZGMCFBMEBjyQ0WRqkt0MIDGO29CJ2dNrYiiokFCbsY2Hq+ebPzhnPA9RZTWd1YXneqKGsGEMNCsVQGjC81lPyYbygKVKoCXejQMQxJN8eSrgF2HHKCC2ua4kD3W9vGadg7WtZoUm9f+6vz0u76D7iHRRViG5QeXKAAV/MA8xRggQzGH5tcgcfubi7rhgnxUUgYhkbQPzsggVkaQSnBNlB8mKWZDtFYTG5zC4LnWxCODO0NaaapIsQGJmFCRRmtk+xRSO8R5eAxs8vlyeCfIvwCfhPpjy8FAAA=","id":"triple_TU_3_11","sha":"35d0bc8388896166b2b5dec7d92c43c77208f1568ec54193aed82c9237f72b2d"},{"bytecode":"H4sIAAAAAAAA/7WSPQ6CQBBGFxB/L2GpncYTGGNiZSyNiQURTEgQDNBYcoOFUWoLtPAARnsvQmenjbaIYmJBwi4Gtp5v3uy84RxwvYUgqxvL6wmKsmYAMSwUS2XA+FJHyY/5hqJApVqjCx26hiHp5kTSNcCOQ05wYU1LHOp+e9s8jfpHyxpPG53rYHVe2j3/AfewqEJsg9KDCxTgah5gngJcI4PxxyZX4LG7m8u6YUJ8FBKGoRH0zw5IYJZGUEqwDRQfZmmmQzQWk9vcguD5FoQjQ3tDmmmqCLGBSZhQUUbrJHvk0ntEOXjM7HJ5MvinCL8Au7sj0y8FAAA=","id":"triple_TU_11_3","sha":"33a521ab128246039a12a064f465ac2d24d56b8f9ec658d6ac4815dad3f4edc6"},{"bytecode":"H4sIAAAAAAAA/7WSvQ7BUBTH7+1Vny9hZCOeQERiEqNIDEIlEl9pLca+wW0PnQ1l8ADC7kW62VisqlWJiKTnEr3zOef3v+d3mAmWPeoMxkvdrnSGwwUFQiWIJ5LA+TFLwh99NgUNqXRGrGlb1jRFnbUUdQLcNPEO5tUUenXVKa7y+0Z1p+vNdq50qs0PU6PiXOHiFaXQMeR7cEwAnI4CLAuAMziYP2yymMytdX+gajN4i2IAnoRQUyCLJGIRLWGfi8LARMTiL4YwMBWxiIN9QTwwtNGU7mTcg2iysCiWIEWwff8o0Q9L/7oNOXzM2XVvL0X8Dvvme5kvBQAA","id":"triple_UT_3_3","sha":"277c5e4cd59429c45fc659e29ac2f1cf64da100641ee9c7bb47059892a135176"},{"bytecode":"H4sIAAAAAAAA/7WSvQ7BUBTH7+1Vny9hZCOeQERiEqNIDEIlEl9pLca+wW0PnQ1l8ADC7kW62VhYq1WJiKTnEr3zOef3v+d3mAmWPeoMxkvdrnSGwwUFQiWIJ5LA+TFLwh99NgUNqXRGrGlb1jRFnbUUdQLcNPEO5tUUenXVKa7y+0Z1p+vNdq50qs0PU6PiXOHiFaXQMeR7cEwAnI4CLAuAMziYP2yymMytdX+gajN4i2IAnoRQUyCLJGIRLWGfi8LARMTiL4YwMBWxiIN9QTwwtNGU7mTcg2iysCiWIEWwff8o0Q9L/7oNOXzM2XVvL0X8DgWQd58vBQAA","id":"triple_UT_3_11","sha":"889b5714802b5f60a24a4b6ac086f1a84b58df50c4ec28a00cdd99268d3217a1"},{"bytecode":"H4sIAAAAAAAA/7WSvQ7BUBTH723VV1/CyEY8gYjEJEaRGIRKJL7SdjH2DW576GwogwcQdi/SzcZiVa1KRCQ9l+idzzm//z2/I1pgO+PucLI0nGp3NFpQIFSAZCoNjB1zJPrRZ1PYkMnKfE3biqYpqt5W1Ckwy8I7RL+m2G+obmlV2DdrO8NodfLlU31+mJlV9woXvyiDjiHfgxMc4GwcYIkDLONg9rApJiRmrwdDVdPhLYoJeBJCLY4sAo9FtET+XBQGJjwWfzGEgSmPRRwcCGKhoY2m9KaTPsSTRYxjCUIM2w+OEv2w8K/bkKLHnD3v9lLE7hGI1xQvBQAA","id":"triple_UT_11_3","sha":"63b7f40729b1ed872907c4a9412a8abb42d8ebf1f0c1ec2c0b5dc98af51134be"},{"bytecode":"H4sIAAAAAAAA/+2Rvw7BQBzH7/oHbV/CyEY8gTQSkxhFYmi0kibVSq+LsW9wvaOzoQweQNi9SDejxa7UIsQdicTgN3+/9/nmPiKhcTI2bHceJrrhODNIARRooViiGO/L4PXBWykvKKrGV1o3EbL8oG/5HsWEsBtilqmZHT+tL6rbbmsThr1BpXFoT3eTSE9P9JiFFOYz4H2wxAFWvwGWOcAaG4yvNkVJxvFyZPsooHdTIspeAiDh2CLwWGRGxMePYoEBj8VPDLHAkMciG3wRhHNDK2QNPdf8K3p+P6AInwFsrayrLwUAAA==","id":"triple_UU_3_3","sha":"1d599af82d673181240a8027d006d72d1828e4078044a0211999d7b615baeffa"},{"bytecode":"H4sIAAAAAAAA/+WRMQrCMBiFE9uqbS/hqJviCaQITuIogkOxFQq1laSLY2+QJtrZoTp4ANHdi3RzdHG3WhcRTBQEwczv5Xv8n0RZnExMx1uEiWG67hwyAAusWCozQg4V8PrBeykvqJouVtq0MLZRMLCRzwil/IaUZepWF6WNZW3Xa2/DsD+sNo+d2X4aGemZnbKQyv0GvA+WBcDaN8CKAFjng8nNpiQrJF6NHYQD9jAlYvwlAFKBLQURi9yI9HwoHhiIWPzEEA8MRSzywVdBJDe0xvbI96zfVqT/syJyAfC52isvBQAA","id":"triple_UU_3_11","sha":"a86f06a41dfe2f7385badeaf0cf536192950dde6d62a18d3688f19e4f387c463"},{"bytecode":"H4sIAAAAAAAA/+WRMQrCMBiFE9uqbS/hqJviCaQITuIogkOxFQq1laSLY2+QJtrZoTp4ANHdi3RzdHG3WhcRTBQEwczv5Xv8n0RZnExMx1uEiWG67hwyAAusWCozQg4V8PrBeykvqJouVtq0MLZRMLCRzwil/IaUZepWF6WNZW3Xa2/DsD+sNo+d2X4aGemZnbKQyv0GvA+WBcDaN8CKAFjng8nNpiQrJF6NHYQD9jAlYvwlAFKBLQURi9yI/nwoHhiIWPzEEA8MRSzywVdBJDe0xvbI96zfViT9syJyAYbDACYvBQAA","id":"triple_UU_11_3","sha":"75e0304dcf7fcd052b970412da8556bf6cbbf65cb76b143af3f1ca48e33c5f0f"}]
+diff --git a/src/positive_replay/triples.rs b/src/positive_replay/triples.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..58086c0f996204170723b8eede1cb957ed84ec50
+--- /dev/null
++++ b/src/positive_replay/triples.rs
+@@ -0,0 +1,291 @@
++//! Formal inverses on the closed RND-030 catalog. No user-provided circuits.
++use super::*;
++use std::collections::BTreeSet;
++
++#[cfg(test)]
++mod tests;
++
++type Powers = [u8; 3];
++type Poly = BTreeMap<Powers, F>;
++type Map = [Poly; 3];
++type Encoded = Vec<Vec<[i32; 4]>>;
++
++#[derive(Serialize)]
++struct Record {
++    id: String,
++    wire: String,
++    degree: u8,
++    forward: Encoded,
++    inverse: Encoded,
++}
++#[derive(Serialize)]
++struct Packet {
++    version: &'static str,
++    records: Vec<Record>,
++    inverse_matches: Vec<Vec<usize>>,
++}
++
++fn entries() -> Result<Vec<Reference>> {
++    Ok(serde_json::from_str(include_str!("triples.json"))?)
++}
++fn variables() -> Map {
++    std::array::from_fn(|i| {
++        let mut e = [0; 3];
++        e[i] = 1;
++        Poly::from([(e, F::one())])
++    })
++}
++fn add_term(p: &mut Poly, e: Powers, c: F) {
++    let v = p.get(&e).copied().unwrap_or_else(F::zero) + c;
++    if v == F::zero() {
++        p.remove(&e);
++    } else {
++        p.insert(e, v);
++    }
++}
++// Degrees are bounded by three in the catalog and nine after substitution.
++// Do not truncate higher-degree monomials to force a successful identity.
++fn product(p: &Poly, q: &Poly) -> Poly {
++    let mut out = Poly::new();
++    for (e, a) in p {
++        for (f, b) in q {
++            add_term(&mut out, std::array::from_fn(|i| e[i] + f[i]), *a * *b);
++        }
++    }
++    out
++}
++fn compose(outer: &Map, inner: &Map) -> Map {
++    std::array::from_fn(|k| {
++        let mut result = Poly::new();
++        for (e, c) in &outer[k] {
++            let mut term = Poly::from([([0; 3], *c)]);
++            for (exp, p) in e.iter().zip(inner) {
++                for _ in 0..*exp {
++                    term = product(&term, p);
++                }
++            }
++            for (index, v) in term {
++                add_term(&mut result, index, v);
++            }
++        }
++        result
++    })
++}
++fn degree(f: &Map) -> u8 {
++    f.iter()
++        .flat_map(|p| p.keys())
++        .map(|e| e.iter().sum())
++        .max()
++        .unwrap_or(0)
++}
++fn encode(f: &Map) -> Result<Encoded> {
++    f.iter()
++        .map(|p| {
++            p.iter()
++                .map(|(&[x, y, z], &c)| {
++                    let signed = if let Ok(a) = i32::try_from(crate::field::to_biguint(c)) {
++                        a
++                    } else {
++                        -i32::try_from(crate::field::to_biguint(-c))
++                            .map_err(|_| eyre!("large coefficient"))?
++                    };
++                    Ok([x.into(), y.into(), z.into(), signed])
++                })
++                .collect()
++        })
++        .collect()
++}
++
++// Interpret only the fixed linkage: two unconditional calls followed by three
++// copies. Each helper has three assignments, with exactly one mixed product.
++fn extract(entry: &Reference) -> Result<Map> {
++    let program = &entry.bytecode;
++    ensure!(
++        program.functions.len() == 3 && program.unconstrained_functions.is_empty(),
++        "triple program"
++    );
++    let mut current = variables();
++    for (i, f) in program.functions.iter().enumerate() {
++        let private: Vec<_> = f
++            .private_parameters
++            .iter()
++            .map(|w| w.witness_index())
++            .collect();
++        let public = f.public_parameters.indices();
++        ensure!(
++            f.return_values.indices() == [3, 4, 5]
++                && if i == 0 {
++                    private.is_empty() && public == [0, 1, 2]
++                } else {
++                    public.is_empty() && private == [0, 1, 2]
++                },
++            "triple interface"
++        );
++        if i == 0 {
++            ensure!(f.opcodes.len() == 5, "main size");
++            for (j, op) in f.opcodes[..2].iter().enumerate() {
++                let Opcode::Call {
++                    id,
++                    inputs,
++                    outputs,
++                    predicate,
++                } = op
++                else {
++                    bail!("expected call")
++                };
++                let start = if j == 0 { 0 } else { 6 };
++                let end = if j == 0 { 6 } else { 9 };
++                ensure!(
++                    id.as_usize() == j + 1
++                        && predicate.q_c == F::one()
++                        && predicate.linear_combinations.is_empty()
++                        && predicate.mul_terms.is_empty(),
++                    "callee"
++                );
++                ensure!(
++                    inputs
++                        .iter()
++                        .map(|w| w.witness_index())
++                        .eq(start..start + 3)
++                        && outputs.iter().map(|w| w.witness_index()).eq(end..end + 3),
++                    "call slots"
++                );
++            }
++            for (j, op) in f.opcodes[2..].iter().enumerate() {
++                let Opcode::AssertZero(eq) = op else {
++                    bail!("expected copy")
++                };
++                ensure!(
++                    eq.q_c == F::zero()
++                        && eq.mul_terms.is_empty()
++                        && eq.linear_combinations.len() == 2,
++                    "copy form"
++                );
++                let mut terms = eq.linear_combinations.clone();
++                terms.sort_by_key(|t| t.1.witness_index());
++                let [(a, x), (b, y)] = [terms[0], terms[1]];
++                ensure!(
++                    x.witness_index() == 3 + j as u32
++                        && y.witness_index() == 9 + j as u32
++                        && a != F::zero()
++                        && a + b == F::zero(),
++                    "copy binding"
++                );
++            }
++            continue;
++        }
++        ensure!(f.opcodes.len() == 3, "helper size");
++        let mut local = std::array::from_fn(|_| Poly::new());
++        let mut mixed = 0;
++        for (j, op) in f.opcodes.iter().enumerate() {
++            let Opcode::AssertZero(eq) = op else {
++                bail!("expected assignment")
++            };
++            let mut pivot = None;
++            let out = &mut local[j];
++            add_term(out, [0; 3], eq.q_c);
++            for &(a, w) in &eq.linear_combinations {
++                let k = w.witness_index() as usize;
++                if k < 3 {
++                    let mut e = [0; 3];
++                    e[k] = 1;
++                    add_term(out, e, a);
++                } else {
++                    ensure!(
++                        k == j + 3 && a != F::zero() && pivot.replace(a).is_none(),
++                        "output pivot"
++                    );
++                }
++            }
++            for &(v, x, y) in &eq.mul_terms {
++                let (x, y) = (x.witness_index() as usize, y.witness_index() as usize);
++                ensure!(x < 3 && y < 3 && x != y && v != F::zero(), "mixed term");
++                let mut e = [0; 3];
++                e[x] = 1;
++                e[y] = 1;
++                add_term(out, e, v);
++                mixed += 1;
++            }
++            let scale = -pivot.ok_or_else(|| eyre!("missing pivot"))?.inverse();
++            for a in out.values_mut() {
++                *a = *a * scale;
++            }
++        }
++        ensure!(mixed == 1, "mixed count");
++        current = compose(&local, &current);
++    }
++    ensure!((1..=3).contains(&degree(&current)), "catalog degree");
++    Ok(current)
++}
++
++fn validate(items: &[Reference], jobs: u8) -> Result<Packet> {
++    ensure!(
++        items.len() == 12 && (1..=2).contains(&jobs),
++        "catalog size or jobs"
++    );
++    let mut ids = BTreeSet::new();
++    let mut wires = BTreeSet::new();
++    for e in items {
++        ensure!(ids.insert(&e.id) && wires.insert(&e.sha), "duplicate entry");
++    }
++    let maps = items.iter().map(extract).collect::<Result<Vec<_>>>()?;
++    let unit = variables();
++    // Compute each ordered pair exactly once. A match requires both directions.
++    let lane = |start: usize| {
++        (start..maps.len())
++            .step_by(jobs as usize)
++            .map(|i| {
++                let row = maps
++                    .iter()
++                    .map(|inner| compose(&maps[i], inner) == unit)
++                    .collect::<Vec<_>>();
++                (i, row)
++            })
++            .collect::<Vec<_>>()
++    };
++    let mut pairs = if jobs == 1 {
++        lane(0)
++    } else {
++        std::thread::scope(|scope| -> Result<_> {
++            let other = scope.spawn(|| lane(1));
++            let mut rows = lane(0);
++            rows.extend(other.join().map_err(|_| eyre!("triple worker failed"))?);
++            Ok(rows)
++        })?
++    };
++    pairs.sort_by_key(|r| r.0);
++    let mut records = Vec::new();
++    let mut inverse_matches = Vec::new();
++    for (i, e) in items.iter().enumerate() {
++        let matches: Vec<_> = (0..maps.len())
++            .filter(|&j| pairs[i].1[j] && pairs[j].1[i])
++            .collect();
++        let &first = matches
++            .first()
++            .ok_or_else(|| eyre!("no inverse in catalog"))?;
++        ensure!(
++            matches.iter().all(|&j| maps[j] == maps[first]),
++            "inconsistent inverses"
++        );
++        records.push(Record {
++            id: e.id.clone(),
++            wire: e.sha.clone(),
++            degree: degree(&maps[i]),
++            forward: encode(&maps[i])?,
++            inverse: encode(&maps[first])?,
++        });
++        inverse_matches.push(matches);
++    }
++    Ok(Packet {
++        version: VERSION,
++        records,
++        inverse_matches,
++    })
++}
++fn prove(jobs: u8) -> Result<Packet> {
++    validate(&entries()?, jobs)
++}
++pub(crate) fn run(jobs: u8) -> Result<()> {
++    println!("{}", serde_json::to_string(&prove(jobs)?)?);
++    Ok(())
++}
+diff --git a/src/positive_replay/triples/tests.rs b/src/positive_replay/triples/tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ec2d972322f4a68630b809ee133038ef75a5595
+--- /dev/null
++++ b/src/positive_replay/triples/tests.rs
+@@ -0,0 +1,73 @@
++use super::*;
++
++#[test]
++fn all_candidates() {
++    let report = prove(1).unwrap();
++    assert_eq!(report.records.len(), 12);
++    assert_eq!(
++        report.inverse_matches.iter().map(Vec::len).sum::<usize>(),
++        14
++    );
++    assert_eq!(
++        serde_json::to_vec(&report).unwrap(),
++        serde_json::to_vec(&prove(2).unwrap()).unwrap()
++    );
++    assert!(prove(0).is_err());
++}
++#[test]
++fn reject_repeated_slot() {
++    let mut e = entries().unwrap().remove(0);
++    let Opcode::Call { outputs, .. } = &mut e.bytecode.functions[0].opcodes[0] else {
++        panic!()
++    };
++    outputs[1] = outputs[0];
++    assert!(extract(&e).is_err());
++}
++#[test]
++fn reject_unknown_input() {
++    let mut e = entries().unwrap().remove(0);
++    let Opcode::Call {
++        inputs, outputs, ..
++    } = &mut e.bytecode.functions[0].opcodes[0]
++    else {
++        panic!()
++    };
++    inputs[0] = outputs[0];
++    assert!(extract(&e).is_err());
++}
++#[test]
++fn reject_missing_argument() {
++    let mut e = entries().unwrap().remove(0);
++    let Opcode::Call { inputs, .. } = &mut e.bytecode.functions[0].opcodes[0] else {
++        panic!()
++    };
++    inputs.pop();
++    assert!(extract(&e).is_err());
++}
++#[test]
++fn reject_square() {
++    let mut e = entries().unwrap().remove(0);
++    let Opcode::AssertZero(eq) = &mut e.bytecode.functions[1].opcodes[2] else {
++        panic!()
++    };
++    eq.mul_terms[0].2 = eq.mul_terms[0].1;
++    assert!(extract(&e).is_err());
++}
++#[test]
++fn reject_disabled_call() {
++    let mut e = entries().unwrap().remove(0);
++    let Opcode::Call { predicate, .. } = &mut e.bytecode.functions[0].opcodes[0] else {
++        panic!()
++    };
++    predicate.q_c = F::zero();
++    assert!(extract(&e).is_err());
++}
++#[test]
++fn changed_constant_breaks_catalog_closure() {
++    let mut items = entries().unwrap();
++    let Opcode::AssertZero(eq) = &mut items[0].bytecode.functions[1].opcodes[2] else {
++        panic!()
++    };
++    eq.q_c += F::one();
++    assert!(validate(&items, 1).is_err());
++}

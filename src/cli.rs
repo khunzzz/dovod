@@ -22,6 +22,13 @@ pub(crate) enum Command {
     /// (SMT self-composition after propagation and local refinement).
     Scan(ScanArgs),
 
+    /// Check formal inverses for the twelve embedded three-coordinate maps only.
+    ProofTriples {
+        /// Number of workers checking the ordered compositions.
+        #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(1..=2))]
+        jobs: u8,
+    },
+
     /// Share local proof rules across 80 embedded scalar and vector controls. No input files or solver.
     ProofDag {
         /// Share the proof of the wiring; retain each instance's coefficients and child links.

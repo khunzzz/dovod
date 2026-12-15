@@ -104,6 +104,7 @@ pub(crate) mod dag;
 mod nodes;
 #[cfg(test)]
 mod packing;
+pub(crate) mod triples;
 pub(crate) mod words;
 #[cfg(test)]
 use packing::make_entry;
