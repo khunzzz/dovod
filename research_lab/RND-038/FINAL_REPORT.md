@@ -36,4 +36,4 @@
 
 ## Sources
 
-- [1] [Noir 1.0.0-rc.4, Nargo, раздел nargo compile](https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/docs/versioned_docs/version-v1.0.0-rc.4/reference/nargo_commands.md), строки 132–170.
+- [1] [Noir 1.0.0-rc.4, Nargo, раздел nargo compile](https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/docs/versioned_docs/version-v1.0.0-rc.4/reference/nargo_commands.md), строки 153–194.
