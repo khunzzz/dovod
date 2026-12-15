@@ -1,0 +1,25 @@
+{
+  "checked": {
+    "A": 590,
+    "B": 590,
+    "C": 590,
+    "H": 590,
+    "R": 576,
+    "T": 590,
+    "ref": 590,
+    "separate": 14
+  },
+  "distinct_full": 590,
+  "distinct_public": 450,
+  "numeric_pairs_ignoring_program": 37,
+  "one_preimage": 310,
+  "sizes": {
+    "II_2": 5,
+    "II_4": 9,
+    "II_8": 17,
+    "I_2": 4,
+    "I_5": 10,
+    "I_7": 14
+  },
+  "two_preimages": 140
+}

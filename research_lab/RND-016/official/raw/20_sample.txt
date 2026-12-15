@@ -1,0 +1,94 @@
+global G_A: str<4> = "ZZEU";
+global G_B: str<4> = "VIVK";
+fn main() -> pub str<4> {
+    let mut ctx_limit: u32 = 25_u32;
+    unsafe { func_1_proxy(unsafe { func_1_proxy("ICGV", G_A, G_B, ctx_limit) }, unsafe { func_1_proxy(G_A, G_A, G_B, ctx_limit) }, unsafe { func_1_proxy(G_B, "RJSC", G_B, ctx_limit) }, ctx_limit) }
+}
+#[inline_never]
+unconstrained fn func_1(a: str<4>, b: str<4>, c: str<4>, _ctx_limit: &mut u32) -> str<4> {
+    if true {
+        {
+            let mut idx_d: u32 = 0_u32;
+            let mut ind_e: u32 = 3_u32;
+            while (ind_e < 0_u32) {
+                if (idx_d == 6_u32) {
+                    break
+                } else {
+                    idx_d = (idx_d + 1_u32);
+                    ind_e = (ind_e - 3_u32);
+                    {
+                        let mut idx_f: u32 = 0_u32;
+                        loop {
+                            if (idx_f == 6_u32) {
+                                break
+                            } else {
+                                idx_f = (idx_f + 1_u32);
+                                {
+                                    let mut idx_g: u32 = 0_u32;
+                                    loop {
+                                        if (idx_g == 5_u32) {
+                                            break
+                                        } else {
+                                            idx_g = (idx_g + 1_u32);
+                                            for idx_m in (if (((ind_e as Field) + (ind_e as Field)) != {
+                                                let h = ind_e;
+                                                match h {
+                                                    1471160376 => (ind_e as Field),
+                                                    _ => if true {
+                                                        {
+                                                            let i = ind_e;
+                                                            match i {
+                                                                2461473875 => {
+                                                                    {
+                                                                        let mut idx_j: u32 = 0_u32;
+                                                                        let mut ind_k: i32 = 5_i32;
+                                                                        while (ind_k <= 1_i32) {
+                                                                            if (idx_j == 7_u32) {
+                                                                                break
+                                                                            } else {
+                                                                                idx_j = (idx_j + 1_u32);
+                                                                                ind_k = (ind_k - 3_i32);
+                                                                                break;
+                                                                                let l: u128 = 257403479654999247691490158848971420170_u128;
+                                                                            }
+                                                                        }
+                                                                    };
+                                                                    (ind_e as Field)
+                                                                },
+                                                                3169195597 => (ind_e as Field),
+                                                                _ => 60636863125663968910304337948481763484,
+                                                            }
+                                                        }
+                                                    } else {
+                                                        203538275543597525364572615403323879896
+                                                    },
+                                                }
+                                            }) {
+                                                4926096150335978442_i64
+                                            } else {
+                                                -6240238916210204837_i64
+                                            } % 3_i64) ..= (-2376863358059314462_i64 % 3_i64) {
+                                                ()
+                                            };
+                                            continue;
+                                        }
+                                    }
+                                };
+                                break;
+                            }
+                        }
+                    };
+                    ()
+                }
+            }
+        };
+        a
+    } else {
+        b
+    }
+}
+#[inline_never]
+unconstrained fn func_1_proxy(a: str<4>, b: str<4>, c: str<4>, mut ctx_limit: u32) -> str<4> {
+    func_1(a, b, c, (&mut ctx_limit))
+}
+

@@ -1,0 +1,19 @@
+global G_A: str<3> = "CVG";
+global G_B: (str<3>, [str<3>]) = ("XGX", @["VXJ"; 0]);
+unconstrained fn main(a: bool) -> pub str<3> {
+    let mut ctx_limit: u32 = 25_u32;
+    let h = func_1((&mut ctx_limit));
+    let b = G_B;
+    match b {
+        (item_c, item_d) => {
+            let e = G_B;
+            match e {
+                (item_f, item_g) => item_c,
+            }
+        },
+    }
+}
+unconstrained fn func_1(_ctx_limit: &mut u32) -> () {
+    ()
+}
+

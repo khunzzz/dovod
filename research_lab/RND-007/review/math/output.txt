@@ -1,0 +1,19 @@
+F9 d=r=3 e=9 support=728 s=3 capacity=[0, 0, 2, 216] m=10 full-rank=1458
+F9 d=r=3 e=10 support=80 s=2 capacity=[0, 0, 5, 273] m=11 full-rank=1458
+F9 d=r=3 e=19 support=8 s=1 capacity=[0, 3, 65, 693] m=12 full-rank=1458
+F9 A/B ranks 7,8: 36 ; xS+x^2 missed at 7, caught at 8: 18
+F9 d=1 r=0 H=0, ranks at 5 points for all L: [5, 5, 5, 5, 5, 5, 5, 5, 5]
+ZIP SHA-256 facdd25cd4a9ab1cac7a018e917827b71e72cac7a22821d91c4b75b71e1be624
+F3 e=1 r=1 n=2 subspaces=4 exceptions=0
+F3 e=1 r=2 n=2 subspaces=1 exceptions=0
+F3 e=2 r=1 n=5 subspaces=121 exceptions=0
+F3 e=2 r=2 n=5 subspaces=1210 exceptions=0
+F3 e=3 r=1 n=7 subspaces=1093 exceptions=0
+F3 e=3 r=2 n=7 subspaces=99463 exceptions=0
+F3 e=4 r=1 n=8 subspaces=3280 exceptions=0
+F3 e=4 r=2 n=8 subspaces=896260 exceptions=4
+F3 budgeted total: 1001432 exceptions: 4
+uniform: rows, pairs, small subsets: 20 15380 80730
+metadata only: cases, claims, sources: 12 208 [('ablation', 50), ('raw', 158)]
+largest recorded modulus (odd, primality not tested): 21888242871839275222246405745257275088548364400416034343698204186575808495617
+OK

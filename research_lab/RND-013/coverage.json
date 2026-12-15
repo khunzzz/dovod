@@ -1,0 +1,48 @@
+{
+  "ABC": 1770,
+  "H": 590,
+  "R_original": 576,
+  "T": 590,
+  "groups": {
+    "II_2": {
+      "distinct_output_values": 26,
+      "full": 50,
+      "programs": 10,
+      "public": 30
+    },
+    "II_4": {
+      "distinct_output_values": 36,
+      "full": 90,
+      "programs": 10,
+      "public": 50
+    },
+    "II_8": {
+      "distinct_output_values": 59,
+      "full": 170,
+      "programs": 10,
+      "public": 90
+    },
+    "I_2": {
+      "distinct_output_values": 40,
+      "full": 40,
+      "programs": 10,
+      "public": 40
+    },
+    "I_5": {
+      "distinct_output_values": 100,
+      "full": 100,
+      "programs": 10,
+      "public": 100
+    },
+    "I_7": {
+      "distinct_output_values": 140,
+      "full": 140,
+      "programs": 10,
+      "public": 140
+    }
+  },
+  "points": 590,
+  "programs": 60,
+  "public": 450,
+  "repeat": 14
+}

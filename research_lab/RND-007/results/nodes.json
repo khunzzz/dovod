@@ -1,0 +1,370 @@
+{
+  "by_source": {
+    "ablation": 50,
+    "raw": 158
+  },
+  "cases": [
+    {
+      "factors": 5,
+      "id": "A_1",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "1eebe4618555a9338e1b426e44fe065d7b91f739f01918ede0161e4c0c953b67",
+      "scale": 1
+    },
+    {
+      "factors": 5,
+      "id": "A_11",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "feec21d68e4aa914473e73f24b95fd23d96f8417d9cecbcda077c81ca5d62956",
+      "scale": 1
+    },
+    {
+      "factors": 5,
+      "id": "A_2",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "e0dac91ab82684743d8077ce3471ac9519473d1276266e80a8648469b533e1a5",
+      "scale": 1
+    },
+    {
+      "factors": 5,
+      "id": "A_3",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "d2500305507e316c833f390cf2969d7ef219e3d3c5f2f4971f65abd8092e9e28",
+      "scale": 1
+    },
+    {
+      "factors": 5,
+      "id": "A_5",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "5cdad4db9637328a2dc3a3e63697da5a295ba9fe4768a24ae8ff7b3474c21581",
+      "scale": 1
+    },
+    {
+      "factors": 5,
+      "id": "A_7",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "70156e6ef1ddbc9aea5a875d1b2cb24855ac138f5b6eb66cf0afb4aa5495c6ff",
+      "scale": 1
+    },
+    {
+      "factors": 5,
+      "id": "B_1",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "c416561ca3172a1a2af3d8a035c50b5d7d1407e9a8ab7c4c81e66a02c2193eff",
+      "scale": 2
+    },
+    {
+      "factors": 5,
+      "id": "B_11",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "3f54c571e35749c4a67f2e414cd08fe048f687a9c31bf312f1178cae8d5c404e",
+      "scale": 122
+    },
+    {
+      "factors": 5,
+      "id": "B_2",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "f62428026596f9377d43f54da2a4ce4702ea28c376863ef6d4d57773db6dd17f",
+      "scale": 5
+    },
+    {
+      "factors": 5,
+      "id": "B_3",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "93e3b7946caa2663ce4e65115295c07ee112edc203707a89bdc9ea5e2050f994",
+      "scale": 10
+    },
+    {
+      "factors": 5,
+      "id": "B_5",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "acead5350bbb5678783de436cc82846cce63804d67ac1ec2f08f8d9846faf467",
+      "scale": 26
+    },
+    {
+      "factors": 5,
+      "id": "B_7",
+      "operators": 3,
+      "proven": true,
+      "raw_sha": "d8c6d1a756b988ad3c7611cb48b0bc76685a367b1964d42fa08fe18ada200c96",
+      "scale": 50
+    }
+  ],
+  "checks": {
+    "changed_row": 12,
+    "deleted_factor": 60,
+    "domain_nodes": 180,
+    "permuted_good": 12,
+    "permuted_rejected": 12,
+    "truncated": 36,
+    "wrong_coefficient": 60,
+    "wrong_output": 36,
+    "wrong_scale": 24
+  },
+  "claims": 208,
+  "distinct_factor_lists": 11,
+  "math": {
+    "checks": {
+      "full_rank": 416,
+      "singular": 8
+    },
+    "residues": [
+      [
+        "2",
+        "A",
+        7,
+        0
+      ],
+      [
+        "2",
+        "A",
+        8,
+        0
+      ],
+      [
+        "2",
+        "B",
+        7,
+        0
+      ],
+      [
+        "2",
+        "B",
+        8,
+        0
+      ],
+      [
+        "3",
+        "A",
+        7,
+        2
+      ],
+      [
+        "3",
+        "A",
+        8,
+        2
+      ],
+      [
+        "3",
+        "B",
+        7,
+        1
+      ],
+      [
+        "3",
+        "B",
+        8,
+        1
+      ],
+      [
+        "5",
+        "A",
+        7,
+        3
+      ],
+      [
+        "5",
+        "A",
+        8,
+        3
+      ],
+      [
+        "5",
+        "B",
+        7,
+        1
+      ],
+      [
+        "5",
+        "B",
+        8,
+        1
+      ],
+      [
+        "7",
+        "A",
+        7,
+        1
+      ],
+      [
+        "7",
+        "A",
+        8,
+        1
+      ],
+      [
+        "7",
+        "B",
+        7,
+        2
+      ],
+      [
+        "7",
+        "B",
+        8,
+        2
+      ],
+      [
+        "11",
+        "A",
+        7,
+        8
+      ],
+      [
+        "11",
+        "A",
+        8,
+        8
+      ],
+      [
+        "11",
+        "B",
+        7,
+        5
+      ],
+      [
+        "11",
+        "B",
+        8,
+        5
+      ],
+      [
+        "13",
+        "A",
+        7,
+        8
+      ],
+      [
+        "13",
+        "A",
+        8,
+        8
+      ],
+      [
+        "13",
+        "B",
+        7,
+        3
+      ],
+      [
+        "13",
+        "B",
+        8,
+        3
+      ],
+      [
+        "17",
+        "A",
+        7,
+        8
+      ],
+      [
+        "17",
+        "A",
+        8,
+        8
+      ],
+      [
+        "17",
+        "B",
+        7,
+        16
+      ],
+      [
+        "17",
+        "B",
+        8,
+        16
+      ],
+      [
+        "19",
+        "A",
+        7,
+        8
+      ],
+      [
+        "19",
+        "A",
+        8,
+        8
+      ],
+      [
+        "19",
+        "B",
+        7,
+        16
+      ],
+      [
+        "19",
+        "B",
+        8,
+        16
+      ],
+      [
+        "23",
+        "A",
+        7,
+        8
+      ],
+      [
+        "23",
+        "A",
+        8,
+        8
+      ],
+      [
+        "23",
+        "B",
+        7,
+        16
+      ],
+      [
+        "23",
+        "B",
+        8,
+        16
+      ],
+      [
+        "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+        "A",
+        7,
+        8
+      ],
+      [
+        "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+        "A",
+        8,
+        8
+      ],
+      [
+        "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+        "B",
+        7,
+        16
+      ],
+      [
+        "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+        "B",
+        8,
+        16
+      ]
+    ],
+    "vectors": {
+      "7": 13122,
+      "8": 39366
+    }
+  },
+  "unique_cases": 12
+}

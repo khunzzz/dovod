@@ -1,0 +1,15 @@
+fn main() -> pub bool {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(false, ctx_limit) }
+    }
+}
+#[inline_never]
+unconstrained fn func_1(mut a: bool, _ctx_limit: &mut u32) -> bool {
+    false
+}
+#[inline_never]
+unconstrained fn func_1_proxy(mut a: bool, mut ctx_limit: u32) -> bool {
+    func_1(a, (&mut ctx_limit))
+}
+

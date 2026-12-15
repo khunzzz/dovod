@@ -22,6 +22,26 @@ pub(crate) enum Command {
     /// (SMT self-composition after propagation and local refinement).
     Scan(ScanArgs),
 
+    /// Share local proof rules across 80 embedded scalar and vector controls. No input files or solver.
+    ProofDag {
+        /// Number of local rule validation workers. Results are deterministic.
+        #[arg(long,default_value_t=1,value_parser=clap::value_parser!(u8).range(1..=2))]
+        jobs: u8,
+    },
+
+    /// Reconstruct and check only the embedded 36 positive math controls. No scan or SMT.
+    ProofBatch {
+        /// One sequential worker or two workers across certificates.
+        #[arg(long, default_value_t=1, value_parser=clap::value_parser!(u8).range(1..=2))]
+        jobs: u8,
+        /// Repeat the same corpus in memory, checking equality on every pass.
+        #[arg(long, default_value_t=1, value_parser=clap::value_parser!(u8).range(1..=32))]
+        rounds: u8,
+        /// Send elapsed kernel nanoseconds to stderr, not to the proof stream.
+        #[arg(long)]
+        measure: bool,
+    },
+
     #[command(hide = true)]
     RefineCircuit(RefineCircuitArgs),
     #[command(hide = true)]
@@ -140,6 +160,20 @@ pub(crate) struct ScanArgs {
     /// Opt-in: JSON schema 4 adds quadratic_proof evidence.
     #[arg(long)]
     pub(crate) quadratic_proof: bool,
+
+    /// Reconstruct and check proofs for the fixed RND-009/024 fold controls (JSON 5).
+    /// Requires --no-solve --no-refine --fixed all-params --targets all --format json.
+    /// Adds evidence without replacing the original static answers.
+    #[arg(long, conflicts_with = "quadratic_proof", requires_all = ["no_solve", "no_refine"])]
+    pub(crate) replay_composition: bool,
+
+    /// Exact bit tables and image multiplicities for the fixed RND-026 controls (JSON 6).
+    #[arg(long, conflicts_with_all=["quadratic_proof","replay_composition"],requires_all=["no_solve","no_refine"])]
+    pub(crate) word_proof: bool,
+
+    /// Carry-aware proof for the fixed RND-027 sum and masked XOR series (JSON 7).
+    #[arg(long, conflicts_with_all=["quadratic_proof","replay_composition","word_proof"],requires_all=["no_solve","no_refine"])]
+    pub(crate) carry_proof: bool,
 
     /// Widest `RANGE` still expanded into an exact bit decomposition.
     ///

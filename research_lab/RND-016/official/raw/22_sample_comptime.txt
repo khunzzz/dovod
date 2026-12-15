@@ -1,0 +1,90 @@
+fn main() -> pub i8 {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(327191257673242938077156469833423435952, ctx_limit) }
+    }
+}
+#[inline_always]
+unconstrained fn func_1(a: Field, _ctx_limit: &mut u32) -> i8 {
+    {
+        let mut idx_b: u32 = 0_u32;
+        let mut ind_c: i32 = 6_i32;
+        loop {
+            if (idx_b == 0_u32) {
+                break
+            } else {
+                idx_b = (idx_b + 1_u32);
+                if (ind_c > -5_i32) {
+                    break
+                } else {
+                };
+                ind_c = (ind_c - 2_i32);
+                println(f"v{a}");
+                {
+                    let mut idx_d: u32 = 0_u32;
+                    while true {
+                        if (idx_d == 7_u32) {
+                            break
+                        } else {
+                            idx_d = (idx_d + 1_u32);
+                            for idx_e in 127313721587347287565623155539180572036_u128 ..= 127313721587347287565623155539180572036_u128 {
+                                for idx_f in 275587315818689619330910677037303351138_u128 ..= 275587315818689619330910677037303351141_u128 {
+                                    {
+                                        let mut idx_g: u32 = 0_u32;
+                                        loop {
+                                            if (idx_g == 1_u32) {
+                                                break
+                                            } else {
+                                                idx_g = (idx_g + 1_u32);
+                                                if false {
+                                                    {
+                                                        let mut idx_h: u32 = 0_u32;
+                                                        loop {
+                                                            if (idx_h == 7_u32) {
+                                                                break
+                                                            } else {
+                                                                idx_h = (idx_h + 1_u32);
+                                                                {
+                                                                    let mut idx_i: u32 = 0_u32;
+                                                                    let mut ind_j: u32 = 0_u32;
+                                                                    loop {
+                                                                        if (idx_i == 8_u32) {
+                                                                            break
+                                                                        } else {
+                                                                            idx_i = (idx_i + 1_u32);
+                                                                            if (ind_j >= 5_u32) {
+                                                                                break
+                                                                            } else {
+                                                                            };
+                                                                            ind_j = (ind_j - 1_u32);
+                                                                            ()
+                                                                        }
+                                                                    }
+                                                                };
+                                                                break;
+                                                                break;
+                                                            }
+                                                        }
+                                                    };
+                                                    break;
+                                                };
+                                            }
+                                        }
+                                    };
+                                };
+                            };
+                            ()
+                        }
+                    }
+                };
+                ()
+            }
+        }
+    };
+    -87_i8
+}
+#[inline_always]
+unconstrained fn func_1_proxy(a: Field, mut ctx_limit: u32) -> i8 {
+    func_1(a, (&mut ctx_limit))
+}
+

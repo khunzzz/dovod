@@ -1,0 +1,15 @@
+{
+  "id": 3,
+  "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/acvm-repo/acir/src/circuit/mod.rs",
+  "title": "Noir, ACIR, Program и Circuit, поля входов и возвратов, ревизия 9cdc6086",
+  "accessed": "2026-12-14",
+  "quotes": [
+    {
+      "text": "pub return_values: PublicInputs",
+      "added": "2026-12-14"
+    }
+  ],
+  "file": "references/circuit.rs",
+  "bytes": 27413,
+  "sha256": "67783906d32070ca9ab9d098bd9d9915d13c5871f29e1bb34a7aab7e6763bc8f"
+}

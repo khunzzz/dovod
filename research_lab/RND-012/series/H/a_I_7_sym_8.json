@@ -1,0 +1,146 @@
+{
+ "artifact": {
+  "abi": {
+   "error_types": {},
+   "parameters": [
+    {
+     "name": "x",
+     "type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   ],
+   "return_type": {
+    "abi_type": {
+     "kind": "field"
+    },
+    "visibility": "public"
+   }
+  },
+  "bytecode": "H4sIAAAAAAAA/7XTLQ7CMBQH8HZd93mJSXAQTkAICYogCQmChAkEH9kwyN1grxUYBALFAQj4XWQOBwY9doL1Tbzql/5e//9UKDjftqvNjl2y+zBN4+S4iJO9Bl1ErPlwxkAVUW89Tcr+tfucjR9ZNl92Bu/J6XWAUfnT33rMMl7E2ssWRhYEshAY2aZ4s42RJYEsJUZmJLJSxilLIrZzzFjr7RwHk4tLkIvrYmSPrJEm+VNVFaYRn6AR38fkEhDkEgQYOWwpK41o2UMMhSGYPxLn5vVyYMDz/A/kbH3VNwYAAA==",
+  "noir_version": "1.0.0-beta.20+214dcce417492306a09b8dca6e9d8f59581d0b26"
+ },
+ "compile": {
+  "err": "",
+  "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nASSERT w2 = w0*w0\nASSERT w3 = w0*w2\nASSERT w4 = w3*w3\nASSERT w5 = w0*w4\nASSERT w0 = w5*w5\nASSERT w6 = w5*w5 + 2*w5 + 1\nASSERT w7 = w6*w6\nASSERT w8 = w7*w7\nASSERT w9 = w5*w5 - 2*w5 + 1\nASSERT w10 = w9*w9\nASSERT w11 = w10*w10\nASSERT w1 = w8*w8 + w11*w11\n\n\n",
+  "rc": 0
+ },
+ "id": "a_I_7_sym_8",
+ "mode": "H",
+ "points": [
+  {
+   "err": "",
+   "index": 0,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x02\n",
+   "prover": "ec9014a100b1e525020db9e2a621357d5c9e296dafd473af5d79e6d28f68a9b4",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 1,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x010000\n",
+   "prover": "a4f8bcf300581449a2fcc07594f3538523b10dce3989ab42992ffa4491e46ef6",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 2,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x1575fda5f5308785555518e2a067d30e3a95ec7ece63c9aae0ca7d21e444e47d\n",
+   "prover": "2fd1fa516e24301f4b9b4c7791762a526aaab58c3e132f8f5b595e4fad5f29ee",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 3,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x28127ae277f4f892ea0960437ddd411d7353f1e5599d72cdaa9f564dd7bcc5a8\n",
+   "prover": "5f72c92538aef274015da0b704dcd7300aeb07e61e95ec8a275a1d0cbfa19e9e",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 4,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x1132a3b47bbf667addbea398cac3497ce8161b46dae7f1353d4d92225296ca8a\n",
+   "prover": "e15998db7cf8aa4d012f484a845e417bc0d6c3c0cf5286c8f0eac12fc405fec2",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 5,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x18803da107e3299c72501d352afbd732aeee7024f8a76a09da4cb2e3857512a1\n",
+   "prover": "feb745645626231966b918c10e93b2f6900a6f349340f47a3422ef459ab4f05e",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 6,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x15da43446ffd7d5851f49a2767a4e52bf98ef2fc840aef99d07654639763d188\n",
+   "prover": "6596367706320a68a65d9b45330f9aa5e5301d5c465b2a826c7f3479915b5747",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 7,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x08a356645cd8f1f90c8b626367b7a32019a669425fb79e67b7d004ae1b8ae0d5\n",
+   "prover": "ae298e6243efc1362a97158644b886f587fb0084aa319bb8d0fe09b62f376245",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 8,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x05b5086c655b1ede1c3aa8dc91cfdf130efbf57ee5a75f1d290920fb2b2352b3\n",
+   "prover": "3b53f12b31ab8ac498b84ee9f9ac637091b4e111152163a2c784ba3be0613059",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 9,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x1428380e0bf6da5ec7711dbdb9547a14406474bee2be1d80805106d9f859dd58\n",
+   "prover": "27cf5977ee0d6aa9676f6378541e076d7d24cba2696e4aeeaaee4ba031abde59",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 10,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x1dfcf9d333c5eb0914b1b2413606470db918e89cc5beddf9435b1d507980b40b\n",
+   "prover": "c0c10b60a57e47bdfdfd74924628188c50692ad961d2486f547fe6b9350574a8",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 11,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x1992437ebe45b7a160b3f60a75391dd870e03c2e86621e24afb3e426f33e94c9\n",
+   "prover": "fd2e3af84b1a85ab970ecc87c52f99f062b92aae8719b5ce404f50e0f8f4231e",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 12,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x0209daa8742c202404611daa1341da686f93a3148660eb4dedbcc431c774f417\n",
+   "prover": "9c15a523800dc6bd4d41db606cffa6aedd7bbc62b254ea34a0a1c55b41859a3d",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 13,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x18c63c42d0cfe5444e3199819a80643487f2913de664a9139df96cde1151597c\n",
+   "prover": "f6d63201313f21cc64eb2f829f36f3a3268af75cade16e1ccbed36d9635e1096",
+   "rc": 0,
+   "unchanged": true
+  }
+ ],
+ "src_sha": "620f3138416639247405326f3a20645d6ab4988f92cb0573b59ed74e5a21c178"
+}

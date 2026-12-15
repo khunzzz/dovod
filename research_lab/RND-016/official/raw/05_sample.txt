@@ -1,0 +1,35 @@
+fn main(mut a: ((str<3>, str<1>, str<1>, bool, (Field, str<3>, bool)), bool, ([bool; 1], Field, (str<3>, bool, i16, i16, str<4>), bool), (str<1>, [bool; 1], bool, [bool; 1]))) -> pub ([[Field; 1]; 1], [[Field; 1]; 1], Field, Field, [Field; 1]) {
+    let mut ctx_limit: u32 = 25_u32;
+    if false {
+        unsafe { print_wrapper_1(a) };
+        for idx_b in 989682432_i32 ..= 989682435_i32 {
+            for idx_c in 194_u8 ..= 194_u8 {
+                a.1 = a.2.2.1;
+                for idx_d in 255_u8 .. 255_u8 {
+                    assert((idx_c >= if false {
+                        idx_d
+                    } else {
+                        12_u8
+                    }), "GBW");
+                };
+                ()
+            };
+            let mut e = {
+                unsafe { print_wrapper_2(a) };
+                a = (("KVJ", "C", "P", false, (205622056177788617743850504187374752346, "ACH", true)), false, ([false], 93725172995001084629191310218275449762, ("RMC", true, 18636_i16, 3374_i16, "IRFP"), false), ("R", [true; 1], true, [false; 1]));
+                a.2.0
+            };
+            let mut f: [Field; 1] = [(a.2.0[0_u32] as Field); 1];
+        };
+        ([[(a.2.3 as Field)]], [[126405981098737614649510729039057636153]], -(a.2.2.1 as Field), (a.0.3 as Field), [(a.2.2.1 as Field); 1])
+    } else {
+        ([[74289244255810909125265087293017488093; 1]], [[220452045858198010849952615567710500710]; 1], (a.1 as Field), (a.0.3 as Field), [37927758456749962994272405945640697265])
+    }
+}
+unconstrained fn print_wrapper_1(value: ((str<3>, str<1>, str<1>, bool, (Field, str<3>, bool)), bool, ([bool; 1], Field, (str<3>, bool, i16, i16, str<4>), bool), (str<1>, [bool; 1], bool, [bool; 1]))) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_2(value: ((str<3>, str<1>, str<1>, bool, (Field, str<3>, bool)), bool, ([bool; 1], Field, (str<3>, bool, i16, i16, str<4>), bool), (str<1>, [bool; 1], bool, [bool; 1]))) -> () {
+    println(value)
+}
+

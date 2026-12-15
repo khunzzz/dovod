@@ -1,0 +1,11 @@
+{
+ "args": [
+  "compile",
+  "--force",
+  "--print-acir"
+ ],
+ "err": "",
+ "name": "nargo",
+ "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0, w1]\nreturn values: [w2, w3]\nCALL func: 1, predicate: 1, inputs: [w0, w1], outputs: [w4, w5]\nCALL func: 1, predicate: 1, inputs: [w4, w5], outputs: [w6, w7]\nASSERT w2 = w6\nASSERT w3 = w7\n\nfunc 1\nprivate parameters: [w0, w1]\npublic parameters: []\nreturn values: [w2, w3]\nCALL func: 2, predicate: 1, inputs: [w0, w1], outputs: [w4, w5]\nCALL func: 2, predicate: 1, inputs: [w4, w5], outputs: [w6, w7]\nASSERT w2 = w6\nASSERT w3 = w7\n\nfunc 2\nprivate parameters: [w0, w1]\npublic parameters: []\nreturn values: [w2, w3]\nCALL func: 3, predicate: 1, inputs: [w0, w1], outputs: [w4, w5]\nCALL func: 3, predicate: 1, inputs: [w4, w5], outputs: [w6, w7]\nASSERT w2 = w6\nASSERT w3 = w7\n\nfunc 3\nprivate parameters: [w0, w1]\npublic parameters: []\nreturn values: [w2, w3]\nCALL func: 4, predicate: 1, inputs: [w0, w1], outputs: [w4, w5]\nCALL func: 4, predicate: 1, inputs: [w4, w5], outputs: [w6, w7]\nASSERT w2 = w6\nASSERT w3 = w7\n\nfunc 4\nprivate parameters: [w0, w1]\npublic parameters: []\nreturn values: [w2, w3]\nCALL func: 5, predicate: 1, inputs: [w0, w1], outputs: [w4, w5]\nCALL func: 5, predicate: 1, inputs: [w4, w5], outputs: [w6, w7]\nASSERT w2 = w6\nASSERT w3 = w7\n\nfunc 5\nprivate parameters: [w0, w1]\npublic parameters: []\nreturn values: [w2, w3]\nCALL func: 6, predicate: 1, inputs: [w0, w1], outputs: [w4, w5]\nCALL func: 7, predicate: 1, inputs: [w4, w5], outputs: [w6, w7]\nASSERT w2 = w6\nASSERT w3 = w7\n\nfunc 6\nprivate parameters: [w0, w1]\npublic parameters: []\nreturn values: [w2, w3]\nASSERT w2 = w1\nASSERT w3 = w1*w1 - w0 + 11\n\nfunc 7\nprivate parameters: [w0, w1]\npublic parameters: []\nreturn values: [w2, w3]\nASSERT w2 = w0*w0 - w1 + 3\nASSERT w3 = w0\n\n\n",
+ "rc": 0
+}

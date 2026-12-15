@@ -1,0 +1,43 @@
+{
+  "base": 64,
+  "bn_pairs": 800,
+  "calls": 288,
+  "compose": 144,
+  "distinct_at_point": [
+    32,
+    32,
+    32,
+    32,
+    32
+  ],
+  "functions": 208,
+  "inverse_pairs": 16,
+  "outputs": 320,
+  "programs": 32,
+  "runs": 160,
+  "small": {
+    "2": {
+      "maps": 3,
+      "ordered_pairs": 512,
+      "points": 128
+    },
+    "3": {
+      "maps": 16,
+      "ordered_pairs": 2592,
+      "points": 288
+    },
+    "5": {
+      "maps": 24,
+      "ordered_pairs": 20000,
+      "points": 800
+    },
+    "7": {
+      "maps": 28,
+      "ordered_pairs": 76832,
+      "points": 1568
+    }
+  },
+  "small_pairs": 99936,
+  "small_points": 2784,
+  "unique_bytes": 32
+}

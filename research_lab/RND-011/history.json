@@ -1,0 +1,107 @@
+{
+  "dec": {
+    "distinct_raw": 80,
+    "eligible": 81,
+    "eligible_distinct_raw": 80,
+    "labels": 37,
+    "models": 80,
+    "n": 81,
+    "non_url_rows": 4,
+    "refs": 35,
+    "tiers": {
+      "large": 12,
+      "medium": 24,
+      "stress": 4
+    },
+    "urls": 34,
+    "versions": {
+      "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3": 81
+    }
+  },
+  "dec_now": {
+    "common": 81,
+    "expected_same": 81,
+    "file_same": 81,
+    "only_left": 0,
+    "only_right": 0,
+    "project_same": 81,
+    "raw_same": 81,
+    "reference_same": 81,
+    "scope_same": 81,
+    "shared_equal": true,
+    "source_same": 81,
+    "tier_same": 81,
+    "toml_same": 81,
+    "version_same": 81
+  },
+  "may": {
+    "distinct_raw": 85,
+    "eligible": 81,
+    "eligible_distinct_raw": 80,
+    "labels": 37,
+    "models": 80,
+    "n": 86,
+    "non_url_rows": 4,
+    "refs": 35,
+    "tiers": {
+      "large": 12,
+      "medium": 24,
+      "stress": 4
+    },
+    "urls": 34,
+    "versions": {
+      "1.0.0-beta.20+214dcce417492306a09b8dca6e9d8f59581d0b26": 86
+    }
+  },
+  "may_dec": {
+    "common": 81,
+    "expected_same": 81,
+    "file_same": 0,
+    "only_left": 5,
+    "only_right": 0,
+    "project_same": 77,
+    "raw_same": 0,
+    "reference_same": 81,
+    "scope_same": 81,
+    "shared_equal": true,
+    "source_same": 81,
+    "tier_same": 81,
+    "toml_same": 81,
+    "version_same": 0
+  },
+  "may_now": {
+    "common": 81,
+    "expected_same": 81,
+    "file_same": 0,
+    "only_left": 5,
+    "only_right": 0,
+    "project_same": 77,
+    "raw_same": 0,
+    "reference_same": 81,
+    "scope_same": 81,
+    "shared_equal": true,
+    "source_same": 81,
+    "tier_same": 81,
+    "toml_same": 81,
+    "version_same": 0
+  },
+  "now": {
+    "distinct_raw": 80,
+    "eligible": 81,
+    "eligible_distinct_raw": 80,
+    "labels": 37,
+    "models": 80,
+    "n": 81,
+    "non_url_rows": 4,
+    "refs": 35,
+    "tiers": {
+      "large": 12,
+      "medium": 24,
+      "stress": 4
+    },
+    "urls": 34,
+    "versions": {
+      "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3": 81
+    }
+  }
+}

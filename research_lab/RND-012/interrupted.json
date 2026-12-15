@@ -1,0 +1,35 @@
+{
+ "artifact": {
+  "abi": {
+   "abi_version": 1,
+   "error_types": {},
+   "parameters": [
+    {
+     "name": "x",
+     "type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   ],
+   "return_type": {
+    "abi_type": {
+     "kind": "field"
+    },
+    "visibility": "public"
+   }
+  },
+  "bytecode": "H4sIAAAAAAAA/7XRPQoCMRAF4EmyyV5jS+0UTyAiWImlCBaCW1j4Q9bGMjfIbEAsLaw8gGi/F9nO0sZevYAZhZl6eN8MT5W4Py1ni9XBnbtFkdvtJLfrgKHK4PsIACyrrDUf2rp9bF5H/Ytz42mjcx/sbhvs1c/weK/JaBD8LkuKrBhkpShywvFzQpE1g6w1RQYGWZJ6NgyyMRQ5/UOOZqYfOXafiMseAYX3L+0WfOvhAwAA",
+  "noir_version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
+ },
+ "complete": false,
+ "deadline": 420,
+ "external_rc": 124,
+ "full_artifact_sha": "18bc6b6b426667c7bf33e69ad61ab6288ed53f2b98a85a66ef485bf76076c421",
+ "id": "a_I_7_mono_16",
+ "mode": "R",
+ "prover_sha": "a4f8bcf300581449a2fcc07594f3538523b10dce3989ab42992ffa4491e46ef6",
+ "source_sha": "2c932041126c4e5b5730fffcf61d49da6aa87c2be3980ad1e7df01e9e25bca1f",
+ "stdout_available": false,
+ "toml_sha": "5f9180b142aea1afaac2a7479193659f0c7f7ea688837ff8014811f682624226"
+}

@@ -1,0 +1,9 @@
+{
+ "bytecode": "H4sIAAAAAAAA/7WTKw4CMRRF++Y/uxgJDsIKCCFBESQhQZAwAsEnHQyyO5jXJggUAsUCCPjZyDgcGHTJbGD6Klp903NzT54v8Xzbrja7i7gPiyLnx0XO9wpVlbH2BwAoq6y3nvK6f+0+Z+OHEPNlZ/CenF4HHNU/9W1yxo+YNZkxCtl3QAafQgYXZJDSmPKA0C4ww6zbBQFll9DBLmFIIUfOjLSRP1pripHYgZE4puySONglSSjk1JIsFcFyRAilKZoPCTxzPQRk6JXlH5BfejZDBQAA",
+ "err": "",
+ "id": "a_II_2_sym_8",
+ "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: [w1]\npublic parameters: [w0]\nreturn values: [w2]\nASSERT w0 = w1*w1\nASSERT w3 = w0*w0\nASSERT w1 = w1*w3\nASSERT w4 = w1*w1 + 2*w1 + 1\nASSERT w5 = w4*w4\nASSERT w6 = w5*w5\nASSERT w7 = w1*w1 - 2*w1 + 1\nASSERT w8 = w7*w7\nASSERT w9 = w8*w8\nASSERT w2 = w6*w6 + w9*w9\n\n\n",
+ "rc": 0,
+ "source_sha": "8bb7f584e11662e07b6c3ac6187792b3f9911996eb54a2ed6b324dc1626d3a32",
+ "version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
+}

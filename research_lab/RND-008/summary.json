@@ -1,0 +1,630 @@
+{
+  "all": {
+    "A": {
+      "added": 268,
+      "cli_checked": 60,
+      "fixed": 90,
+      "n": 60,
+      "new": 328,
+      "old": 60,
+      "ops": 418
+    },
+    "B": {
+      "added": 383,
+      "cli_checked": 0,
+      "fixed": 90,
+      "n": 60,
+      "new": 443,
+      "old": 60,
+      "ops": 533
+    },
+    "C": {
+      "added": 225,
+      "cli_checked": 0,
+      "fixed": 90,
+      "n": 60,
+      "new": 285,
+      "old": 60,
+      "ops": 375
+    }
+  },
+  "history": {
+    "compatible": [
+      "4e56feaa7c966db7ebb8d8299ed33cc07c61c8bf",
+      "ea6e7f8e3ead6a4f098856f6b151b1802c31b14c"
+    ],
+    "features": [
+      "abi",
+      "abstraction",
+      "and",
+      "assert",
+      "initialization",
+      "memory",
+      "old_hints",
+      "range",
+      "returns",
+      "test_bitwise_and",
+      "test_bitwise_xor",
+      "test_linear_assert_zero",
+      "test_memory_read",
+      "test_memory_write",
+      "test_nonlinear_assert_zero",
+      "test_range",
+      "xor"
+    ],
+    "new_selector": "b90bbda0d42319eb3bc2ddb1c7d3a5a79c021778",
+    "selectors": [
+      "78b0594417fe6e58aed3eff029f2b1c815219a9c"
+    ]
+  },
+  "overlap": {
+    "AB": 12,
+    "ABC": 12,
+    "AC": 12,
+    "BC": 38
+  },
+  "slices": {
+    "I": {
+      "all": {
+        "A": {
+          "added": 144,
+          "cli_checked": 30,
+          "fixed": 30,
+          "n": 30,
+          "new": 174,
+          "old": 30,
+          "ops": 204
+        },
+        "B": {
+          "added": 200,
+          "cli_checked": 0,
+          "fixed": 30,
+          "n": 30,
+          "new": 230,
+          "old": 30,
+          "ops": 260
+        },
+        "C": {
+          "added": 131,
+          "cli_checked": 0,
+          "fixed": 30,
+          "n": 30,
+          "new": 161,
+          "old": 30,
+          "ops": 191
+        }
+      },
+      "paired": {
+        "a": 174,
+        "c": 161,
+        "fewer": 10,
+        "more": 5,
+        "n": 30,
+        "same": 15
+      },
+      "paired_unique": {
+        "a": 168,
+        "c": 155,
+        "fewer": 10,
+        "more": 5,
+        "n": 27,
+        "same": 12
+      },
+      "unique": {
+        "A": {
+          "added": 141,
+          "cli_checked": 27,
+          "fixed": 27,
+          "n": 27,
+          "new": 168,
+          "old": 27,
+          "ops": 195
+        },
+        "B": {
+          "added": 200,
+          "cli_checked": 0,
+          "fixed": 30,
+          "n": 30,
+          "new": 230,
+          "old": 30,
+          "ops": 260
+        },
+        "C": {
+          "added": 128,
+          "cli_checked": 0,
+          "fixed": 27,
+          "n": 27,
+          "new": 155,
+          "old": 27,
+          "ops": 182
+        }
+      }
+    },
+    "II": {
+      "all": {
+        "A": {
+          "added": 124,
+          "cli_checked": 30,
+          "fixed": 60,
+          "n": 30,
+          "new": 154,
+          "old": 30,
+          "ops": 214
+        },
+        "B": {
+          "added": 183,
+          "cli_checked": 0,
+          "fixed": 60,
+          "n": 30,
+          "new": 213,
+          "old": 30,
+          "ops": 273
+        },
+        "C": {
+          "added": 94,
+          "cli_checked": 0,
+          "fixed": 60,
+          "n": 30,
+          "new": 124,
+          "old": 30,
+          "ops": 184
+        }
+      },
+      "paired": {
+        "a": 154,
+        "c": 124,
+        "fewer": 13,
+        "more": 5,
+        "n": 30,
+        "same": 12
+      },
+      "paired_unique": {
+        "a": 154,
+        "c": 124,
+        "fewer": 13,
+        "more": 5,
+        "n": 30,
+        "same": 12
+      },
+      "unique": {
+        "A": {
+          "added": 124,
+          "cli_checked": 30,
+          "fixed": 60,
+          "n": 30,
+          "new": 154,
+          "old": 30,
+          "ops": 214
+        },
+        "B": {
+          "added": 183,
+          "cli_checked": 0,
+          "fixed": 60,
+          "n": 30,
+          "new": 213,
+          "old": 30,
+          "ops": 273
+        },
+        "C": {
+          "added": 77,
+          "cli_checked": 0,
+          "fixed": 48,
+          "n": 24,
+          "new": 101,
+          "old": 24,
+          "ops": 149
+        }
+      }
+    },
+    "all": {
+      "all": {
+        "A": {
+          "added": 268,
+          "cli_checked": 60,
+          "fixed": 90,
+          "n": 60,
+          "new": 328,
+          "old": 60,
+          "ops": 418
+        },
+        "B": {
+          "added": 383,
+          "cli_checked": 0,
+          "fixed": 90,
+          "n": 60,
+          "new": 443,
+          "old": 60,
+          "ops": 533
+        },
+        "C": {
+          "added": 225,
+          "cli_checked": 0,
+          "fixed": 90,
+          "n": 60,
+          "new": 285,
+          "old": 60,
+          "ops": 375
+        }
+      },
+      "paired": {
+        "a": 328,
+        "c": 285,
+        "fewer": 23,
+        "more": 10,
+        "n": 60,
+        "same": 27
+      },
+      "paired_unique": {
+        "a": 322,
+        "c": 279,
+        "fewer": 23,
+        "more": 10,
+        "n": 57,
+        "same": 24
+      },
+      "unique": {
+        "A": {
+          "added": 265,
+          "cli_checked": 57,
+          "fixed": 87,
+          "n": 57,
+          "new": 322,
+          "old": 57,
+          "ops": 409
+        },
+        "B": {
+          "added": 383,
+          "cli_checked": 0,
+          "fixed": 90,
+          "n": 60,
+          "new": 443,
+          "old": 60,
+          "ops": 533
+        },
+        "C": {
+          "added": 205,
+          "cli_checked": 0,
+          "fixed": 75,
+          "n": 51,
+          "new": 256,
+          "old": 51,
+          "ops": 331
+        }
+      }
+    },
+    "development": {
+      "all": {
+        "A": {
+          "added": 155,
+          "cli_checked": 40,
+          "fixed": 60,
+          "n": 40,
+          "new": 195,
+          "old": 40,
+          "ops": 255
+        },
+        "B": {
+          "added": 234,
+          "cli_checked": 0,
+          "fixed": 60,
+          "n": 40,
+          "new": 274,
+          "old": 40,
+          "ops": 334
+        },
+        "C": {
+          "added": 107,
+          "cli_checked": 0,
+          "fixed": 60,
+          "n": 40,
+          "new": 147,
+          "old": 40,
+          "ops": 207
+        }
+      },
+      "paired": {
+        "a": 195,
+        "c": 147,
+        "fewer": 17,
+        "more": 5,
+        "n": 40,
+        "same": 18
+      },
+      "paired_unique": {
+        "a": 189,
+        "c": 141,
+        "fewer": 17,
+        "more": 5,
+        "n": 37,
+        "same": 15
+      },
+      "unique": {
+        "A": {
+          "added": 152,
+          "cli_checked": 37,
+          "fixed": 57,
+          "n": 37,
+          "new": 189,
+          "old": 37,
+          "ops": 246
+        },
+        "B": {
+          "added": 234,
+          "cli_checked": 0,
+          "fixed": 60,
+          "n": 40,
+          "new": 274,
+          "old": 40,
+          "ops": 334
+        },
+        "C": {
+          "added": 95,
+          "cli_checked": 0,
+          "fixed": 47,
+          "n": 32,
+          "new": 127,
+          "old": 32,
+          "ops": 174
+        }
+      }
+    },
+    "holdout": {
+      "all": {
+        "A": {
+          "added": 113,
+          "cli_checked": 20,
+          "fixed": 30,
+          "n": 20,
+          "new": 133,
+          "old": 20,
+          "ops": 163
+        },
+        "B": {
+          "added": 149,
+          "cli_checked": 0,
+          "fixed": 30,
+          "n": 20,
+          "new": 169,
+          "old": 20,
+          "ops": 199
+        },
+        "C": {
+          "added": 118,
+          "cli_checked": 0,
+          "fixed": 30,
+          "n": 20,
+          "new": 138,
+          "old": 20,
+          "ops": 168
+        }
+      },
+      "paired": {
+        "a": 133,
+        "c": 138,
+        "fewer": 6,
+        "more": 5,
+        "n": 20,
+        "same": 9
+      },
+      "paired_unique": {
+        "a": 133,
+        "c": 138,
+        "fewer": 6,
+        "more": 5,
+        "n": 20,
+        "same": 9
+      },
+      "unique": {
+        "A": {
+          "added": 113,
+          "cli_checked": 20,
+          "fixed": 30,
+          "n": 20,
+          "new": 133,
+          "old": 20,
+          "ops": 163
+        },
+        "B": {
+          "added": 149,
+          "cli_checked": 0,
+          "fixed": 30,
+          "n": 20,
+          "new": 169,
+          "old": 20,
+          "ops": 199
+        },
+        "C": {
+          "added": 110,
+          "cli_checked": 0,
+          "fixed": 28,
+          "n": 19,
+          "new": 129,
+          "old": 19,
+          "ops": 157
+        }
+      }
+    },
+    "mono": {
+      "all": {
+        "A": {
+          "added": 78,
+          "cli_checked": 30,
+          "fixed": 45,
+          "n": 30,
+          "new": 108,
+          "old": 30,
+          "ops": 153
+        },
+        "B": {
+          "added": 181,
+          "cli_checked": 0,
+          "fixed": 45,
+          "n": 30,
+          "new": 211,
+          "old": 30,
+          "ops": 256
+        },
+        "C": {
+          "added": 98,
+          "cli_checked": 0,
+          "fixed": 45,
+          "n": 30,
+          "new": 128,
+          "old": 30,
+          "ops": 173
+        }
+      },
+      "paired": {
+        "a": 108,
+        "c": 128,
+        "fewer": 3,
+        "more": 9,
+        "n": 30,
+        "same": 18
+      },
+      "paired_unique": {
+        "a": 102,
+        "c": 122,
+        "fewer": 3,
+        "more": 9,
+        "n": 27,
+        "same": 15
+      },
+      "unique": {
+        "A": {
+          "added": 75,
+          "cli_checked": 27,
+          "fixed": 42,
+          "n": 27,
+          "new": 102,
+          "old": 27,
+          "ops": 144
+        },
+        "B": {
+          "added": 181,
+          "cli_checked": 0,
+          "fixed": 45,
+          "n": 30,
+          "new": 211,
+          "old": 30,
+          "ops": 256
+        },
+        "C": {
+          "added": 78,
+          "cli_checked": 0,
+          "fixed": 30,
+          "n": 21,
+          "new": 99,
+          "old": 21,
+          "ops": 129
+        }
+      }
+    },
+    "sym": {
+      "all": {
+        "A": {
+          "added": 190,
+          "cli_checked": 30,
+          "fixed": 45,
+          "n": 30,
+          "new": 220,
+          "old": 30,
+          "ops": 265
+        },
+        "B": {
+          "added": 202,
+          "cli_checked": 0,
+          "fixed": 45,
+          "n": 30,
+          "new": 232,
+          "old": 30,
+          "ops": 277
+        },
+        "C": {
+          "added": 127,
+          "cli_checked": 0,
+          "fixed": 45,
+          "n": 30,
+          "new": 157,
+          "old": 30,
+          "ops": 202
+        }
+      },
+      "paired": {
+        "a": 220,
+        "c": 157,
+        "fewer": 20,
+        "more": 1,
+        "n": 30,
+        "same": 9
+      },
+      "paired_unique": {
+        "a": 220,
+        "c": 157,
+        "fewer": 20,
+        "more": 1,
+        "n": 30,
+        "same": 9
+      },
+      "unique": {
+        "A": {
+          "added": 190,
+          "cli_checked": 30,
+          "fixed": 45,
+          "n": 30,
+          "new": 220,
+          "old": 30,
+          "ops": 265
+        },
+        "B": {
+          "added": 202,
+          "cli_checked": 0,
+          "fixed": 45,
+          "n": 30,
+          "new": 232,
+          "old": 30,
+          "ops": 277
+        },
+        "C": {
+          "added": 127,
+          "cli_checked": 0,
+          "fixed": 45,
+          "n": 30,
+          "new": 157,
+          "old": 30,
+          "ops": 202
+        }
+      }
+    }
+  },
+  "union": 118,
+  "unique": {
+    "A": {
+      "added": 265,
+      "cli_checked": 57,
+      "fixed": 87,
+      "n": 57,
+      "new": 322,
+      "old": 57,
+      "ops": 409
+    },
+    "B": {
+      "added": 383,
+      "cli_checked": 0,
+      "fixed": 90,
+      "n": 60,
+      "new": 443,
+      "old": 60,
+      "ops": 533
+    },
+    "C": {
+      "added": 205,
+      "cli_checked": 0,
+      "fixed": 75,
+      "n": 51,
+      "new": 256,
+      "old": 51,
+      "ops": 331
+    }
+  }
+}

@@ -1,0 +1,34 @@
+[
+ {
+  "id": 1,
+  "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/acvm-repo/acir/src/circuit/mod.rs",
+  "title": "Noir 1.0.0-rc.4. Program и Circuit, строки 27–72",
+  "accessed": "2026-12-14",
+  "quotes": [
+   {
+    "text": "pub functions: Vec<Circuit<F>>",
+    "added": "2026-12-14"
+   }
+  ],
+  "sha256": "67783906d32070ca9ab9d098bd9d9915d13c5871f29e1bb34a7aab7e6763bc8f",
+  "size": 27413
+ },
+ {
+  "id": 2,
+  "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/acvm-repo/acir/src/circuit/opcodes.rs",
+  "title": "Noir 1.0.0-rc.4. AssertZero и Call, строки 59–81 и 155–173",
+  "accessed": "2026-12-14",
+  "quotes": [
+   {
+    "text": "polynomial of total degree at most `2`",
+    "added": "2026-12-14"
+   },
+   {
+    "text": "When the predicate evaluates to 1, execution proceeds.",
+    "added": "2026-12-14"
+   }
+  ],
+  "sha256": "3a9179afd2821c616fb6a10c002c4ff2cac8388b614c7c25c25a16e8ecfbdb36",
+  "size": 11316
+ }
+]

@@ -1,0 +1,14 @@
+global G_A: ((bool, bool, [bool; 4], bool, bool), ([bool], (bool, bool)), (bool, bool, [bool; 4], bool, bool), ([bool], (bool, bool)), ([bool], (bool, bool))) = ((false, false, [true; 4], true, true), (@[true, true], (false, false)), (true, false, [true, true, true, true], true, true), (@[], (false, true)), (@[true], (false, false)));
+unconstrained fn main(mut a: bool, mut b: (bool, bool, [bool; 4], bool, bool), mut c: pub u8) -> pub (bool, bool, [bool; 4], bool, bool) {
+    let mut ctx_limit: u32 = 25_u32;
+    let d = b;
+    match d {
+        (item_e, item_f, item_g, item_h, item_i) => {
+            let j = b;
+            match j {
+                (item_k, item_l, item_m, item_n, item_o) => (false, false, [false, false, true, true], true, true),
+            }
+        },
+    }
+}
+

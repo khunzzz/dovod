@@ -1,0 +1,36 @@
+[
+  {
+    "id": 1,
+    "url": "https://usr.lmf.cnrs.fr/~jcf/ftp/publis/hash-consing2.pdf",
+    "title": "Filliâtre J.-C., Conchon S. Type-Safe Modular Hash-Consing. ML 2006, PDF 1, Abstract.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "encapsulates hash-consed terms in an abstract",
+        "added": "2026-12-15"
+      }
+    ],
+    "path": "sharing.pdf",
+    "pages": 8,
+    "bytes": 119611,
+    "sha256": "24297567e617c7769d838d706a84c00694ed0e3d4d942490218713f66c931ef5",
+    "scope": "PDF 1"
+  },
+  {
+    "id": 2,
+    "url": "https://www.cis.upenn.edu/~mhnaik/papers/pldi14b.pdf",
+    "title": "Zhang X., Mangal R., Naik M., Yang H. Hybrid Top-down and Bottom-up Interprocedural Analysis. PLDI 2014, §1, PDF 1.",
+    "accessed": "2026-12-15",
+    "quotes": [
+      {
+        "text": "the summaries they compute are highly reusable and they are easier to parallelize",
+        "added": "2026-12-15"
+      }
+    ],
+    "path": "hybrid.pdf",
+    "pages": 10,
+    "bytes": 515349,
+    "sha256": "cf0da914fc049bc4e8f781ff090845e95adc2df626f1f5d79b44c89fb2b729c2",
+    "scope": "PDF 1"
+  }
+]

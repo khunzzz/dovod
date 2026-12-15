@@ -1,0 +1,23 @@
+{
+ "bytecode": "H4sIAAAAAAAA/83PuwqCcBQG8P/FB2msTfMJQoKmaIygQcggsAva0ugbnOO/nCOceoCovRdxa6ulpZsJouDiZfPM33f4ftzdef5cny2E42u6aW4pEmQC4Nog+UfTAkNernDs2LZhrUeGtRTgusUNGmXkSd8KlH3rPOieHGc4bqq33uayQi14ikcU4vmRexi+IDJR8A5TNVGyqkpWe+UbCcTKdqLkVZW89spPqlQSpVRVKdVe+U2VMmY2oCh+TwiWGVo44hePgD88piBqIwQAAA==",
+ "noir_version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3",
+ "abi": {
+  "abi_version": 1,
+  "parameters": [
+   {
+    "name": "x",
+    "type": {
+     "kind": "field"
+    },
+    "visibility": "public"
+   }
+  ],
+  "return_type": {
+   "abi_type": {
+    "kind": "field"
+   },
+   "visibility": "public"
+  },
+  "error_types": {}
+ }
+}

@@ -1,0 +1,51 @@
+{
+  "H": {
+    "release": "https://github.com/noir-lang/noir/releases/tag/nightly-2026-05-02",
+    "tag": "nightly-2026-05-02",
+    "ref": "214dcce417492306a09b8dca6e9d8f59581d0b26",
+    "asset": "https://github.com/noir-lang/noir/releases/download/nightly-2026-05-02/noir-x86_64-unknown-linux-gnu.tar.gz",
+    "bytes": 26731029,
+    "digest": "sha256:81699a7693d2ba41286927819e2f97b7b821cc66d3ea95887ce1c81624afb2d0",
+    "api": "https://api.github.com/repos/noir-lang/noir/releases/tags/nightly-2026-05-02",
+    "binaries": {
+      "nargo": {
+        "sha256": "062e7ea532b9fa7cc7dfd926a334c0ce72d6089045a8132fe3f2d9382901a0fe",
+        "version": "nargo version = 1.0.0-beta.20\nnoirc version = 1.0.0-beta.20+214dcce417492306a09b8dca6e9d8f59581d0b26\n(git version hash: 214dcce417492306a09b8dca6e9d8f59581d0b26, is dirty: false)\n"
+      }
+    }
+  },
+  "T": {
+    "release": "https://github.com/noir-lang/noir/releases/tag/v1.0.0-beta.20",
+    "tag": "v1.0.0-beta.20",
+    "ref": "b4236c1957d0c26cb65d82adc9e5447b6ff1d629",
+    "asset": "https://github.com/noir-lang/noir/releases/download/v1.0.0-beta.20/noir-x86_64-unknown-linux-gnu.tar.gz",
+    "bytes": 26732894,
+    "digest": "sha256:8fa04d56093dadd8e995c6fb3f93ddf5799fb1dc38033d08d554d607c8432ae7",
+    "api": "https://api.github.com/repos/noir-lang/noir/releases/tags/v1.0.0-beta.20",
+    "binaries": {
+      "nargo": {
+        "sha256": "8d397e32bc9e9be633ce1e89d0c350e33e97f9d8938b2ddda5d5c0365023dbb2",
+        "version": "nargo version = 1.0.0-beta.20\nnoirc version = 1.0.0-beta.20+b4236c1957d0c26cb65d82adc9e5447b6ff1d629\n(git version hash: b4236c1957d0c26cb65d82adc9e5447b6ff1d629, is dirty: false)\n"
+      }
+    }
+  },
+  "R": {
+    "release": "https://github.com/noir-lang/noir/releases/tag/v1.0.0-rc.4",
+    "tag": "v1.0.0-rc.4",
+    "ref": "9cdc6086c58086e35cd2ff3ff3f18d42112277f3",
+    "asset": "https://github.com/noir-lang/noir/releases/download/v1.0.0-rc.4/noir-x86_64-unknown-linux-gnu.tar.gz",
+    "bytes": 33433897,
+    "digest": "sha256:8b06351a89b6cef4b171e1e2e54fb5b1e0ccf1195142eb59b67841d3989b5c0e",
+    "api": "https://api.github.com/repos/noir-lang/noir/releases/tags/v1.0.0-rc.4",
+    "binaries": {
+      "nargo": {
+        "sha256": "4cf503b44c53438b64cd64f23e3e2ad77869388bb1047c818c4c916b61827c05",
+        "version": "nargo version = 1.0.0-rc.4\nnoirc version = 1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3\n(git version hash: 9cdc6086c58086e35cd2ff3ff3f18d42112277f3, is dirty: false)\n"
+      },
+      "noir-execute": {
+        "sha256": "45b6c0447acd4456bfe8e18b3cf4a2412e63a91084b6159c9a8c01a5e333f4b2",
+        "version": "noir-execute version = 1.0.0-rc.4\n\n"
+      }
+    }
+  }
+}

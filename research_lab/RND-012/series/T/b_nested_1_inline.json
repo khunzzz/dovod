@@ -1,0 +1,74 @@
+{
+ "artifact": {
+  "abi": {
+   "error_types": {},
+   "parameters": [
+    {
+     "name": "x",
+     "type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   ],
+   "return_type": {
+    "abi_type": {
+     "kind": "field"
+    },
+    "visibility": "public"
+   }
+  },
+  "bytecode": "H4sIAAAAAAAA/33MPQ5AMBgA0DYuYmQjTiAiMYlRJAYJg8FPymLsDfrpYDWYHEDYXcRmYzFKxQX6DvCUHoapSPISA53tpslIG2Wk4sB31Uh9cpijvgbuQmkYa9bpdVsNzvHwG/2g31Ukh7E8uoR4GSDAjH1wjE04jAAAAA==",
+  "noir_version": "1.0.0-beta.20+b4236c1957d0c26cb65d82adc9e5447b6ff1d629"
+ },
+ "compile": {
+  "err": "",
+  "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nASSERT w1 = w0*w0 + 4\n\n\n",
+  "rc": 0
+ },
+ "id": "b_nested_1_inline",
+ "mode": "T",
+ "points": [
+  {
+   "err": "",
+   "index": 0,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x04\n",
+   "prover": "ec9014a100b1e525020db9e2a621357d5c9e296dafd473af5d79e6d28f68a9b4",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 1,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x05\n",
+   "prover": "a4f8bcf300581449a2fcc07594f3538523b10dce3989ab42992ffa4491e46ef6",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 2,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x08\n",
+   "prover": "1056bcf64d7754cce985487cd499f0928ea8be2228075f1b4f7952a7696a775d",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 3,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x0125\n",
+   "prover": "1c63e8cde6e4e1c9a149234682476c0fd317c9b3b36725ccc0c9e115f2e63878",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 4,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x05\n",
+   "prover": "5c3319281b009566715cff97bb007fdfc1be732f9b51442dc9a6fdbf32c00365",
+   "rc": 0,
+   "unchanged": true
+  }
+ ],
+ "src_sha": "4fc57f845c6c8b4ad6e001d5e495cb110b7651bd361116e6dc83fefff98d388e"
+}

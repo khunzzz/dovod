@@ -1,0 +1,25 @@
+{
+  "AC": {
+    "extra_collapse": 23,
+    "matched_diff": 43,
+    "paired_A": 322,
+    "paired_C": 279,
+    "pairs": 57,
+    "unique_A": 322,
+    "unique_C": 256
+  },
+  "all_hits": 1056,
+  "bytecodes": 118,
+  "distinct_hits": 800,
+  "groups": {
+    "A": 45,
+    "ABC": 12,
+    "B": 22,
+    "BC": 26,
+    "C": 13
+  },
+  "n": 180,
+  "operators": 1326,
+  "overlap_splits": 0,
+  "sources": 133
+}

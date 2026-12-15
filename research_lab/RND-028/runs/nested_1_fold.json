@@ -1,0 +1,280 @@
+{
+  "schema_version": 3,
+  "tool_version": "0.1.0",
+  "artifact": "control.json",
+  "noir_version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3",
+  "summary": {
+    "targets": 5,
+    "verified": 1,
+    "unsafe": 0,
+    "unknown": 4,
+    "unsupported": 0,
+    "error": 0
+  },
+  "solver": "cvc5",
+  "theory": "ff",
+  "timeout_ms": 5000,
+  "fixed_mode": "all-params",
+  "target_mode": "all",
+  "programs": [
+    {
+      "name": "control",
+      "circuits": [
+        {
+          "name": "main",
+          "index": 0,
+          "private_parameters": [],
+          "public_parameters": [
+            0
+          ],
+          "return_values": [
+            1
+          ],
+          "fixed_witnesses": [
+            0
+          ],
+          "witness_wires": 3,
+          "refined_wires": 0,
+          "refinement_queries": 0,
+          "determined_wires": 1,
+          "constant_wires": 0,
+          "undetermined_witnesses": [
+            1,
+            2
+          ],
+          "n_wires": 4,
+          "orig_constraint_count": 1,
+          "alt_constraint_count": 1,
+          "unsupported_reasons": [
+            "opcode 0: Call to ACIR function 1 whose determinism is not established"
+          ],
+          "abstracted_reasons": [],
+          "variables": {
+            "acir_witnesses": 3,
+            "input_parameters": 1,
+            "auxiliary_smt_wires": 0,
+            "outputs": {
+              "total": 1,
+              "checked": 1,
+              "verified": 0,
+              "unsafe": 0,
+              "nondeterministic": 0,
+              "unresolved": 1,
+              "status": "unknown"
+            },
+            "intermediates": {
+              "total": 1,
+              "checked": 1,
+              "verified": 0,
+              "unsafe": 0,
+              "nondeterministic": 0,
+              "unresolved": 1,
+              "status": "unknown"
+            }
+          },
+          "classification": "indeterminate",
+          "targets": [
+            {
+              "witness": "w1",
+              "witness_index": 1,
+              "target_signal": 2,
+              "original_var": "x2",
+              "alternative_var": "y2",
+              "origins": [
+                {
+                  "kind": "return_value",
+                  "return_index": 0
+                }
+              ],
+              "category": "output",
+              "status": "unknown",
+              "decided_by": "not_decided",
+              "reason": "solver skipped (--no-solve)",
+              "abi_name": "return"
+            },
+            {
+              "witness": "w2",
+              "witness_index": 2,
+              "target_signal": 3,
+              "original_var": "x3",
+              "alternative_var": "y3",
+              "origins": [
+                {
+                  "kind": "intermediate"
+                }
+              ],
+              "category": "intermediate",
+              "status": "unknown",
+              "decided_by": "not_decided",
+              "reason": "solver skipped (--no-solve)"
+            }
+          ]
+        },
+        {
+          "name": "g",
+          "index": 1,
+          "private_parameters": [
+            0
+          ],
+          "public_parameters": [],
+          "return_values": [
+            1
+          ],
+          "fixed_witnesses": [
+            0
+          ],
+          "witness_wires": 3,
+          "refined_wires": 0,
+          "refinement_queries": 0,
+          "determined_wires": 1,
+          "constant_wires": 0,
+          "undetermined_witnesses": [
+            1,
+            2
+          ],
+          "n_wires": 4,
+          "orig_constraint_count": 2,
+          "alt_constraint_count": 2,
+          "unsupported_reasons": [],
+          "abstracted_reasons": [
+            "opcode 0: call to ACIR function 2 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+          ],
+          "variables": {
+            "acir_witnesses": 3,
+            "input_parameters": 1,
+            "auxiliary_smt_wires": 0,
+            "outputs": {
+              "total": 1,
+              "checked": 1,
+              "verified": 0,
+              "unsafe": 0,
+              "nondeterministic": 0,
+              "unresolved": 1,
+              "status": "unknown"
+            },
+            "intermediates": {
+              "total": 1,
+              "checked": 1,
+              "verified": 0,
+              "unsafe": 0,
+              "nondeterministic": 0,
+              "unresolved": 1,
+              "status": "unknown"
+            }
+          },
+          "classification": "indeterminate",
+          "targets": [
+            {
+              "witness": "w1",
+              "witness_index": 1,
+              "target_signal": 2,
+              "original_var": "x2",
+              "alternative_var": "y2",
+              "origins": [
+                {
+                  "kind": "return_value",
+                  "return_index": 0
+                }
+              ],
+              "category": "output",
+              "status": "unknown",
+              "decided_by": "not_decided",
+              "reason": "solver skipped (--no-solve)",
+              "abstraction_notes": [
+                "opcode 0: call to ACIR function 2 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+              ]
+            },
+            {
+              "witness": "w2",
+              "witness_index": 2,
+              "target_signal": 3,
+              "original_var": "x3",
+              "alternative_var": "y3",
+              "origins": [
+                {
+                  "kind": "intermediate"
+                }
+              ],
+              "category": "intermediate",
+              "status": "unknown",
+              "decided_by": "not_decided",
+              "reason": "solver skipped (--no-solve)",
+              "abstraction_notes": [
+                "opcode 0: call to ACIR function 2 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "f",
+          "index": 2,
+          "private_parameters": [
+            0
+          ],
+          "public_parameters": [],
+          "return_values": [
+            1
+          ],
+          "fixed_witnesses": [
+            0
+          ],
+          "witness_wires": 2,
+          "refined_wires": 0,
+          "refinement_queries": 0,
+          "determined_wires": 2,
+          "constant_wires": 0,
+          "n_wires": 3,
+          "orig_constraint_count": 1,
+          "alt_constraint_count": 1,
+          "unsupported_reasons": [],
+          "abstracted_reasons": [],
+          "variables": {
+            "acir_witnesses": 2,
+            "input_parameters": 1,
+            "auxiliary_smt_wires": 0,
+            "outputs": {
+              "total": 1,
+              "checked": 1,
+              "verified": 1,
+              "unsafe": 0,
+              "nondeterministic": 0,
+              "unresolved": 0,
+              "status": "deterministic"
+            },
+            "intermediates": {
+              "total": 0,
+              "checked": 0,
+              "verified": 0,
+              "unsafe": 0,
+              "nondeterministic": 0,
+              "unresolved": 0,
+              "status": "not_applicable"
+            }
+          },
+          "classification": "strong_determinism",
+          "targets": [
+            {
+              "witness": "w1",
+              "witness_index": 1,
+              "target_signal": 2,
+              "original_var": "x2",
+              "alternative_var": "y2",
+              "origins": [
+                {
+                  "kind": "return_value",
+                  "return_index": 0
+                }
+              ],
+              "category": "output",
+              "status": "verified",
+              "decided_by": "linear_propagation",
+              "query_orig_constraint_count": 0,
+              "query_alt_constraint_count": 0,
+              "reason": "target is determined by fixed inputs through linear constraints"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

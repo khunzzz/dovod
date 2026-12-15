@@ -1,0 +1,74 @@
+{
+ "methods": [
+  "linear_propagation"
+ ],
+ "shared": [],
+ "slices": {
+  "Все · ID": {
+   "bytecode": 60,
+   "complete": 60,
+   "matched": 60,
+   "n": 60,
+   "off": 60,
+   "ops": 60,
+   "proof": 60,
+   "silent_both": 60,
+   "warned": 0
+  },
+  "Все · уникальные ACIR": {
+   "bytecode": 57,
+   "complete": 57,
+   "matched": 57,
+   "n": 57,
+   "off": 57,
+   "ops": 57,
+   "proof": 57,
+   "silent_both": 57,
+   "warned": 0
+  },
+  "Основные · ID": {
+   "bytecode": 40,
+   "complete": 40,
+   "matched": 40,
+   "n": 40,
+   "off": 40,
+   "ops": 40,
+   "proof": 40,
+   "silent_both": 40,
+   "warned": 0
+  },
+  "Основные · уникальные ACIR": {
+   "bytecode": 37,
+   "complete": 37,
+   "matched": 37,
+   "n": 37,
+   "off": 37,
+   "ops": 37,
+   "proof": 37,
+   "silent_both": 37,
+   "warned": 0
+  },
+  "Отложенные · ID": {
+   "bytecode": 20,
+   "complete": 20,
+   "matched": 20,
+   "n": 20,
+   "off": 20,
+   "ops": 20,
+   "proof": 20,
+   "silent_both": 20,
+   "warned": 0
+  },
+  "Отложенные · уникальные ACIR": {
+   "bytecode": 20,
+   "complete": 20,
+   "matched": 20,
+   "n": 20,
+   "off": 20,
+   "ops": 20,
+   "proof": 20,
+   "silent_both": 20,
+   "warned": 0
+  }
+ }
+}

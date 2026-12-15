@@ -1,0 +1,20 @@
+{
+ "execute": [
+  "execute"
+ ],
+ "flags": [
+  "compile",
+  "--force",
+  "--print-acir"
+ ],
+ "pins": {
+  "PLAN.md": "236fc9d992ac39585f9667c2541755dd0fa25b4754821791a11011c29a66b399",
+  "inputs.json": "4aac5843d33b414fb7681de16b3c5e4bb8d1d0e272e415933880391eef1e4eb1",
+  "locks.json": "2cdd6aeda588dea915c66cd41388f0118a1259b01e1f5f138fc1be066418c88d",
+  "study.py": "f885bbc59766fc357fea44dacce86e4a3ade6b09936d7e9a1ec8407e1eea0295",
+  "test_study.py": "48aa695437da7c2e889ca83f291decfaa16f41ee31d0badc8d1f08d89e6b4e72",
+  "versions.json": "5f7665ce476e959e1dfdcdd58ccdd403e73a0a3d554029b8ad3638fb4d574dce"
+ },
+ "timeout": 20,
+ "toml": "[package]\nname = \"controls\"\ntype = \"bin\"\nauthors = []\n[dependencies]\n"
+}

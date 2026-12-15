@@ -1,0 +1,16 @@
+{
+  "id": 2,
+  "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf",
+  "title": "C. E. Shannon. A Mathematical Theory of Communication, 1948, §6, п. 5, PDF 12",
+  "accessed": "2026-12-15",
+  "quotes": [
+    {
+      "text": "weighted according to the probability of getting that particular",
+      "added": "2026-12-15"
+    }
+  ],
+  "sha256": "6e4e3411984f3edf99dbfe8b941cb5e8a321379ff0cae6ae5c1f592ad8882ca8",
+  "pages": 55,
+  "location": "p. 12, item 5",
+  "file": "shannon.pdf"
+}

@@ -1,0 +1,67 @@
+{
+ "artifact": {
+  "abi": {
+   "abi_version": 1,
+   "error_types": {},
+   "parameters": [
+    {
+     "name": "x",
+     "type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    }
+   ],
+   "return_type": {
+    "abi_type": {
+     "kind": "field"
+    },
+    "visibility": "public"
+   }
+  },
+  "bytecode": "H4sIAAAAAAAA/63PLQqEQBwF8P/MXsS423bZEyyLYBKjCAZBg8EPRotxbjD/GTAbTB5AtHsRm9Fi1xP4Ab78eD/eQ2JZR14YK978sixguROwRKEaNNgPAUA5aG/fZOOnenWW3nJuu8/vZBR9iv9xUfNWo4dDcFmm9IwMF2Uh5TFN7rksEJAIsQLaUpLcfgEAAA==",
+  "noir_version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
+ },
+ "compile": {
+  "err": "",
+  "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nASSERT w2 = w0*w0\nASSERT w0 = w2*w2\nASSERT w1 = w2\n\n\n",
+  "rc": 0
+ },
+ "id": "a_I_2_mono_2",
+ "mode": "R",
+ "points": [
+  {
+   "err": "",
+   "index": 0,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x00\n",
+   "prover": "ec9014a100b1e525020db9e2a621357d5c9e296dafd473af5d79e6d28f68a9b4",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 1,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x01\n",
+   "prover": "a4f8bcf300581449a2fcc07594f3538523b10dce3989ab42992ffa4491e46ef6",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 2,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0xb3c4d79d41a917585bfc41088d8daaa78b17ea66b99c90dd\n",
+   "prover": "ecd0d5a5d6d7ce6c96fc3f408b6623bdb50118d0a1d2f1bf2c879bc84d063d16",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 3,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x30644e72e131a029048b6e193fd84104cc37a73fec2bc5e9b8ca0b2d36636f23\n",
+   "prover": "b8b208fe555aaebf2bdeea64244cfa5dcf92936853c48cd029609e106dc967a1",
+   "rc": 0,
+   "unchanged": true
+  }
+ ],
+ "src_sha": "07f584a3b0f1da01e09e83daa7265d3ea80cb5e0a1834310695e2c5030d7a2e6"
+}

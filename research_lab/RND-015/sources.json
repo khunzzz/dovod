@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "url": "https://arxiv.org/pdf/nlin/0304035v2",
+    "scope": "A. Gómez, J. D. Meiss. Reversors and Symmetries for Polynomial Automorphisms of the Plane. Версия 2, формула (1) и обратное отображение, с. 1–2",
+    "pages": 33,
+    "sha256": "24f13995af21faa5879c0ecdd2c701aff9683fe2fe9ce277a2f656f65743b681",
+    "bytes": 417627
+  },
+  {
+    "id": 2,
+    "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/docs/versioned_docs/version-v1.0.0-rc.4/language/attributes.md",
+    "scope": "Noir. Attributes, rc.4, строки 129–133: fold",
+    "pages": null,
+    "sha256": "c3252048be0a56dc692afbcd6f0a35d1849e0e8bcbd7288059cb904eb7cfb3b3",
+    "bytes": 7288
+  },
+  {
+    "id": 3,
+    "url": "https://arxiv.org/pdf/2005.09797v3",
+    "scope": "S. McKean. Bézoutians and injectivity of polynomial maps. Версия 3, определение 1.1 и следствие 1.4, с. 1–2",
+    "pages": 9,
+    "sha256": "50ded80d81bfa4e06720518a42698369e82d9e0577e8964308554f2641c53c0a",
+    "bytes": 186940
+  }
+]

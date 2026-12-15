@@ -19,11 +19,26 @@ use crate::translate::{self, ModelOptions};
 use crate::{artifact, refine, report, solver, targets};
 
 pub(crate) fn scan(args: ScanArgs) -> Result<()> {
+    if args.replay_composition || args.word_proof || args.carry_proof {
+        crate::positive_replay::validate_mode(&args)?;
+    }
     if let Some(dump_smt) = &args.dump_smt {
         std::fs::create_dir_all(dump_smt)?;
     }
 
     let loaded = artifact::load_programs(&args.artifact)?;
+    let carry_proof = args
+        .carry_proof
+        .then(|| crate::positive_replay::carry::proof(&loaded))
+        .transpose()?;
+    let word_proof = args
+        .word_proof
+        .then(|| crate::positive_replay::words::proof(&loaded))
+        .transpose()?;
+    let replay = args
+        .replay_composition
+        .then(|| crate::positive_replay::replay(&loaded))
+        .transpose()?;
     let noir_version = loaded.noir_version;
     let loaded_programs = loaded.programs;
     let solver_name = args.solver.as_str().to_owned();
@@ -273,8 +288,23 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
         });
     }
 
+    if let Some(receipt) = &replay {
+        receipt.bind(&program_reports)?;
+    }
+    if let Some(word) = &word_proof {
+        word.bind(&program_reports)?;
+    }
+    if let Some(proof) = &carry_proof {
+        proof.bind(&program_reports)?;
+    }
     let report = ScanReport {
-        schema_version: if args.quadratic_proof {
+        schema_version: if carry_proof.is_some() {
+            report::CARRY_SCHEMA_VERSION
+        } else if word_proof.is_some() {
+            report::WORD_SCHEMA_VERSION
+        } else if replay.is_some() {
+            report::REPLAY_SCHEMA_VERSION
+        } else if args.quadratic_proof {
             report::QUADRATIC_SCHEMA_VERSION
         } else {
             REPORT_SCHEMA_VERSION
@@ -293,6 +323,9 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
             .as_ref()
             .map(|path| path.display().to_string()),
         programs: program_reports,
+        composition_replay: replay,
+        word_proof,
+        carry_proof,
     };
     match args.format {
         CliOutputFormat::Human => report.print_human(args.verbose),

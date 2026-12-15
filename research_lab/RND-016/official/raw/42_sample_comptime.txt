@@ -1,0 +1,76 @@
+fn main() -> pub str<4> {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy([("LKCD", "RNQF", "D", ["JS"; 3]); 1], ("AD", 163218916370439693923438471977283661818), ctx_limit) }
+    }
+}
+unconstrained fn func_1(a: [(str<4>, str<4>, str<1>, [str<2>; 3]); 1], b: (str<2>, Field), _ctx_limit: &mut u32) -> str<4> {
+    let m: &[&mut (Field, [i64; 2], i16, Field)] = {
+        {
+            {
+                println(f"v{a}");
+                println(b);
+                assert(({
+                    let c = b;
+                    match c {
+                        (item_d, item_e) => 204405226718134104574369476433664159828_u128,
+                    }
+                } > 313459981467860995062225095841896424959_u128), "KDT");
+                {
+                    let mut idx_f: u32 = 0_u32;
+                    let mut ind_g: u32 = 1_u32;
+                    loop {
+                        if (idx_f == 0_u32) {
+                            break
+                        } else {
+                            idx_f = (idx_f + 1_u32);
+                            if (ind_g != 3_u32) {
+                                break
+                            } else {
+                            };
+                            ind_g = (ind_g + 3_u32);
+                            {
+                                let mut idx_h: u32 = 0_u32;
+                                loop {
+                                    if (idx_h == 2_u32) {
+                                        break
+                                    } else {
+                                        idx_h = (idx_h + 1_u32);
+                                        {
+                                            let mut idx_i: u32 = 0_u32;
+                                            let mut ind_j: u32 = 4_u32;
+                                            while (ind_j == 3_u32) {
+                                                if (idx_i == 2_u32) {
+                                                    break
+                                                } else {
+                                                    idx_i = (idx_i + 1_u32);
+                                                    ind_j = (ind_j - 3_u32);
+                                                    for idx_k in (1562618321_i32 % 7_i32) ..= (if false {
+                                                        262693502_i32
+                                                    } else {
+                                                        2048486107_i32
+                                                    } % 7_i32) {
+                                                        ()
+                                                    };
+                                                    ind_j = 1152677820_u32;
+                                                }
+                                            }
+                                        };
+                                        let l: i16 = -13042_i16;
+                                    }
+                                }
+                            };
+                            continue;
+                        }
+                    }
+                };
+                (&@[])
+            }
+        }
+    };
+    "ABRU"
+}
+unconstrained fn func_1_proxy(a: [(str<4>, str<4>, str<1>, [str<2>; 3]); 1], b: (str<2>, Field), mut ctx_limit: u32) -> str<4> {
+    func_1(a, b, (&mut ctx_limit))
+}
+

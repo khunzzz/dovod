@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/tooling/ast_fuzzer/README.md",
+    "title": "Noir, AST Fuzzer, примечание к печати AST, ревизия 9cdc6086",
+    "accessed": "2026-12-14",
+    "quotes": [
+      {
+        "text": "it is not guaranteed to parse back unchanged",
+        "added": "2026-12-14"
+      }
+    ],
+    "file": "references/README.md",
+    "sha256": "f7db634793237ba00ad562be3ee0277467a088d4acc05e0f33ea265cf8edc5b9",
+    "bytes": 4396
+  },
+  {
+    "id": 2,
+    "url": "https://raw.githubusercontent.com/noir-lang/noir/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/docs/versioned_docs/version-v1.0.0-rc.4/reference/nargo_commands.md",
+    "title": "Noir, Nargo 1.0.0-rc.4, раздел nargo compile",
+    "accessed": "2026-12-14",
+    "quotes": [
+      {
+        "text": "Display the ACIR for compiled circuit, including the Brillig bytecode",
+        "added": "2026-12-14"
+      }
+    ],
+    "file": "references/nargo_commands.md",
+    "sha256": "00ecd1f679a404a72c8707a9def60945a99f6f3cfe33c8dbd03caeed5ca0942b",
+    "bytes": 33805
+  }
+]

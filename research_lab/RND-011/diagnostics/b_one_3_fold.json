@@ -1,0 +1,9 @@
+{
+ "bytecode": "H4sIAAAAAAAA/42OPQ6CQBBGd/AiltppPIEhJlbG0phYkIiJCf5ksbHcG8zMGmpNqDyAkZ6L0NFBQwtsS8Py1e99eSPmKL545yur2PWC4AUkyNGI6Vj0D9R3GYa+fOx9edPIbDfAMLPjRmbz9/S/Xf2U2h0mi3z9TO7kZpUuDeTYETSJgNHnRJ0E0nZVCBrS2X9UNE1NpgIQWyierAA/AQAA",
+ "err": "",
+ "id": "b_one_3_fold",
+ "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nCALL func: 1, predicate: 1, inputs: [w0], outputs: [w2]\nASSERT w1 = w2 + 1\n\nfunc 1\nprivate parameters: [w0]\npublic parameters: []\nreturn values: [w1]\nASSERT w1 = w0*w0 + 3\n\n\n",
+ "rc": 0,
+ "source_sha": "60e878da18bf2db90111e492441e6d7c1f7d79d46b2fd4a90b513246875cf8eb",
+ "version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
+}

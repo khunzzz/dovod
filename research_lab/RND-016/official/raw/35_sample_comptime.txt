@@ -1,0 +1,93 @@
+fn main() -> pub (bool, bool, str<3>, bool) {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(true, ("EKT", ("COQ", (true, true, "DXI", false), "WA"), true, true, "UML"), ctx_limit) }
+    }
+}
+#[inline_always]
+unconstrained fn func_1(a: bool, mut b: (str<3>, (str<3>, (bool, bool, str<3>, bool), str<2>), bool, bool, str<3>), ctx_limit: &mut u32) -> (bool, bool, str<3>, bool) {
+    if ((*ctx_limit) == 0_u32) {
+        (false, true, "JKD", true)
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        let c = b;
+        match c {
+            (item_d, item_e, item_f, item_g, item_h) => {
+                let i = b;
+                match i {
+                    (item_j, item_k, item_l, item_m, item_n) => if (((a as Field) - 68625470505992478789753603064493277583) == (item_f as Field)) {
+                        item_e.1
+                    } else {
+                        assert(({
+                            let o = item_e;
+                            match o {
+                                (item_p, item_q, item_r) => func_3((true, false, item_e.1.2, a), b.1.1.0, item_g, ctx_limit),
+                            }
+                        } > func_1(a, (item_k.1.2, ("PHO", (true, true, "EGB", true), b.1.2), item_l, item_f, item_j), ctx_limit).3), "SCY");
+                        assert(((!a) <= func_3((item_k.1.1, item_g, "CRP", a), b.1.1.3, item_f, ctx_limit)), "PRL");
+                        if func_3({
+                            let s = b;
+                            match s {
+                                (item_t, item_u, item_v, item_w, item_x) => func_1(item_k.1.1, ("SIQ", ("XDO", (false, false, "BWN", false), "XO"), false, false, "ZLL"), ctx_limit),
+                            }
+                        }, (!item_f), (a != item_g), ctx_limit) {
+                            {
+                                let mut idx_y: u32 = 0_u32;
+                                loop {
+                                    if (idx_y == 8_u32) {
+                                        break
+                                    } else {
+                                        idx_y = (idx_y + 1_u32);
+                                        println(f"v{a}");
+                                        {
+                                            let mut idx_z: u32 = 0_u32;
+                                            while func_3(b.1.1, item_k.1.0, b.3, ctx_limit) {
+                                                if (idx_z == 3_u32) {
+                                                    break
+                                                } else {
+                                                    idx_z = (idx_z + 1_u32);
+                                                    break;
+                                                }
+                                            }
+                                        };
+                                        b.1.0 = "PRV";
+                                    }
+                                }
+                            };
+                            item_k.1
+                        } else {
+                            item_k.1
+                        }
+                    },
+                }
+            },
+        }
+    }
+}
+unconstrained fn func_3(mut a: (bool, bool, str<3>, bool), b: bool, mut c: bool, ctx_limit: &mut u32) -> bool {
+    if ((*ctx_limit) == 0_u32) {
+        true
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        let d = a;
+        match d {
+            (item_e, item_f, item_g, item_h) => {
+                let i = item_f;
+                match i {
+                    
+                    _ => ({
+                        let j = a;
+                        match j {
+                            (item_k, item_l, item_m, item_n) => func_3((false, item_l, a.2, item_k), item_h, true, ctx_limit),
+                        }
+                    } <= (true != item_f)),
+                }
+            },
+        }
+    }
+}
+#[inline_always]
+unconstrained fn func_1_proxy(a: bool, mut b: (str<3>, (str<3>, (bool, bool, str<3>, bool), str<2>), bool, bool, str<3>), mut ctx_limit: u32) -> (bool, bool, str<3>, bool) {
+    func_1(a, b, (&mut ctx_limit))
+}
+

@@ -1,0 +1,11 @@
+{
+ "Nargo.toml.txt": "e3cacf7494cdcece43686eacdc6feb1078dfd0e2e4268e7c0001bf028eb0898b",
+ "before/PROTOCOL.md.txt": "a65b9b14ef9f756a026cd376177321426a64cadd223935c5dcb2c6d85dc98433",
+ "before/replay.py.txt": "91c5ae745ab3f2f2ed6cf3d5844af870779906d1ea32911a7c5f25a1c08f2933",
+ "before/selection.py.txt": "948843217556460991810e70da7b55c1d21f6eac65bd7031e487dc2c6e0b093b",
+ "before/test_replay.py.txt": "f3cff4512ffc898d0c0e6d3af62dfadb01379ebac959894d160a77e46a357077",
+ "before/verify.py.txt": "20f24e5fb5444d61658fd1c89c1f220669a9dbf23a3a3e27c7c169c47113a79b",
+ "run.json": "7a64c9e6ef5c81c0763a83267c4c25bfaf259dcfe194a95646886654275b1634",
+ "selection.json": "94d0e5f926144a9d777f1b160fdce9db06f8530cc13c078b5d99e3264c195f5f",
+ "static.jsonl": "c56393cdc2baa1d8cca39e47473b3e767c42808ced4d580a077bcc6223d5fa19"
+}

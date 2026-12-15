@@ -1,0 +1,17 @@
+{
+  "classes": 57,
+  "double": 140,
+  "inputs": 578,
+  "public": 438,
+  "repeats": [
+    [
+      "a_I_2_mono_1",
+      "a_I_2_mono_16",
+      "a_I_2_mono_4"
+    ],
+    [
+      "a_I_2_mono_2",
+      "a_I_2_mono_8"
+    ]
+  ]
+}

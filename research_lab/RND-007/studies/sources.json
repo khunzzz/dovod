@@ -1,0 +1,91 @@
+{
+  "papers": [
+    {
+      "url": "https://arxiv.org/pdf/2010.10824v3",
+      "sha256": "b862f7be7ce3c5b17cdb37ea8691020d7cf9794602443acb897da614b13684c4",
+      "size": 2846814,
+      "pdf_page": 7,
+      "anchor": "§2.1, (2.1)–(2.2)"
+    },
+    {
+      "url": "https://www.math.uwaterloo.ca/~harvey/Publications/AlgebraicMatching/Algebraic-SIAM.pdf",
+      "sha256": "e2f12f53b5dad37d571be71d161b728916155d96988ebe55863d2dbaedeee90b",
+      "size": 312165,
+      "pdf_page": 13,
+      "anchor": "Fact 6"
+    },
+    {
+      "url": "https://arxiv.org/pdf/1708.08544",
+      "sha256": "3c33fe9bb5cee935bc38ca10217318717cae5373d9f059658d1c26ebc0fdaa4e",
+      "size": 196743,
+      "pdf_page": 9,
+      "anchor": "Proposition 2.2"
+    },
+    {
+      "url": "https://arxiv.org/pdf/1001.2554",
+      "sha256": "8ace8699dc798f7a81c183754b0574e7a88f697b76fd2b2a66b1c74a150bcd49",
+      "size": 90934,
+      "pdf_page": 2,
+      "anchor": "Corollary 3"
+    },
+    {
+      "url": "https://neidinger.net/SIAMRevMultiPolyInt.pdf",
+      "sha256": "bba48f5732dff461aefd1b997f0d6a8a45b0831ec9a845eab3c46cadec764926",
+      "size": 466043,
+      "pdf_page": 5,
+      "anchor": "Definition 1"
+    }
+  ],
+  "compiler": [
+    {
+      "path": "acvm-repo/acir/src/serialization.rs",
+      "version": "9cdc6086c58086e35cd2ff3ff3f18d42112277f3",
+      "url": "https://github.com/noir-lang/noir/blob/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/acvm-repo/acir/src/serialization.rs",
+      "sha256": "4a0109a4f882c30658cd4a2fa2c513133d52606c72d7d438b885a9b43264bab7",
+      "loc": [
+        21,
+        24,
+        99
+      ]
+    },
+    {
+      "path": "acvm-repo/acir/src/circuit/mod.rs",
+      "version": "9cdc6086c58086e35cd2ff3ff3f18d42112277f3",
+      "url": "https://github.com/noir-lang/noir/blob/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/acvm-repo/acir/src/circuit/mod.rs",
+      "sha256": "67783906d32070ca9ab9d098bd9d9915d13c5871f29e1bb34a7aab7e6763bc8f",
+      "loc": [
+        33,
+        75
+      ]
+    },
+    {
+      "path": "acvm-repo/acir/src/native_types/expression/mod.rs",
+      "version": "9cdc6086c58086e35cd2ff3ff3f18d42112277f3",
+      "url": "https://github.com/noir-lang/noir/blob/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/acvm-repo/acir/src/native_types/expression/mod.rs",
+      "sha256": "c843eeb23ab31418a27abfef80c56abe8dc408e2c3ef0a624edf0e39db825af5",
+      "loc": [
+        35,
+        48
+      ]
+    },
+    {
+      "path": "docs/versioned_docs/version-v1.0.0-rc.4/tooling/tests.md",
+      "version": "9cdc6086c58086e35cd2ff3ff3f18d42112277f3",
+      "url": "https://github.com/noir-lang/noir/blob/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/docs/versioned_docs/version-v1.0.0-rc.4/tooling/tests.md",
+      "sha256": "5bbee629659330fe078a72404b064de58a8ed5b0039b9a9057185c888fb6e2f0",
+      "loc": [
+        80
+      ]
+    },
+    {
+      "path": "tooling/ast_fuzzer/README.md",
+      "version": "9cdc6086c58086e35cd2ff3ff3f18d42112277f3",
+      "url": "https://github.com/noir-lang/noir/blob/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/tooling/ast_fuzzer/README.md",
+      "sha256": "f7db634793237ba00ad562be3ee0277467a088d4acc05e0f33ea265cf8edc5b9",
+      "loc": [
+        1,
+        6
+      ]
+    }
+  ]
+}

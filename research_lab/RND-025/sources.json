@@ -1,0 +1,41 @@
+[
+  {
+    "id": 1,
+    "url": "https://doc.rust-lang.org/std/thread/fn.scope.html",
+    "title": "Rust, std::thread::scope, окончание scoped threads",
+    "accessed": "2026-12-14",
+    "quotes": [
+      {
+        "text": "the scope guarantees all threads will be joined at the end of the scope",
+        "added": "2026-12-14"
+      }
+    ],
+    "sha256": "79eb10cc939be61e4d1415ce89ffb2a3c69cad65af846c5801eecd45e362b2e0"
+  },
+  {
+    "id": 2,
+    "url": "https://docs.python.org/3/library/time.html",
+    "title": "Python, time.perf_counter_ns",
+    "accessed": "2026-12-14",
+    "quotes": [
+      {
+        "text": "perf_counter_ns() to avoid the precision loss caused by the float type",
+        "added": "2026-12-14"
+      }
+    ],
+    "sha256": "0e9273878b13af8344d2141c67a97fdf323ed181ce6360cde31233d589f4fac0"
+  },
+  {
+    "id": 3,
+    "url": "https://doc.rust-lang.org/std/time/struct.Instant.html",
+    "title": "Rust, std::time::Instant",
+    "accessed": "2026-12-14",
+    "quotes": [
+      {
+        "text": "A measurement of a monotonically nondecreasing clock",
+        "added": "2026-12-14"
+      }
+    ],
+    "sha256": "cf8456fb8a748b382964198ca7b8520f27d7ef5286bbe3037aacf10447c96a2a"
+  }
+]

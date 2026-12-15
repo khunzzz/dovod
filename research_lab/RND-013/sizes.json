@@ -1,0 +1,362 @@
+[
+ {
+  "family": "F041",
+  "group": "large_2",
+  "key": "K041",
+  "may": 388,
+  "may_hash": "d4a1a28083d92f22c94bc3b10d121783c724ec2a2b578bc458384d7f3fdd8d49",
+  "now": 388,
+  "now_hash": "d4a1a28083d92f22c94bc3b10d121783c724ec2a2b578bc458384d7f3fdd8d49"
+ },
+ {
+  "family": "F041",
+  "group": "large_1",
+  "key": "K042",
+  "may": 387,
+  "may_hash": "6defdf4baf10e6b30487f9383e1877151a308a1d3decfcfbe5694f3c3a4fbaa1",
+  "now": 387,
+  "now_hash": "6defdf4baf10e6b30487f9383e1877151a308a1d3decfcfbe5694f3c3a4fbaa1"
+ },
+ {
+  "family": "F042",
+  "group": "large_2",
+  "key": "K043",
+  "may": 388,
+  "may_hash": "09fe7b044bb982ae46c35427861d3dfff8a311960a9d3a69b95a7970aaad6f91",
+  "now": 388,
+  "now_hash": "09fe7b044bb982ae46c35427861d3dfff8a311960a9d3a69b95a7970aaad6f91"
+ },
+ {
+  "family": "F042",
+  "group": "large_1",
+  "key": "K044",
+  "may": 387,
+  "may_hash": "b67d5fc5de9d5a616407e4e0b6dad6fec30fdf6fe1d532caf45646fc0fab5565",
+  "now": 387,
+  "now_hash": "b67d5fc5de9d5a616407e4e0b6dad6fec30fdf6fe1d532caf45646fc0fab5565"
+ },
+ {
+  "family": "F043",
+  "group": "large_2",
+  "key": "K045",
+  "may": 388,
+  "may_hash": "09b6a61ed1fe931aed727dcfed75e1d02a1c14c14291755d0ae12166d7109c58",
+  "now": 388,
+  "now_hash": "09b6a61ed1fe931aed727dcfed75e1d02a1c14c14291755d0ae12166d7109c58"
+ },
+ {
+  "family": "F043",
+  "group": "large_1",
+  "key": "K046",
+  "may": 387,
+  "may_hash": "9c910cefbbe1c8d2f82683521019acfde5137fc21e1dcce1200ca5790e7331aa",
+  "now": 387,
+  "now_hash": "9c910cefbbe1c8d2f82683521019acfde5137fc21e1dcce1200ca5790e7331aa"
+ },
+ {
+  "family": "F044",
+  "group": "large_2",
+  "key": "K047",
+  "may": 388,
+  "may_hash": "634629d0aeb5d8f8701712e9f0ed32f9f92d2ddba38651ebe3f4fa23448ede48",
+  "now": 388,
+  "now_hash": "634629d0aeb5d8f8701712e9f0ed32f9f92d2ddba38651ebe3f4fa23448ede48"
+ },
+ {
+  "family": "F044",
+  "group": "large_1",
+  "key": "K048",
+  "may": 387,
+  "may_hash": "4cdd73937e6d51e7e8d922cef131bfcbe3e62d5644aa795a9c34b2f4fb161c4a",
+  "now": 387,
+  "now_hash": "4cdd73937e6d51e7e8d922cef131bfcbe3e62d5644aa795a9c34b2f4fb161c4a"
+ },
+ {
+  "family": "F045",
+  "group": "large_2",
+  "key": "K049",
+  "may": 388,
+  "may_hash": "2d8c47fe41d6ce93b22ceaba421ece85abaa8135caa710a16401b7a082bc3e13",
+  "now": 388,
+  "now_hash": "2d8c47fe41d6ce93b22ceaba421ece85abaa8135caa710a16401b7a082bc3e13"
+ },
+ {
+  "family": "F045",
+  "group": "large_1",
+  "key": "K050",
+  "may": 387,
+  "may_hash": "9ab5a0444810452af8a71439f215cb4b5b19a5035c3ae4fc893264a20d74f30c",
+  "now": 387,
+  "now_hash": "9ab5a0444810452af8a71439f215cb4b5b19a5035c3ae4fc893264a20d74f30c"
+ },
+ {
+  "family": "F046",
+  "group": "large_2",
+  "key": "K051",
+  "may": 388,
+  "may_hash": "2d568c480497d91a696ab5fabe28e09d5c7f71377e136c3a46d85975d4994e1e",
+  "now": 388,
+  "now_hash": "2d568c480497d91a696ab5fabe28e09d5c7f71377e136c3a46d85975d4994e1e"
+ },
+ {
+  "family": "F046",
+  "group": "large_1",
+  "key": "K052",
+  "may": 387,
+  "may_hash": "acfc872eaf72b2806c0baa1ad3b8728eeac2909bd5abf4b604e77dd539f82e98",
+  "now": 387,
+  "now_hash": "acfc872eaf72b2806c0baa1ad3b8728eeac2909bd5abf4b604e77dd539f82e98"
+ },
+ {
+  "family": "F047",
+  "group": "medium_2",
+  "key": "K053",
+  "may": 228,
+  "may_hash": "ddd198e9b3876e1fcdb8e5fb98e5c6bb7b0d50db1534a9fe209dfbc7e21388b5",
+  "now": 228,
+  "now_hash": "ddd198e9b3876e1fcdb8e5fb98e5c6bb7b0d50db1534a9fe209dfbc7e21388b5"
+ },
+ {
+  "family": "F047",
+  "group": "medium_1",
+  "key": "K054",
+  "may": 227,
+  "may_hash": "85f108bce5a6394be5933ff54db6f50931d768bba047d227a653e04791fdb306",
+  "now": 227,
+  "now_hash": "85f108bce5a6394be5933ff54db6f50931d768bba047d227a653e04791fdb306"
+ },
+ {
+  "family": "F048",
+  "group": "medium_2",
+  "key": "K055",
+  "may": 292,
+  "may_hash": "c25cb20a2f21712b622073fc165264cac6ac796731714cdc2983f4c5ed389c5f",
+  "now": 292,
+  "now_hash": "c25cb20a2f21712b622073fc165264cac6ac796731714cdc2983f4c5ed389c5f"
+ },
+ {
+  "family": "F048",
+  "group": "medium_1",
+  "key": "K056",
+  "may": 291,
+  "may_hash": "b6b2734f01106117ad0f2a44978cd736d8c7acb1682741211436568876da9f1d",
+  "now": 291,
+  "now_hash": "b6b2734f01106117ad0f2a44978cd736d8c7acb1682741211436568876da9f1d"
+ },
+ {
+  "family": "F049",
+  "group": "medium_2",
+  "key": "K057",
+  "may": 132,
+  "may_hash": "284a8ef838e3eafc760c66843278869390b990603f3d59bda55efc58ff072c42",
+  "now": 132,
+  "now_hash": "284a8ef838e3eafc760c66843278869390b990603f3d59bda55efc58ff072c42"
+ },
+ {
+  "family": "F049",
+  "group": "medium_1",
+  "key": "K058",
+  "may": 131,
+  "may_hash": "402bf708f3b7218a93670fe3c20ebcbc17f209b664fc304ab38432aa3b65d7e9",
+  "now": 131,
+  "now_hash": "402bf708f3b7218a93670fe3c20ebcbc17f209b664fc304ab38432aa3b65d7e9"
+ },
+ {
+  "family": "F050",
+  "group": "medium_2",
+  "key": "K059",
+  "may": 196,
+  "may_hash": "d40fd655f1862ef552add9a3cf86aa9cf9286a1d20b48a2e687b9378ff5d8e72",
+  "now": 196,
+  "now_hash": "d40fd655f1862ef552add9a3cf86aa9cf9286a1d20b48a2e687b9378ff5d8e72"
+ },
+ {
+  "family": "F050",
+  "group": "medium_1",
+  "key": "K060",
+  "may": 195,
+  "may_hash": "b1b4c38c04cd9a5946af9ea80a728efab6367a931f8173d0629bdd32caacbd4e",
+  "now": 195,
+  "now_hash": "b1b4c38c04cd9a5946af9ea80a728efab6367a931f8173d0629bdd32caacbd4e"
+ },
+ {
+  "family": "F051",
+  "group": "medium_2",
+  "key": "K061",
+  "may": 100,
+  "may_hash": "981249d12be186e50495d75789b45332923a6b53f583de2b3b60091487b6d2bd",
+  "now": 100,
+  "now_hash": "981249d12be186e50495d75789b45332923a6b53f583de2b3b60091487b6d2bd"
+ },
+ {
+  "family": "F051",
+  "group": "medium_1",
+  "key": "K062",
+  "may": 99,
+  "may_hash": "33ce9af4494a2b3c0cba22b8473fc310347bb8bc17fe6ad876063f170a5b00f9",
+  "now": 99,
+  "now_hash": "33ce9af4494a2b3c0cba22b8473fc310347bb8bc17fe6ad876063f170a5b00f9"
+ },
+ {
+  "family": "F052",
+  "group": "medium_2",
+  "key": "K063",
+  "may": 196,
+  "may_hash": "267ac1ae1af7dce3c86c7cda181e60b376615eab21cecaf418e8ca89f7b77f71",
+  "now": 196,
+  "now_hash": "267ac1ae1af7dce3c86c7cda181e60b376615eab21cecaf418e8ca89f7b77f71"
+ },
+ {
+  "family": "F052",
+  "group": "medium_1",
+  "key": "K064",
+  "may": 195,
+  "may_hash": "0497e2df35655342bea6d62213c879d78d118cd4f484f874e2314aaf7bd561f2",
+  "now": 195,
+  "now_hash": "0497e2df35655342bea6d62213c879d78d118cd4f484f874e2314aaf7bd561f2"
+ },
+ {
+  "family": "F053",
+  "group": "medium_2",
+  "key": "K065",
+  "may": 292,
+  "may_hash": "af20be996bd45114059958f9ecfb37a09641d2cd60b8cfde22964a6cbf40f452",
+  "now": 292,
+  "now_hash": "af20be996bd45114059958f9ecfb37a09641d2cd60b8cfde22964a6cbf40f452"
+ },
+ {
+  "family": "F053",
+  "group": "medium_1",
+  "key": "K066",
+  "may": 291,
+  "may_hash": "82e62b905e13ddfdb277c361f914815f0909d2dcb380e18ad876b2f825021f5e",
+  "now": 291,
+  "now_hash": "82e62b905e13ddfdb277c361f914815f0909d2dcb380e18ad876b2f825021f5e"
+ },
+ {
+  "family": "F054",
+  "group": "medium_2",
+  "key": "K067",
+  "may": 100,
+  "may_hash": "d552a98755edb872fda8f214c4b58468dafd2e96d93b8839c11334e5d99cdb3f",
+  "now": 100,
+  "now_hash": "d552a98755edb872fda8f214c4b58468dafd2e96d93b8839c11334e5d99cdb3f"
+ },
+ {
+  "family": "F054",
+  "group": "medium_1",
+  "key": "K068",
+  "may": 99,
+  "may_hash": "571bdda22fd1e300d5ce9b5d4a6f7dd8ec2d409bd842c2a4cb26b409180110a1",
+  "now": 99,
+  "now_hash": "571bdda22fd1e300d5ce9b5d4a6f7dd8ec2d409bd842c2a4cb26b409180110a1"
+ },
+ {
+  "family": "F055",
+  "group": "medium_2",
+  "key": "K069",
+  "may": 196,
+  "may_hash": "3d2951b88616b71f2f7b9d9c2cd35fba9973151ae5df210a94a84d73c344efe5",
+  "now": 196,
+  "now_hash": "3d2951b88616b71f2f7b9d9c2cd35fba9973151ae5df210a94a84d73c344efe5"
+ },
+ {
+  "family": "F055",
+  "group": "medium_1",
+  "key": "K070",
+  "may": 195,
+  "may_hash": "ab9af36aa1427b6d07e69adf693ea6b93e40222bb5d2fd734026d2a15fc7cd2c",
+  "now": 195,
+  "now_hash": "ab9af36aa1427b6d07e69adf693ea6b93e40222bb5d2fd734026d2a15fc7cd2c"
+ },
+ {
+  "family": "F056",
+  "group": "medium_2",
+  "key": "K071",
+  "may": 100,
+  "may_hash": "0190fa8765f7648de200472ccab5574c062bf82e8be643a15bd56ddd3b8024d9",
+  "now": 100,
+  "now_hash": "0190fa8765f7648de200472ccab5574c062bf82e8be643a15bd56ddd3b8024d9"
+ },
+ {
+  "family": "F056",
+  "group": "medium_1",
+  "key": "K072",
+  "may": 99,
+  "may_hash": "c88273cead03e617766d8b2d490be73e6d55ef2dfb288594fbbebec598a2111b",
+  "now": 99,
+  "now_hash": "c88273cead03e617766d8b2d490be73e6d55ef2dfb288594fbbebec598a2111b"
+ },
+ {
+  "family": "F057",
+  "group": "medium_2",
+  "key": "K073",
+  "may": 228,
+  "may_hash": "e27784ce55302fa43dfd72feb3492306834f224ab8464a10db479516e70e7531",
+  "now": 228,
+  "now_hash": "e27784ce55302fa43dfd72feb3492306834f224ab8464a10db479516e70e7531"
+ },
+ {
+  "family": "F057",
+  "group": "medium_1",
+  "key": "K074",
+  "may": 227,
+  "may_hash": "afaccae7ea6cf777389e335dccad2a15bcb151d52a49845b5154de521e2fd55d",
+  "now": 227,
+  "now_hash": "afaccae7ea6cf777389e335dccad2a15bcb151d52a49845b5154de521e2fd55d"
+ },
+ {
+  "family": "F058",
+  "group": "medium_2",
+  "key": "K075",
+  "may": 196,
+  "may_hash": "81c1c294f5ea9dd1796b63891c70cf7e24a2bbb866976ff06498bb65de8df03e",
+  "now": 196,
+  "now_hash": "81c1c294f5ea9dd1796b63891c70cf7e24a2bbb866976ff06498bb65de8df03e"
+ },
+ {
+  "family": "F058",
+  "group": "medium_1",
+  "key": "K076",
+  "may": 195,
+  "may_hash": "3881b044bd78dac00da7124d5d15fbe7ae659f9402887c19ad1be2301c78955e",
+  "now": 195,
+  "now_hash": "3881b044bd78dac00da7124d5d15fbe7ae659f9402887c19ad1be2301c78955e"
+ },
+ {
+  "family": "F059",
+  "group": "stress_2",
+  "key": "K077",
+  "may": 2052,
+  "may_hash": "00b001146dd9f8a479b43f34814fc2807eab11436bbc869b2077ae2406da7cda",
+  "now": 2052,
+  "now_hash": "00b001146dd9f8a479b43f34814fc2807eab11436bbc869b2077ae2406da7cda"
+ },
+ {
+  "family": "F059",
+  "group": "stress_1",
+  "key": "K078",
+  "may": 2051,
+  "may_hash": "fdfcb3f59b9995e6ab469251584c07025746d2129df48f9e0291739a7bf27748",
+  "now": 2051,
+  "now_hash": "fdfcb3f59b9995e6ab469251584c07025746d2129df48f9e0291739a7bf27748"
+ },
+ {
+  "family": "F060",
+  "group": "stress_2",
+  "key": "K079",
+  "may": 2052,
+  "may_hash": "834a2fe9ec276620d4a4bccc30fe6f71b4d6ae62de30ae90e7ddfb82d73b20a7",
+  "now": 2052,
+  "now_hash": "834a2fe9ec276620d4a4bccc30fe6f71b4d6ae62de30ae90e7ddfb82d73b20a7"
+ },
+ {
+  "family": "F060",
+  "group": "stress_1",
+  "key": "K080",
+  "may": 2051,
+  "may_hash": "deaccc7daf90696284c2752fb2e8a84e60f9902e35f3f3c96067e4a1891bcdd6",
+  "now": 2051,
+  "now_hash": "deaccc7daf90696284c2752fb2e8a84e60f9902e35f3f3c96067e4a1891bcdd6"
+ }
+]

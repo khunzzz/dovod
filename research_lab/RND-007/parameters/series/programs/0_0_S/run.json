@@ -1,0 +1,88 @@
+{
+  "compile": {
+    "args": [
+      "compile",
+      "--force",
+      "--print-acir",
+      "--deny-warnings"
+    ],
+    "rc": 0,
+    "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nASSERT w1 = w0*w0\n\n\n",
+    "err": ""
+  },
+  "bytecode": "H4sIAAAAAAAA/4XKPQ5AMBgA0DYuYmQjTiAiMYlRJAYJg8FPWouxN+jXJmaDyQGEvRfpZrTYxQV48zMETEtT1C2w1ae0IkNWkU6CVKZTxkS7s70n4cZYmlveGY1HD4G+5YVeIJSJvmH8WxAHBJjzB48+RjGLAAAA",
+  "version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3",
+  "abi": {
+    "abi_version": 1,
+    "parameters": [
+      {
+        "name": "x",
+        "type": {
+          "kind": "field"
+        },
+        "visibility": "public"
+      }
+    ],
+    "return_type": {
+      "abi_type": {
+        "kind": "field"
+      },
+      "visibility": "public"
+    },
+    "error_types": {}
+  },
+  "info": {
+    "args": [
+      "info"
+    ],
+    "rc": 0,
+    "out": "+----------+----------+--------------+-----------------+\n| Package  | Function | ACIR Opcodes | Brillig Opcodes |\n+==========+==========+==============+=================+\n| identity | main     | 1            | 0               |\n+----------+----------+--------------+-----------------+\n",
+    "err": ""
+  },
+  "executions": {
+    "0": {
+      "args": [
+        "-a",
+        "target/identity.json",
+        "-p",
+        "Prover.toml"
+      ],
+      "rc": 0,
+      "out": "[identity] Circuit witness successfully solved\n[identity] Circuit output: 0x00\n",
+      "err": ""
+    },
+    "1": {
+      "args": [
+        "-a",
+        "target/identity.json",
+        "-p",
+        "Prover.toml"
+      ],
+      "rc": 0,
+      "out": "[identity] Circuit witness successfully solved\n[identity] Circuit output: 0x01\n",
+      "err": ""
+    },
+    "2": {
+      "args": [
+        "-a",
+        "target/identity.json",
+        "-p",
+        "Prover.toml"
+      ],
+      "rc": 0,
+      "out": "[identity] Circuit witness successfully solved\n[identity] Circuit output: 0x04\n",
+      "err": ""
+    },
+    "17": {
+      "args": [
+        "-a",
+        "target/identity.json",
+        "-p",
+        "Prover.toml"
+      ],
+      "rc": 0,
+      "out": "[identity] Circuit witness successfully solved\n[identity] Circuit output: 0x0121\n",
+      "err": ""
+    }
+  }
+}

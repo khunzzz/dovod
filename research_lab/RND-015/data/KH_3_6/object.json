@@ -1,0 +1,38 @@
+{
+ "abi": {
+  "abi_version": 1,
+  "error_types": {},
+  "parameters": [
+   {
+    "name": "x",
+    "type": {
+     "kind": "field"
+    },
+    "visibility": "public"
+   },
+   {
+    "name": "y",
+    "type": {
+     "kind": "field"
+    },
+    "visibility": "public"
+   }
+  ],
+  "return_type": {
+   "abi_type": {
+    "fields": [
+     {
+      "kind": "field"
+     },
+     {
+      "kind": "field"
+     }
+    ],
+    "kind": "tuple"
+   },
+   "visibility": "public"
+  }
+ },
+ "bytecode": "H4sIAAAAAAAA/+3RuwrCMBQG4Lbp5TUcdfP6ACKCkziK4FBRQfBGdXHsG8RUxFHFyQcQ3X0RNzdddLRGMKUiJDl7/jkn588XRFbL3cDtDRf+ruT2+wudaDoxrQDjc0LjR49GTIvYjtzIvjiZdLxpo+ONAkyIeMKgZ9LtqnfJrFPHWvng+/VmMnetzE7jeenyCO70kC28RoMvRhKLHfFi/AE1EF5uuwWGbMCRDYXMCfXEX+Q8Q0ZwZKSQOYkh5xiyCUc2FTInMeQsQ7bgyJZC5iSGnGHINhzZUcicRMgbl/yUmAfi++m4RFNdhpG/7BaGr38iYT0ZRghRi8BLSL5eVAL8N5RdYrMkkeBvnowIvwG0bjA0qgoAAA==",
+ "noir_version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
+}

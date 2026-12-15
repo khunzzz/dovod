@@ -1,0 +1,113 @@
+{
+ "artifact": {
+  "abi": {
+   "error_types": {},
+   "parameters": [
+    {
+     "name": "x",
+     "type": {
+      "kind": "field"
+     },
+     "visibility": "public"
+    },
+    {
+     "name": "z",
+     "type": {
+      "kind": "field"
+     },
+     "visibility": "private"
+    }
+   ],
+   "return_type": {
+    "abi_type": {
+     "kind": "field"
+    },
+    "visibility": "public"
+   }
+  },
+  "bytecode": "H4sIAAAAAAAA/7XRrw7CMBAG8Lt163NMgoPwBISQoAiSkCBImEDwJx0G2TfYtWIWgeIBCPi9yBwODLqEF1hvJK3+0t93d8JQedmuNjso9XWY55k6LjK1t2SrFJofIpKp0t56qur+uXufjW9az5edwXNyehxoVH/s+5fzfgStZQCOLALIQnDkOICMMUfGEDIa401FyGiX+LE/2zXJL+ccp51s2c5YxsQJIyQl+ReMkf+0hAQUFcUXTWxCedYDAAA=",
+  "noir_version": "1.0.0-beta.20+214dcce417492306a09b8dca6e9d8f59581d0b26"
+ },
+ "compile": {
+  "err": "",
+  "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: [w1]\npublic parameters: [w0]\nreturn values: [w2]\nASSERT w0 = w1*w1\nASSERT w3 = w0*w0\nASSERT w4 = w3*w3\nASSERT w1 = w1*w4\nASSERT w5 = w1*w1 + 2*w1 + 1\nASSERT w6 = w1*w1 - 2*w1 + 1\nASSERT w2 = w5*w5 + w6*w6\n\n\n",
+  "rc": 0
+ },
+ "id": "a_II_4_sym_2",
+ "mode": "H",
+ "points": [
+  {
+   "err": "",
+   "index": 0,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x02\n",
+   "prover": "1bb0dde690a032c09eb61357bb0392269a73e4bddf172747a409a00dd482d35d",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 1,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x10\n",
+   "prover": "554a2d53c56dd3f01bb7c3fe70edbc075a42c29a0e14492735f12fe9aedfa78a",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 2,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593effffff9\n",
+   "prover": "39890295911331f4017bbd7194e7008864615a12eae121a4ed3891ec186a96ea",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 3,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x30644e72e131a0214b162a576d944033a0bec076a67138d3ba22a7eb69428a7d\n",
+   "prover": "e5d38a8d8b3c6a25c5a982db6ceb3c0458079e9eadf4a6ff38b703eb5aca26fb",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 4,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x086d3a1b5f13ed1829877527d1d34837bd89bf4da886bd7584\n",
+   "prover": "c62ea422d27a0a328171057fe620dd55fed2d7667ba6c46cec4db3be24d97c7f",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 5,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x086d3a1b5f13ed1829877527d1d34837bd89bf4da886bd7584\n",
+   "prover": "074faee4d9d35aab44b2fd50bc3d6e2ad1dafa2d7b03f8b676a50e773f3b5dad",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 6,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x30644e72e131a0214b162a576d944033a0bec076a67138d3ba22a7eb69428a7d\n",
+   "prover": "408253dafd785145dfb47dd03744304d3af41493205eaf8bd828194acafb0fb5",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 7,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593effffff9\n",
+   "prover": "8f49268bfb36e7d2d5b378d8efaecc3b226b57f226f82f5f3e22334a5c481a39",
+   "rc": 0,
+   "unchanged": true
+  },
+  {
+   "err": "",
+   "index": 8,
+   "out": "[controls] Circuit witness successfully solved\n[controls] Witness saved to target/controls.gz\n[controls] Circuit output: 0x10\n",
+   "prover": "f97c31317dcc9e4d8f397cab499b9ce25feee3597c2f8607d4ff3082e1358a46",
+   "rc": 0,
+   "unchanged": true
+  }
+ ],
+ "src_sha": "d9562e089c4cea4696a4b0cbecd19df38cf4c3eb810efa20780ad3bb63081a33"
+}

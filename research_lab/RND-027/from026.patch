@@ -1,0 +1,385 @@
+diff --git a/src/cli.rs b/src/cli.rs
+index 10f3aab29ac84872c125c48f2c2dad38813f4640..b22156e528c71374b834fc4d58d91e292d67171a 100644
+--- a/src/cli.rs
++++ b/src/cli.rs
+@@ -164,6 +164,10 @@ pub(crate) struct ScanArgs {
+     #[arg(long, conflicts_with_all=["quadratic_proof","replay_composition"],requires_all=["no_solve","no_refine"])]
+     pub(crate) word_proof: bool,
+ 
++    /// Carry-aware proof for the fixed RND-027 sum and masked XOR series (JSON 7).
++    #[arg(long, conflicts_with_all=["quadratic_proof","replay_composition","word_proof"],requires_all=["no_solve","no_refine"])]
++    pub(crate) carry_proof: bool,
++
+     /// Widest `RANGE` still expanded into an exact bit decomposition.
+     ///
+     /// Wider ranges are dropped, which is a relaxation: `verified` stays sound
+diff --git a/src/positive_replay.rs b/src/positive_replay.rs
+index a855e4aaa4eb49f98fd536c6ddf8551850d43ce2..8c02a1dacf83764e95a88f8d6f8c17f3785735c1 100644
+--- a/src/positive_replay.rs
++++ b/src/positive_replay.rs
+@@ -99,6 +99,7 @@ pub(crate) fn replay(input: &LoadedArtifact) -> Result<Receipt> {
+ }
+ 
+ pub(crate) mod batch;
++pub(crate) mod carry;
+ mod nodes;
+ #[cfg(test)]
+ mod packing;
+diff --git a/src/positive_replay/carry.rs b/src/positive_replay/carry.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3d6ca6bf6738f90ae51879e81beb3c1675bf6369
+--- /dev/null
++++ b/src/positive_replay/carry.rs
+@@ -0,0 +1,277 @@
++//! Sum and masked XOR of two pinned unsigned operands, including the final carry.
++use super::*;
++use num_bigint::BigUint as Nat;
++#[derive(Debug, Serialize)]
++struct Layer {
++    support: [String; 3],
++    paired: [String; 4],
++}
++#[derive(Debug, Serialize)]
++struct Trace {
++    images: String,
++    equal_pairs: String,
++    layers: Vec<Layer>,
++}
++// Group output prefixes by the nonempty set of possible carries.
++// The second moment synchronizes two runs on their common output.
++fn count(n: u32, mask: u128) -> Trace {
++    let mut h = [1u8, 0, 0].map(Nat::from);
++    let mut p = [1u8, 0, 0, 0].map(Nat::from);
++    let mut layers = Vec::new();
++    for bit in 0..n {
++        let keep = ((mask >> bit) & 1) as usize;
++        let mut m = [[[0u32; 2]; 2]; 4];
++        for c in 0..2 {
++            for x in 0..2 {
++                for y in 0..2 {
++                    let sum = x + y + c;
++                    let label = ((sum & 1) << 1) | ((x ^ y) & keep);
++                    m[label][c][sum >> 1] += 1;
++                }
++            }
++        }
++        let mut next: [Nat; 3] = Default::default();
++        let mut q: [Nat; 4] = Default::default();
++        for a in m {
++            for (index, weight) in h.iter().enumerate() {
++                let mut dst = 0usize;
++                for (c, row) in a.iter().enumerate() {
++                    if (index + 1) & (1 << c) != 0 {
++                        for (d, &v) in row.iter().enumerate() {
++                            if v != 0 {
++                                dst |= 1 << d;
++                            }
++                        }
++                    }
++                }
++                if dst != 0 {
++                    next[dst - 1] += weight;
++                }
++            }
++            for (i, first) in a.iter().enumerate() {
++                for (j, second) in a.iter().enumerate() {
++                    for (u, &x) in first.iter().enumerate() {
++                        for (v, &y) in second.iter().enumerate() {
++                            if x * y != 0 {
++                                q[2 * u + v] += &p[2 * i + j] * (x * y);
++                            }
++                        }
++                    }
++                }
++            }
++        }
++        h = next;
++        p = q;
++        layers.push(Layer {
++            support: std::array::from_fn(|i| h[i].to_string()),
++            paired: std::array::from_fn(|i| p[i].to_string()),
++        });
++    }
++    Trace {
++        images: (&h[0] + &h[1] + &h[2] * 2u32).to_string(),
++        equal_pairs: (&p[0] + &p[3]).to_string(),
++        layers,
++    }
++}
++use acir::circuit::opcodes::{BlackBoxFuncCall as BB, FunctionInput as Input};
++#[derive(Debug, Serialize)]
++pub(crate) struct Proof {
++    id: String,
++    sha: String,
++    width: u32,
++    mask: String,
++    inputs: String,
++    targets: [u32; 4],
++    #[serde(flatten)]
++    trace: Trace,
++}
++fn rows() -> Result<Vec<Reference>> {
++    let r: Vec<Reference> = serde_json::from_str(include_str!("carry_catalog.json"))?;
++    ensure!(r.len() == 15, "incomplete carry catalog");
++    Ok(r)
++}
++pub(crate) fn proof(a: &LoadedArtifact) -> Result<Proof> {
++    let [p] = a.programs.as_slice() else {
++        bail!("carry proof needs one program")
++    };
++    ensure!(
++        a.noir_version.as_deref() == Some(VERSION),
++        "carry version mismatch"
++    );
++    let mut matched = rows()?.into_iter().filter(|r| r.bytecode == p.program);
++    let r = matched
++        .next()
++        .ok_or_else(|| eyre!("outside fixed RND-027 series"))?;
++    ensure!(matched.next().is_none(), "duplicate carry program");
++    derive(r)
++}
++fn derive(r: Reference) -> Result<Proof> {
++    let [f] = r.bytecode.functions.as_slice() else {
++        bail!("single circuit only")
++    };
++    ensure!(
++        r.bytecode.unconstrained_functions.is_empty()
++            && f.private_parameters
++                .iter()
++                .map(|w| w.witness_index())
++                .eq([0, 1])
++            && f.public_parameters.indices().is_empty()
++            && f.return_values.indices() == [2, 3],
++        "carry interface"
++    );
++    let [
++        Opcode::BlackBoxFuncCall(BB::XOR {
++            lhs: Input::Witness(x),
++            rhs: Input::Witness(y),
++            num_bits: n,
++            output: t,
++        }),
++        Opcode::BlackBoxFuncCall(BB::AND {
++            lhs: Input::Witness(src),
++            rhs: Input::Constant(k),
++            num_bits: b,
++            output: u,
++        }),
++        Opcode::AssertZero(sum),
++        Opcode::AssertZero(copy),
++    ] = f.opcodes.as_slice()
++    else {
++        bail!("carry structure")
++    };
++    ensure!(
++        [x, y, t, src, u].map(|w| w.witness_index()) == [0, 1, 4, 4, 5]
++            && n == b
++            && (1..=128).contains(n),
++        "bit binding"
++    );
++    let mask = u128::try_from(crate::field::to_biguint(*k)).map_err(|_| eyre!("mask too wide"))?;
++    ensure!(
++        128 - mask.leading_zeros() <= *n
++            && (Nat::from(1u8) << (*n + 1)) < crate::translate::field_modulus(),
++        "width or field"
++    );
++    for (eq, dst, ins) in [(sum, 2u32, &[0u32, 1][..]), (copy, 3, &[5][..])] {
++        let c: BTreeMap<_, _> = eq
++            .linear_combinations
++            .iter()
++            .map(|(a, w)| (w.witness_index(), *a))
++            .collect();
++        ensure!(
++            eq.mul_terms.is_empty()
++                && eq.q_c == F::zero()
++                && c.len() == ins.len() + 1
++                && c.len() == eq.linear_combinations.len(),
++            "carry linear shape"
++        );
++        let pivot = *c.get(&dst).ok_or_else(|| eyre!("no destination"))?;
++        ensure!(
++            pivot != F::zero()
++                && ins
++                    .iter()
++                    .all(|i| c.get(i).is_some_and(|v| *v + pivot == F::zero())),
++            "carry equation"
++        );
++    }
++    Ok(Proof {
++        id: r.id,
++        sha: r.sha,
++        width: *n,
++        mask: mask.to_string(),
++        inputs: (Nat::from(1u8) << (2 * *n)).to_string(),
++        targets: [4, 5, 2, 3],
++        trace: count(*n, mask),
++    })
++}
++impl Proof {
++    pub(crate) fn bind(&self, reports: &[ProgramReport]) -> Result<()> {
++        let [p] = reports else {
++            bail!("carry report count")
++        };
++        let [c] = p.circuits.as_slice() else {
++            bail!("carry circuit count")
++        };
++        ensure!(
++            c.index == 0
++                && c.fixed_witnesses == [0, 1]
++                && c.return_values == [2, 3]
++                && c.targets.len() == self.targets.len(),
++            "carry report interface"
++        );
++        for &w in &self.targets {
++            let role = if w < 4 {
++                TargetCategory::Output
++            } else {
++                TargetCategory::Intermediate
++            };
++            ensure!(
++                c.targets
++                    .iter()
++                    .any(|t| t.witness_index == w && t.category == role),
++                "carry role"
++            );
++        }
++        Ok(())
++    }
++}
++#[cfg(test)]
++mod binding_tests {
++    use super::*;
++    #[test]
++    fn altered_sum() {
++        let mut r = rows().unwrap().remove(0);
++        let Opcode::AssertZero(eq) = &mut r.bytecode.functions[0].opcodes[2] else {
++            panic!()
++        };
++        eq.q_c = F::one();
++        assert!(derive(r).is_err());
++    }
++    #[test]
++    fn no_name_dependency() {
++        for mut r in rows().unwrap() {
++            r.id.clear();
++            r.sha.clear();
++            let p = derive(r).unwrap();
++            assert_eq!(p.trace.layers.len(), p.width as usize);
++        }
++    }
++    #[test]
++    fn different_width() {
++        let mut r = rows().unwrap().remove(0);
++        let Opcode::BlackBoxFuncCall(BB::AND { num_bits, .. }) =
++            &mut r.bytecode.functions[0].opcodes[1]
++        else {
++            panic!()
++        };
++        *num_bits += 1;
++        assert!(derive(r).is_err());
++    }
++}
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn preserves_final_bit() {
++        let p = count(1, 0);
++        assert_eq!(p.images, "3");
++        assert_eq!(p.equal_pairs, "6");
++    }
++    #[test]
++    fn all_masks_small() {
++        for n in 1..=5 {
++            for mask in 0..1u128 << n {
++                let mut h = BTreeMap::new();
++                for x in 0..1u128 << n {
++                    for y in 0..1u128 << n {
++                        *h.entry((x + y, (x ^ y) & mask)).or_insert(0usize) += 1;
++                    }
++                }
++                let p = count(n, mask);
++                assert_eq!(p.images, h.len().to_string());
++                assert_eq!(
++                    p.equal_pairs,
++                    h.values().map(|v| v * v).sum::<usize>().to_string()
++                );
++            }
++        }
++    }
++}
+diff --git a/src/positive_replay/carry_catalog.json b/src/positive_replay/carry_catalog.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9c8abc3b48dba14ac1582bedd50adfa5abdd940
+--- /dev/null
++++ b/src/positive_replay/carry_catalog.json
+@@ -0,0 +1 @@
++[{"bytecode":"H4sIAAAAAAAA/42OvwqCQADG7/wDTj2DY21FT6BWNFm0JEHDYQ6SneFdUOO9wXlKc1BQNDVF7b6IW2NLe7QUQaTf9A2/748s4vVuhnycspMZIHdqhsvOArsWCgK2dXqDlO2HPsUeIeDtoKb8og279aEVdrBCTCjCNNPBf1U0lR0NQryIjrwoTHgiMr0+saO8sald+u0zY8642rx1V9d5bOWP5P5KlWCgKNyGUiECvs+JEqVyiXNq8bAAkAtJ5vwJOkPBo6cBAAA=","id":"sum_edge_8","sha":"ce0cf8be79557f8d3187fa358129acee52eb78ddcb5f638aab0dc35c6990e2fa"},{"bytecode":"H4sIAAAAAAAA/42OvwqCQADG7/wDPoZjbUVPoFY0WbgkQcNhDpKd4V1Q473BeUpzUFA0NUXtvohbY0t7tBRBpN/0Db/vjyyS9W6GApyxkxkib2pGy+4CexYKQ7Z1+07G9sOAYp8Q8HZQU37Rht3+0Ao7WBEmFGGa6+C/HE1lR4MQP6YjP45Snopcb0zsuGhu6pdB58yYO661br3VdZ5YxSO9v1IVGChKt6FUioDvc6JCqVzhnFo+LADkQpI5fwIp6cmHpwEAAA==","id":"sum_near_8","sha":"3c18bc532aca719d184640067fea69f7cb0ab2dda074552230cae12b5c5add04"},{"bytecode":"H4sIAAAAAAAA/42OvwqCQADG7/wDPoZjbUVPoFY0WUSQBA2HOUh2hndBjfcG5ynNQUHR1BS1+yJujS3t0VIEkX7TN/y+P7KI17sZ8nHKTmaA3KkZLtsL7FooCNjW6fZTth/6FHuEgLeDmvKLNuzmh1bYwQoxoQjTTAf/NdBUdjQI8SI68qIw4YnI9NrEjvL6pnrptc6MOeNK49ZZXeexlT+S+ytVgoGicBtKhQj4PidKlMolzqnFwwJALiSZ8ych+Qi6pwEAAA==","id":"sum_even_8","sha":"3e16b60527801473f0e60755f41c5e589e4ef8f43415e406905fa43ebd689b55"},{"bytecode":"H4sIAAAAAAAA/42OvwqCQADG7/yzho/gWFvRE6gVTRYtSdBwmINkZ3gX1HhvcJ7SHBQUTU1Ruy/i1tjSHi1FEOk3fcPv+yOLeL2bIR+n7GQGyJ2a4bKzwK6FgoBtnd4gZfuhT7FHCHg7qCm/aMNufWiFHawQE4owzXTwXxVNZUeDEC+iIy8KE56ITK9P7ChvbGqXfvvMmDOuNm/d1XUeW/kjub9SJRgoCrehVIiA73OiRKlc4pxaPCwA5EKSOX8CmZUQ56cBAAA=","id":"sum_edge_16","sha":"b47991aa4e119326dc9cbbe1d3eaea7eb6c0e42e000d88d78a8a9a77f3fc7946"},{"bytecode":"H4sIAAAAAAAA/42OvwqCQADG71Kh0d7AsbaiJ1ArmixakqDhMAfJzvAuqPHe4DylOSgompqidl/ErbGlPVqKINJv+obf90cS0Xo3Qx5O2MnwkTM1gmVngR0T+T7b2r1BwvZDj2KXEPB2UJV/0brV+tAyO5gBJhRhmmrgryplVWFHnRA3pCM3DGIei1SrT6wwa2xql377zJg9rjZv3dV1HpnZI76/YgUYKPK2ASzlIuD7nChQKhU4p+QPCwC5KEmcPwHuXhH1pwEAAA==","id":"sum_near_16","sha":"25aa59ee91dce7f29bc7f34d9a3c2fcc88a53e1b773c1f8cb10547d9367ed6d8"},{"bytecode":"H4sIAAAAAAAA/42OvwqCQADG7/yz2xs41lb0BGpFk0VLEjQc5iDZGd4FNd4bnKc0BwVFU1PU7ou4Nba0R0sRRPpN3/D7/sgiXu9myMcpO5kBcqdmuOwssGuhIGBbpzdI2X7oU+wRAt4Oasov2rBbH1phByvEhCJMMx38VUXTVHY0CPEiOvKiMOGJyPT6xI7yxqZ26bfPjDnjavPWXV3nsZU/kvsrVoKBomgbQKkQAd/nRIlSucQ5tXhYAMiFJHP+BM4eFQKnAQAA","id":"sum_even_16","sha":"631d3eb83fe517da87a9128f32484733ea6eb24903c7e24f56d2dab1a245898a"},{"bytecode":"H4sIAAAAAAAA/42Ovw7BQADG7/pn9Qw3shFP0BYxlVg0EsOlOjTqKr2TMN4bXK+NWUJCTCZh74t0M1rsYiES0X7TN/y+P6qM17sZ9knKT2aA3akZLjsL4lo4CPjW6Q1Svh/6jHiUgreDSPtFG3brQ2v8YIWEMkxYhsB/VZDOjwalXsRGXhQmIpEZqk/sKG9sapd++8y5M642b93VdR5b+SO5v1IlGCgLt6FSiIDvc7JEqVrinF48LAEUUlGFeALfOLNupwEAAA==","id":"sum_edge_32","sha":"8ce3a3d156be3f7121fc574abcf540052484a5519d1031aa475168027ddc9e6f"},{"bytecode":"H4sIAAAAAAAA/43OPwuCQBgG8Dv/fA/H2oo+gVrRZNGSBA2HOUh2hndBbd03OE9pDgqKpqao3S/i1tjSHi5FEOo7vcPvfZ9HFtH2MEceTtjF8JEzM4JVd4kdE/k+29v9YcKOI49ilxDw2aCm/NO61f5qhZ3MABOKME01UDAQgo2msrNOiBvSsRsGMY9FqjWmVpg1d/XboHNlzJ7UWo/e+r6IzOwVP/PDCgaK4uycSKUE/JYTFZ7KFcqp5cECQC4kmfM3yoAH1qcBAAA=","id":"sum_near_32","sha":"e9c6d85702af6c5d0fcce0c69c9390ddc2c50dd29fa3f9d40f7f592fbf7fda9f"},{"bytecode":"H4sIAAAAAAAA/43OsQqCQBgH8LvU97ixtqInUCuaLFqSoOEwB8nO8C6o8d7gPKU5KCiamqJ2X8StsaU9XIog1G/6ht/3/f+KjLaHBfZIwi+Gj525Eax7K+KY2Pf53h6MEn4ce4y4lILPBpH6T+tW56tVfjIDQhkmLEWgYCCEAGn8rFPqhmzihkEsYpmi5swKs9aucRt2r5zb03r70d/cl5GZveJnfljBQFmcnZNaKQG/5WSFp0qFclp5sARQyJoixBu9jJJNpwEAAA==","id":"sum_even_32","sha":"8f9d1ab8bb19ceaffe1f1e93c5af96a39ba02ab1236839f087ad5ce29c314189"},{"bytecode":"H4sIAAAAAAAA/42OPQ/BQACG7/qx+g0d2Yg/0A/EVGLRSAyX6tCoq/ROwnj/4HptzBISYjIJe/9IN6PFLhYiEe07vcPzfsgiXu9myMcpO5kBcqdmuOwssGuhIGBbpzdI2X7oU+wRAt4O6sov2rBbH1phByvEhCJMMw38V0VX2dEgxIvoyIvChCci0+oTO8obm9ql3z4z5oyrzVt3dZ3HVv5I7q9UCQaKwm0oFSLg+5woUSqXOKcWDwsAuZBkzp8SZIWmpwEAAA==","id":"sum_edge_64","sha":"3cd4e429b8d6ff33cced7213fa93bb3aca2884a7c78f7a3e1dc374feadb6050f"},{"bytecode":"H4sIAAAAAAAA/42Ovw7BUBTGb7V9j45sxAv0D2IqsWgkhpvq0Khb6b0SNvcNbm8bs4SEmEzC3hfpZrTYkQiRoD1nOcPvfN9P5OFiPYIuiule96A91P1pY4JsA3oeXVmtTkw3XZcgB2PwugRV+kZrZu1NS3Rr+AgTiEiigF8j3BfMgSrTnYaxE5CeE/gRi3iilAdmkFaWpWO7fqDU6her5+bsNA6N9BpdHr85GIH/6X4aFDIR8CnHc4SKOeTk7GIOBMYLImM3WavExqcBAAA=","id":"sum_near_64","sha":"7d655e441652babb7bfb1f996a31ffd60ad5c6782f1160bb8a8ec45be9c16c7a"},{"bytecode":"H4sIAAAAAAAA/42OOwrCQBRFJ799pNROcQP5qFhFsTEIFkNMEYwTyYyg5exgMgnWgoJiZSXaZyPpLG3sRRFFUJP3mlecd++ReLRYj6GHEro3fOiMjGDWnCLHhL5PV3a7m9BNzyPIxRi8LkGTv9G6VX/TMt2aAcIEIpKq4NcIjwWaQnc6xm5I+m4YxCzmqVoZWmFWXZaPncaBUntQqp1b89MkMrNrfLn/FmAE/qf7aSDmIuBTjhcIlQrIKfnFHAiMixJjN8raPginAQAA","id":"sum_even_64","sha":"09f5f8dc1acb532ea189bf59ce36d8e670d6c9859fe26561deaf17cf237a5611"},{"bytecode":"H4sIAAAAAAAA/42OvwqCQADGPf+sPYNjbUVPoFY0WbQkQcNhDpKd4V1Qm/cG5ynNQUHR1BS1O/oSbo0t7dFSBJF+0zf8vj8Sj9a7GXRRQk+6B+2p7i87C2Qb0PPo1uoNErofugQ5GAtvB7JQ/oVrZuuDy/Rg+AgTiEiqCv9VyUKFHjWMnYCMnMCPWcxTtT4xg7yxqV367TOl1rjavHVX13lk5I/4/oqVYAAvHAdiISJ8n+MlSqUS55TiYS4AxkWJsSdjZEZ/qQEAAA==","id":"sum_edge_128","sha":"7d0ee62794910f8cd6927d92f59818a95eb873ad2e8695a2bcc4a5e3f720a3da"},{"bytecode":"H4sIAAAAAAAA/42OsQqCUBSGr6nv4Vhb0ROoFU0WLUnQIOYg2TW8N6jN+wbXqzQHBUVTU9Tu6Eu4Nba0VxCFJOiBH87wnfN/PAvWu5lhw4icFMcwp4q77CygqRqOQ7Z6bxCR/dDG0EIIfDcu8YU8XNZaP1wgB9WFCBsQxxL4H+4T4L+S+CI5yghZHh5ZnhvSkMVSfaJ5aWNTu/TbZ0L0cbV5666u80BNH+H9fVmC4VhueUakUoiArBwr8ZQvIScWFzPAUVbhKX0CVA2BEKkBAAA=","id":"sum_near_128","sha":"e86d8c8aecce8f6ca591d89abf090385254a7b4c850fdf0d1c45b8d27459fd48"},{"bytecode":"H4sIAAAAAAAA/42OvwqCUBTGr//ew7G2oidQK5osWpKgQcxBsmt4b1Cb9w2uV2kOCoqmpqjd0Zdwa2xpj5ZKEvTAgTP8zvf9BBZu9nPTgTE5q65pzVRv1V1CSzNdl+yM/jAmh5GDoY0Q+FxcGohFuKK3v7hIjpoHETYhTmTwP9zPgjSQyElByPbx2Pa9iEYskRtT3c+a2/p10LkQYkxqrXtvfVuEWvaMHu+vCgzHCstzInwpAvJyrEKoUEFOKi9mgKOMFyh9AYZYmISpAQAA","id":"sum_even_128","sha":"93fa89943b74cf3785345392e35df53e8eb1c9b8df2b5c6123666cf7c27574c4"}]
+diff --git a/src/report.rs b/src/report.rs
+index fd36d517e305e017000ae6835bd198b1b5bfc900..1900e8080e4cec13600ff33b27e9778476ed0158 100644
+--- a/src/report.rs
++++ b/src/report.rs
+@@ -13,6 +13,7 @@ pub(crate) const REPORT_SCHEMA_VERSION: u32 = 3;
+ pub(crate) const QUADRATIC_SCHEMA_VERSION: u32 = 4;
+ pub(crate) const REPLAY_SCHEMA_VERSION: u32 = 5;
+ pub(crate) const WORD_SCHEMA_VERSION: u32 = 6;
++pub(crate) const CARRY_SCHEMA_VERSION: u32 = 7;
+ 
+ #[derive(Debug, Serialize)]
+ pub(crate) struct ScanReport {
+@@ -36,6 +37,8 @@ pub(crate) struct ScanReport {
+     pub(crate) composition_replay: Option<crate::positive_replay::Receipt>,
+     #[serde(skip_serializing_if = "Option::is_none")]
+     pub(crate) word_proof: Option<crate::positive_replay::words::WordProof>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub(crate) carry_proof: Option<crate::positive_replay::carry::Proof>,
+ }
+ 
+ /// Target counts across the whole scan. Without this every consumer has to
+diff --git a/src/scan.rs b/src/scan.rs
+index 8cd2b921266359d865f4f600fb8d6d4297e3962f..3405e11ef63f9b8db304ed0f4b33547cef7d3171 100644
+--- a/src/scan.rs
++++ b/src/scan.rs
+@@ -19,7 +19,7 @@ use crate::translate::{self, ModelOptions};
+ use crate::{artifact, refine, report, solver, targets};
+ 
+ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
+-    if args.replay_composition || args.word_proof {
++    if args.replay_composition || args.word_proof || args.carry_proof {
+         crate::positive_replay::validate_mode(&args)?;
+     }
+     if let Some(dump_smt) = &args.dump_smt {
+@@ -27,6 +27,10 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
+     }
+ 
+     let loaded = artifact::load_programs(&args.artifact)?;
++    let carry_proof = args
++        .carry_proof
++        .then(|| crate::positive_replay::carry::proof(&loaded))
++        .transpose()?;
+     let word_proof = args
+         .word_proof
+         .then(|| crate::positive_replay::words::proof(&loaded))
+@@ -290,8 +294,13 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
+     if let Some(word) = &word_proof {
+         word.bind(&program_reports)?;
+     }
++    if let Some(proof) = &carry_proof {
++        proof.bind(&program_reports)?;
++    }
+     let report = ScanReport {
+-        schema_version: if word_proof.is_some() {
++        schema_version: if carry_proof.is_some() {
++            report::CARRY_SCHEMA_VERSION
++        } else if word_proof.is_some() {
+             report::WORD_SCHEMA_VERSION
+         } else if replay.is_some() {
+             report::REPLAY_SCHEMA_VERSION
+@@ -316,6 +325,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
+         programs: program_reports,
+         composition_replay: replay,
+         word_proof,
++        carry_proof,
+     };
+     match args.format {
+         CliOutputFormat::Human => report.print_human(args.verbose),

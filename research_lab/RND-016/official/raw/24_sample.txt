@@ -1,0 +1,60 @@
+global G_A: bool = false;
+unconstrained fn main(a: pub [bool; 2], mut b: pub u64) -> pub Field {
+    let mut ctx_limit: u32 = 25_u32;
+    let c = (func_2(if a[((func_2("", [true, true], (&mut ctx_limit)) as u32) % 2_u32)] {
+        if true {
+            ""
+        } else {
+            ""
+        }
+    } else {
+        ""
+    }, [a[0_u32]; 2], (&mut ctx_limit)) as u128);
+    -((G_A as Field) + 323944842090253090338522534639776401679)
+}
+#[inline_always]
+unconstrained fn func_2(a: str<0>, mut b: [bool; 2], ctx_limit: &mut u32) -> u8 {
+    if ((*ctx_limit) == 0_u32) {
+        20_u8
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        {
+            let mut idx_c: u32 = 0_u32;
+            loop {
+                if (idx_c == 7_u32) {
+                    break
+                } else {
+                    idx_c = (idx_c + 1_u32);
+                    {
+                        let mut idx_d: u32 = 0_u32;
+                        let mut ind_e: u32 = 7_u32;
+                        while (ind_e <= 3_u32) {
+                            if (idx_d == 0_u32) {
+                                break
+                            } else {
+                                idx_d = (idx_d + 1_u32);
+                                ind_e = (ind_e + 2_u32);
+                                break;
+                                for idx_f in ((func_2(a, b, ctx_limit) as u16) % 9_u16) .. (if b[0_u32] {
+                                    37736_u16
+                                } else {
+                                    (func_2(a, b, ctx_limit) as u16)
+                                } % 9_u16) {
+                                    b[0_u32] = (!b[0_u32]);
+                                };
+                                assert(((func_2(a, b, ctx_limit) as u64) <= (10002318846656070153_u64 * (ind_e as u64))), "NHC");
+                            }
+                        }
+                    };
+                    {
+                        let idx_g = ((func_2("", [G_A, b[0_u32]], ctx_limit) as u32) % 2_u32);
+                        b[idx_g] = true
+                    };
+                    let h: &mut str<0> = (&mut "");
+                }
+            }
+        };
+        2_u8
+    }
+}
+

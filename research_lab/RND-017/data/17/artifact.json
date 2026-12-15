@@ -1,0 +1,17 @@
+{
+ "abi": {
+  "abi_version": 1,
+  "error_types": {},
+  "parameters": [],
+  "return_type": {
+   "abi_type": {
+    "kind": "integer",
+    "sign": "signed",
+    "width": 8
+   },
+   "visibility": "public"
+  }
+ },
+ "bytecode": "H4sIAAAAAAAA/33APQ5AMBQA4OIiRjbiBCISkxhFYpAwGPykLMbe4D1NzAaTAwh7L9LNZjLXDXzGjMvWFHWLbPeHoaJjVtGOA87CJP80IkynjKl0V/tMwoOxNLe8O5quHgP58kcpHQAJwAes++K4ZQAAAA==",
+ "noir_version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
+}

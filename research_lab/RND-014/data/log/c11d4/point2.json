@@ -1,0 +1,12 @@
+{
+ "tool": "noir-execute",
+ "args": [
+  "-a",
+  "target/positive.json",
+  "-p",
+  "Prover.toml"
+ ],
+ "rc": 0,
+ "out": "[positive] Circuit witness successfully solved\n[positive] Circuit output: 0x1cfeb5c0ac67a3a8564bfe87a2147d341abac1f39bcb813be89593954753b1e0\n",
+ "err": ""
+}

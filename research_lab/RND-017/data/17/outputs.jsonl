@@ -1,0 +1,1 @@
+{"index": 0, "prover": "", "vm": {"args": ["-a", "target/native.json", "-p", "Prover.toml"], "err": "", "out": "[native] Circuit witness successfully solved\n[native] Circuit output: -1\n", "rc": 0, "tool": "noir-execute"}}

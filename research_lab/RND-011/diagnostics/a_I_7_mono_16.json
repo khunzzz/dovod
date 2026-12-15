@@ -1,0 +1,9 @@
+{
+ "bytecode": "H4sIAAAAAAAA/7XRPQoCMRAF4EmyyV5jS+0UTyAiWImlCBaCW1j4Q9bGMjfIbEAsLaw8gGi/F9nO0sZevYAZhZl6eN8MT5W4Py1ni9XBnbtFkdvtJLfrgKHK4PsIACyrrDUf2rp9bF5H/Ytz42mjcx/sbhvs1c/weK/JaBD8LkuKrBhkpShywvFzQpE1g6w1RQYGWZJ6NgyyMRQ5/UOOZqYfOXafiMseAYX3L+0WfOvhAwAA",
+ "err": "",
+ "id": "a_I_7_mono_16",
+ "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nASSERT w2 = w0*w0\nASSERT w3 = w0*w2\nASSERT w4 = w3*w3\nASSERT w5 = w0*w4\nASSERT w0 = w5*w5\nASSERT w6 = w2*w2\nASSERT w7 = w6*w6\nASSERT w1 = w7*w7\n\n\n",
+ "rc": 0,
+ "source_sha": "2c932041126c4e5b5730fffcf61d49da6aa87c2be3980ad1e7df01e9e25bca1f",
+ "version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
+}

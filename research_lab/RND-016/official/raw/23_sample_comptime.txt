@@ -1,0 +1,18 @@
+fn main() -> pub ((Field, str<2>, Field), Field) {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(54375277394805018193919204527773014363, ctx_limit) }
+    }
+}
+unconstrained fn func_1(a: Field, ctx_limit: &mut u32) -> ((Field, str<2>, Field), Field) {
+    if ((*ctx_limit) == 0_u32) {
+        ((308158292397209736450233419980771615642, "VY", 326494950046255913137837213359732343394), 18496599828026655578919541269703224588)
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        func_1((147278417814044084774014773767971399881 + 157602129035890322422534073601687352531), ctx_limit)
+    }
+}
+unconstrained fn func_1_proxy(a: Field, mut ctx_limit: u32) -> ((Field, str<2>, Field), Field) {
+    func_1(a, (&mut ctx_limit))
+}
+

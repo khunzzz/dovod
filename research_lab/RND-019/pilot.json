@@ -1,0 +1,368 @@
+{
+  "fields": [
+    "adapter",
+    "budget_secs_per_method",
+    "cases",
+    "combined_split_secs",
+    "fixed_mode",
+    "fuzz_attempts",
+    "fuzz_rounds",
+    "manual_labels",
+    "metrics",
+    "realistic_sample",
+    "scale_chain"
+  ],
+  "fixed": "all-params",
+  "labels": "bb522c85c9135101f24b5f3f06c50e57dc7e1a2b30685036669b3112cc6d4287",
+  "results": "e129b38dd4bf2f55a37c4cf6dcc7079c251a98b35e14960e7bd6d888e6d637d9",
+  "revision": "07222aff86b29406176c76355f8ace46a817212a",
+  "rows": [
+    {
+      "case_fields": [
+        "case",
+        "correct",
+        "expected_classification",
+        "expected_intermediates",
+        "expected_outputs",
+        "satisfiable",
+        "static"
+      ],
+      "feasible": "yes",
+      "intermediates": {
+        "checked": 1,
+        "label": "nondeterministic",
+        "observed": "nondeterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "key": "0fafcdc2364abe20be09875b0863798b8bf3382e3cd3e7b08e8b0713c3150034",
+      "outputs": {
+        "checked": 0,
+        "label": "not_applicable",
+        "observed": "not_applicable",
+        "total": 0,
+        "unresolved": 0
+      },
+      "report_fields": [
+        "acir_witnesses",
+        "auxiliary_smt_wires",
+        "classification",
+        "elapsed_secs",
+        "error",
+        "intermediates",
+        "outputs",
+        "targets"
+      ]
+    },
+    {
+      "case_fields": [
+        "case",
+        "correct",
+        "expected_classification",
+        "expected_intermediates",
+        "expected_outputs",
+        "satisfiable",
+        "static"
+      ],
+      "feasible": "yes",
+      "intermediates": {
+        "checked": 0,
+        "label": "not_applicable",
+        "observed": "not_applicable",
+        "total": 0,
+        "unresolved": 0
+      },
+      "key": "9b8f2d723987fc977e0669ec41192787e9aa5122b010baad25bcb7b2cefe6ee1",
+      "outputs": {
+        "checked": 0,
+        "label": "not_applicable",
+        "observed": "not_applicable",
+        "total": 0,
+        "unresolved": 0
+      },
+      "report_fields": [
+        "acir_witnesses",
+        "auxiliary_smt_wires",
+        "classification",
+        "elapsed_secs",
+        "error",
+        "intermediates",
+        "outputs",
+        "targets"
+      ]
+    },
+    {
+      "case_fields": [
+        "case",
+        "combined",
+        "correct",
+        "dynamic",
+        "expected_classification",
+        "expected_intermediates",
+        "expected_outputs",
+        "satisfiable",
+        "static"
+      ],
+      "feasible": "no",
+      "intermediates": {
+        "checked": 0,
+        "label": "not_applicable",
+        "observed": "not_applicable",
+        "total": 0,
+        "unresolved": 0
+      },
+      "key": "81d54a09de13f2f3953e81d49577723106cb7862efaa036d8980f6879451c622",
+      "outputs": {
+        "checked": 1,
+        "label": "deterministic",
+        "observed": "deterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "report_fields": [
+        "acir_witnesses",
+        "auxiliary_smt_wires",
+        "classification",
+        "elapsed_secs",
+        "error",
+        "intermediates",
+        "outputs",
+        "targets"
+      ]
+    },
+    {
+      "case_fields": [
+        "case",
+        "combined",
+        "correct",
+        "dynamic",
+        "expected_classification",
+        "expected_intermediates",
+        "expected_outputs",
+        "satisfiable",
+        "static"
+      ],
+      "feasible": "yes",
+      "intermediates": {
+        "checked": 0,
+        "label": "not_applicable",
+        "observed": "not_applicable",
+        "total": 0,
+        "unresolved": 0
+      },
+      "key": "a1bff8e6e95ead4808190a04c8d04392f76e665ef3c09dc6269203aca4a2e4c5",
+      "outputs": {
+        "checked": 1,
+        "label": "nondeterministic",
+        "observed": "nondeterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "report_fields": [
+        "acir_witnesses",
+        "auxiliary_smt_wires",
+        "classification",
+        "elapsed_secs",
+        "error",
+        "intermediates",
+        "outputs",
+        "targets"
+      ]
+    },
+    {
+      "case_fields": [
+        "case",
+        "combined",
+        "correct",
+        "dynamic",
+        "expected_classification",
+        "expected_intermediates",
+        "expected_outputs",
+        "satisfiable",
+        "static"
+      ],
+      "feasible": "yes",
+      "intermediates": {
+        "checked": 1,
+        "label": "nondeterministic",
+        "observed": "nondeterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "key": "ffa9ed4df01e5b2eb94a1f8aa8557ac40c057520bd11075837371d8783329e72",
+      "outputs": {
+        "checked": 1,
+        "label": "nondeterministic",
+        "observed": "nondeterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "report_fields": [
+        "acir_witnesses",
+        "auxiliary_smt_wires",
+        "classification",
+        "elapsed_secs",
+        "error",
+        "intermediates",
+        "outputs",
+        "targets"
+      ]
+    },
+    {
+      "case_fields": [
+        "case",
+        "combined",
+        "correct",
+        "dynamic",
+        "expected_classification",
+        "expected_intermediates",
+        "expected_outputs",
+        "satisfiable",
+        "static"
+      ],
+      "feasible": "yes",
+      "intermediates": {
+        "checked": 0,
+        "label": "not_applicable",
+        "observed": "not_applicable",
+        "total": 0,
+        "unresolved": 0
+      },
+      "key": "300f03cd613fbd757a299b896651e370832b82ba7ae595abd169fd32bebfc82f",
+      "outputs": {
+        "checked": 1,
+        "label": "deterministic",
+        "observed": "deterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "report_fields": [
+        "acir_witnesses",
+        "auxiliary_smt_wires",
+        "classification",
+        "elapsed_secs",
+        "error",
+        "intermediates",
+        "outputs",
+        "targets"
+      ]
+    },
+    {
+      "case_fields": [
+        "case",
+        "combined",
+        "correct",
+        "dynamic",
+        "expected_classification",
+        "expected_intermediates",
+        "expected_outputs",
+        "satisfiable",
+        "static"
+      ],
+      "feasible": "yes",
+      "intermediates": {
+        "checked": 1,
+        "label": "deterministic",
+        "observed": "deterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "key": "b0631e3ba509d2b436832b7fda0ed62e24faf9f7f35f3a70589d3adaaea6ec20",
+      "outputs": {
+        "checked": 1,
+        "label": "deterministic",
+        "observed": "deterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "report_fields": [
+        "acir_witnesses",
+        "auxiliary_smt_wires",
+        "classification",
+        "elapsed_secs",
+        "error",
+        "intermediates",
+        "outputs",
+        "targets"
+      ]
+    },
+    {
+      "case_fields": [
+        "case",
+        "combined",
+        "correct",
+        "dynamic",
+        "expected_classification",
+        "expected_intermediates",
+        "expected_outputs",
+        "satisfiable",
+        "static"
+      ],
+      "feasible": "yes",
+      "intermediates": {
+        "checked": 1,
+        "label": "deterministic",
+        "observed": "deterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "key": "795b840dd3b9d54fde0c01b368db010187eaba3ebaf36fea3529a41b80de2841",
+      "outputs": {
+        "checked": 1,
+        "label": "deterministic",
+        "observed": "deterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "report_fields": [
+        "acir_witnesses",
+        "auxiliary_smt_wires",
+        "classification",
+        "elapsed_secs",
+        "error",
+        "intermediates",
+        "outputs",
+        "targets"
+      ]
+    },
+    {
+      "case_fields": [
+        "case",
+        "combined",
+        "correct",
+        "dynamic",
+        "expected_classification",
+        "expected_intermediates",
+        "expected_outputs",
+        "satisfiable",
+        "static"
+      ],
+      "feasible": "yes",
+      "intermediates": {
+        "checked": 1,
+        "label": "nondeterministic",
+        "observed": "nondeterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "key": "81ff5a8048f767cde39f5e61cc506b2c3b923625ba6b77bbc0a7fc8be176eb54",
+      "outputs": {
+        "checked": 1,
+        "label": "deterministic",
+        "observed": "deterministic",
+        "total": 1,
+        "unresolved": 0
+      },
+      "report_fields": [
+        "acir_witnesses",
+        "auxiliary_smt_wires",
+        "classification",
+        "elapsed_secs",
+        "error",
+        "intermediates",
+        "outputs",
+        "targets"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+fn main() -> pub (Field, Field, Field, Field) {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(290550270225795523421758647902165197325, ("SG", 298703702377271038452290225202409212974, "IE"), (43830112185281207831677355145730875945, "IC"), ctx_limit) }
+    }
+}
+#[inline_never]
+unconstrained fn func_1(mut a: Field, b: (str<2>, Field, str<2>), c: (Field, str<2>), _ctx_limit: &mut u32) -> (Field, Field, Field, Field) {
+    if true {
+        a = 42754176746912753514393773897658668084;
+        if false {
+            for idx_d in 167492114360873672326846988228972005779_u128 .. 167492114360873672326846988228972005780_u128 {
+                {
+                    let mut idx_e: u32 = 0_u32;
+                    while ((c.0 as u128) != (a as u128)) {
+                        if (idx_e == 5_u32) {
+                            break
+                        } else {
+                            idx_e = (idx_e + 1_u32);
+                            println(f"v{c}");
+                            for idx_f in (if true {
+                                1188251835_i32
+                            } else {
+                                900325442_i32
+                            } % 10_i32) .. (if false {
+                                1616219715_i32
+                            } else {
+                                -554800260_i32
+                            } % 10_i32) {
+                                ()
+                            };
+                            ()
+                        }
+                    }
+                };
+                let g = b.2;
+            };
+            (b.1, (74265761905880547903575623916238783144 / c.0), a, b.1)
+        } else {
+            (a, a, -128591829577494847598532979497851978281, b.1)
+        }
+    } else {
+        (82453064856668337671719637658103634593, 267113417649805686551741836991465719830, b.1, b.1)
+    }
+}
+#[inline_never]
+unconstrained fn func_1_proxy(mut a: Field, b: (str<2>, Field, str<2>), c: (Field, str<2>), mut ctx_limit: u32) -> (Field, Field, Field, Field) {
+    func_1(a, b, c, (&mut ctx_limit))
+}
+

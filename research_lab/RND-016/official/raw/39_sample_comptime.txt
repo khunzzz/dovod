@@ -1,0 +1,15 @@
+fn main() -> pub Field {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(30859173870213899273318141373205034318, ctx_limit) }
+    }
+}
+#[inline_never]
+unconstrained fn func_1(a: Field, _ctx_limit: &mut u32) -> Field {
+    -197268866028000128416364141506608172614
+}
+#[inline_never]
+unconstrained fn func_1_proxy(a: Field, mut ctx_limit: u32) -> Field {
+    func_1(a, (&mut ctx_limit))
+}
+

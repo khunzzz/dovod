@@ -1,0 +1,33 @@
+{
+  "revision": "89f04d72cfa797fa25bc0e5a8565bbac09edf0a4",
+  "root": "experiments/datasets/corpus/",
+  "files": {
+    "README.md": {
+      "sha256": "6f0e91464b018095be265b8f18b0963b65869699c93a0353dc571e4f8c0be182"
+    },
+    "manifest.tsv": {
+      "sha256": "2f9a494ce77b95fc24e26129f70447e9e8d63d6a639644e053ff34467263a478",
+      "rows": 40,
+      "cases": 40,
+      "modes": {
+        "public/returns": 40
+      }
+    },
+    "realistic_manifest.tsv": {
+      "sha256": "b693bc4984a29c3c513d21c60532c1587331a89c8535de4c2a1e55143e9aefe7",
+      "rows": 40,
+      "cases": 20,
+      "modes": {
+        "public/returns": 40
+      }
+    },
+    "compiler_regression_manifest.tsv": {
+      "sha256": "1395f18daba7e1292c34be548631879f5c47e3c2a2e79073be1e388182ef0e13",
+      "rows": 1,
+      "cases": 1,
+      "modes": {
+        "public/returns": 1
+      }
+    }
+  }
+}

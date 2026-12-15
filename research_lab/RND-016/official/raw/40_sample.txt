@@ -1,0 +1,43 @@
+global G_A: (str<3>, [str<2>; 4], ((str<3>, str<2>), (str<3>, str<2>))) = ("CLB", ["PA", "RV", "JR", "HK"], (("EYA", "HZ"), ("AZQ", "BS")));
+global G_B: str<2> = "XJ";
+unconstrained fn main() -> pub str<3> {
+    let mut ctx_limit: u32 = 25_u32;
+    if (!false) {
+        {
+            let mut idx_a: u32 = 0_u32;
+            loop {
+                if (idx_a == 8_u32) {
+                    break
+                } else {
+                    idx_a = (idx_a + 1_u32);
+                    if (!false) {
+                        for idx_b in 2006_u16 ..= 1999_u16 {
+                            let g: [((str<3>, str<2>), (str<3>, str<2>)); 1] = [if (!false) {
+                                G_A.2
+                            } else {
+                                let c = G_A;
+                                match c {
+                                    (item_d, item_e, item_f) => if true {
+                                        {
+                                            (("UVQ", "QX"), ("UEX", "LB"))
+                                        }
+                                    } else {
+                                        G_A.2
+                                    },
+                                }
+                            }];
+                            break;
+                        };
+                    } else {
+                        ()
+                    };
+                    break;
+                }
+            }
+        };
+        "CAN"
+    } else {
+        G_A.2.1.0
+    }
+}
+

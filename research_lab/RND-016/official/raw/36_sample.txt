@@ -1,0 +1,52 @@
+global G_A: (Field, [i16; 0], str<3>, [i16; 0]) = (41458238763568975562701541290759761421, [], "DFC", [-4181_i16; 0]);
+fn main(mut a: u128, mut b: call_data(1) [Field; 2], mut c: call_data(2) i16) -> pub (i16, bool, Field, [[Field; 2]; 3]) {
+    let mut ctx_limit: u32 = 25_u32;
+    if (!(a != (G_A.0 as u128))) {
+        unsafe { print_wrapper_1(a) };
+        b = {
+            unsafe { print_wrapper_2(c) };
+            unsafe { print_wrapper_3(b) };
+            [G_A.0, (a as Field)]
+        };
+        {
+            let e = a;
+            match e {
+                254932142968995941532608203559309820261 => if false {
+                    unsafe { print_wrapper_4(a) };
+                    let f: str<0> = {
+                        unsafe { print_wrapper_5(a) };
+                        assert(((c % c) >= 16616_i16), "HTL");
+                        if true {
+                            ""
+                        } else {
+                            ""
+                        }
+                    };
+                } else {
+                    ()
+                },
+                302241990948835192290834539378079593083 => (),
+                _ => (),
+            }
+        };
+        (((((c as i32) << -1725195466_i32) as i16) + c), (!true), b[(3167557505_u32 % 2_u32)], [b, b, [G_A.0; 2]])
+    } else {
+        (c, false, b[(3839547335_u32 % 2_u32)], [b, b, [291977715551708793186427903384250761983, 197598752528169819167399735485899055865]])
+    }
+}
+unconstrained fn print_wrapper_1(value: u128) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_2(value: i16) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_3(value: [Field; 2]) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_4(value: u128) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_5(value: u128) -> () {
+    println(value)
+}
+

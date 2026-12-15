@@ -1,0 +1,59 @@
+{
+ "abi": {
+  "abi_version": 1,
+  "error_types": {},
+  "parameters": [
+   {
+    "name": "a",
+    "type": {
+     "fields": [
+      {
+       "kind": "field"
+      },
+      {
+       "kind": "field"
+      },
+      {
+       "kind": "boolean"
+      },
+      {
+       "kind": "integer",
+       "sign": "signed",
+       "width": 32
+      },
+      {
+       "kind": "integer",
+       "sign": "unsigned",
+       "width": 128
+      }
+     ],
+     "kind": "tuple"
+    },
+    "visibility": "public"
+   }
+  ],
+  "return_type": {
+   "abi_type": {
+    "fields": [
+     {
+      "kind": "field"
+     },
+     {
+      "kind": "boolean"
+     },
+     {
+      "kind": "string",
+      "length": 4
+     },
+     {
+      "kind": "boolean"
+     }
+    ],
+    "kind": "tuple"
+   },
+   "visibility": "public"
+  }
+ },
+ "bytecode": "H4sIAAAAAAAA/5WUPU/CQBzGS3l/GXVn1E3lE9ACigMaidGYGNPQk1w82toWIpv3DfqCGhMHE6AkKgkx0Wji6OiXYHPTxRkLhhIx0mvXPvf7Pf/27vyGft6qcFC4wj0GcaUjRjzJVYUSyyGE21vpwmrWwJ0dqApAUWgfQcifJAgF3k7xLSNDhGB5GGhQOraKUCgjYGq68ZqkZj++gGvkh1iREEiYmuZOxDdpRQGyugdk0dRNggoJm7rEF+T+8vXi02b2EePd/YXU+1r9WdLZ/pf5aac8U+kEyfhB9/F/mTXDcO9KE4hDXsUk04Rnd/sYDO69QyOu0Afv0Kgr9MU7NOYK7XqHxt1/lHZmbzd/4CIYCkeisbiN7fFQBiUV1sABFGq27xK3WVFQVBNbmdGredzJCyooA7m5nVohOFVT6+e8rafw3fB64DmVY0Wp7mCoSR8HPGWi2zkIEE+g6DJQ4OT6KL4hNcYAv5U9rnJI+eOksbVerUj5Q8OJRqbtPkK77z871czAmkObdGgVVVHSjcnY4w/xDcs0YZDKBQAA",
+ "noir_version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
+}

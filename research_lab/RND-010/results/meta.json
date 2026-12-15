@@ -1,0 +1,16 @@
+{
+  "binary": "66d14217e7ef35480aeecdf0274b039260ed7c23332042cf9d3c009183fb589f",
+  "toolchain": "rustc 1.89.0 (29483883e 2025-08-04)\nbinary: rustc\ncommit-hash: 29483883eed69d5fb4db01964cdf2af4d86e9cb2\ncommit-date: 2025-08-04\nhost: x86_64-unknown-linux-gnu\nrelease: 1.89.0\nLLVM version: 20.1.7\n",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "python": "3.14.9",
+  "cpu": "AMD EPYC 7502 32-Core Processor",
+  "pins": {
+    "src/main.rs": "1cf9582b180644a41c431f9b9c33b9dc80a18d9bdd36da7e57ec7abbdecd3505",
+    "test_run.py": "4559e15502ff248030b1d9137a33a2db1b03b3185af782746443281ac06bc349",
+    "Cargo.lock": "b2ecd8ff40602bbd99e10771de461ece99a0292deebcdbd1d08a1bbfb15977c0",
+    "Cargo.toml": "1a4995de7a6b180687f2cb98724eb980315c1efb27a3d151a25b7e5e51c0c072",
+    "PLAN.md": "c045f339470bc534f4def9a7e8189cd8cc423f4c266ef5ee29afde3014502ea8",
+    "records.csv": "e3bc21e1752f3ba7a230cc25a686cdcbdefb17f9482c449f39feb64cef1b9aa9",
+    "run.py": "93fa9e2b56a22968477f27677a1eccc4c23b81eeb03c665adbf0f0d9bae60318"
+  }
+}

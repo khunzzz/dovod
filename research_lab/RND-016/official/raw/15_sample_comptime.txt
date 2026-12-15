@@ -1,0 +1,30 @@
+fn main() -> pub u8 {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(202_u8, ctx_limit) }
+    }
+}
+unconstrained fn func_1(a: u8, ctx_limit: &mut u32) -> u8 {
+    if ((*ctx_limit) == 0_u32) {
+        73_u8
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        let b: &mut (str<4>, [&mut bool], &mut u8) = (&mut ("OGDM", @[(&mut false), (&mut true)], (&mut 120_u8)));
+        {
+            let c = a;
+            match c {
+                175 => a,
+                12 => (if true {
+                    func_1(a, ctx_limit)
+                } else {
+                    func_1(a, ctx_limit)
+                } - func_1(192_u8, ctx_limit)),
+                _ => 135_u8,
+            }
+        }
+    }
+}
+unconstrained fn func_1_proxy(a: u8, mut ctx_limit: u32) -> u8 {
+    func_1(a, (&mut ctx_limit))
+}
+

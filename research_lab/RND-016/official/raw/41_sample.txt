@@ -1,0 +1,34 @@
+fn main(a: call_data(0) str<4>, b: i32, mut c: str<4>) -> pub str<4> {
+    let mut ctx_limit: u32 = 25_u32;
+    if (!true) {
+        let d = {
+            (!((b as i64) >= (b as i64)))
+        };
+        for idx_e in 162_u8 ..= 162_u8 {
+            unsafe { print_wrapper_1(a) };
+            for idx_f in -4568617883536563382_i64 .. -4568617883536563381_i64 {
+                c = if false {
+                    c = "TCHP";
+                    for idx_h in 874747063839181292_u64 .. 874747063839181301_u64 {
+                        let mut i: str<0> = "";
+                        i = i;
+                        c = c;
+                    };
+                    c
+                } else {
+                    "SPJU"
+                };
+                c = c;
+            };
+            c = a;
+        };
+        "RNHF"
+    } else {
+        assert(false, "VVC");;
+        "CFFA"
+    }
+}
+unconstrained fn print_wrapper_1(value: str<4>) -> () {
+    println(value)
+}
+

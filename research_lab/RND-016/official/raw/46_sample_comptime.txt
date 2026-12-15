@@ -1,0 +1,106 @@
+fn main() -> pub u8 {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy((33_u8, "TD"), (221_u8, "TH"), ctx_limit) }
+    }
+}
+unconstrained fn func_1(mut a: (u8, str<2>), b: (u8, str<2>), ctx_limit: &mut u32) -> u8 {
+    if ((*ctx_limit) == 0_u32) {
+        125_u8
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        (if func_3((&mut @[(70_u8, true, "HJ", 109_u8); 3]), (&mut ((&mut [((&mut true), (&30254_i16), "ACP"), ((&mut false), (&17026_i16), "YMQ")]), "APII", @[106267042984008664021813557098854039230, 270513328643362954813385011019017403325, 142321307285591881536378903915731259933, 48029297448277320216505948244969252083])), (a.0, b.1), ctx_limit).3 {
+            func_1(a, (a.0, "PF"), ctx_limit)
+        } else {
+            let c = b;
+            match c {
+                (item_d, item_e) => {
+                    let f = item_d;
+                    match f {
+                        214 => 202_u8,
+                        2 => (((item_d as u32) << 475602077_u32) as u8),
+                        131 => func_2(func_1, ctx_limit).0,
+                        _ => (a.0 >> item_d),
+                    }
+                },
+            }
+        } - (b.0 % b.0))
+    }
+}
+unconstrained fn func_2(a: unconstrained fn((u8, str<2>), (u8, str<2>), &mut u32) -> u8, ctx_limit: &mut u32) -> (u8, str<2>) {
+    if ((*ctx_limit) == 0_u32) {
+        (232_u8, "XL")
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        (a(func_3((&mut @[(51_u8, true, "AL", 157_u8); 1]), (&mut ((&mut [((&mut true), (&-22328_i16), "SFI"); 2]), "FTDD", @[129891895106848164149835660113251006879, 250462387287576883973160874713340606333, 103013933399842981384485284773479185014])), (6_u8, "CA"), ctx_limit).1, func_2(func_1, ctx_limit), ctx_limit), func_2(a, ctx_limit).1)
+    }
+}
+unconstrained fn func_3(mut a: &mut [(u8, bool, str<2>, u8)], mut b: &mut (&mut [(&mut bool, &i16, str<3>); 2], str<4>, [Field]), c: (u8, str<2>), _ctx_limit: &mut u32) -> (&mut [(u8, bool, str<2>, u8)], (u8, str<2>), str<3>, bool) {
+    let mut d: &mut bool = (&mut true);
+    {
+        let mut idx_e: u32 = 0_u32;
+        loop {
+            if (idx_e == 9_u32) {
+                break
+            } else {
+                idx_e = (idx_e + 1_u32);
+                {
+                    let mut idx_f: u32 = 0_u32;
+                    let mut ind_g: u32 = 7_u32;
+                    while (ind_g < 6_u32) {
+                        if (idx_f == 4_u32) {
+                            break
+                        } else {
+                            idx_f = (idx_f + 1_u32);
+                            ind_g = (ind_g + 1_u32);
+                            let mut l: &i16 = if (!true) {
+                                for idx_h in (1202_i16 % 4_i16) ..= (-2505_i16 % 4_i16) {
+                                    {
+                                        let mut idx_i: u32 = 0_u32;
+                                        let mut ind_j: u32 = 8_u32;
+                                        loop {
+                                            if (idx_i == 5_u32) {
+                                                break
+                                            } else {
+                                                idx_i = (idx_i + 1_u32);
+                                                if (ind_j != 8_u32) {
+                                                    break
+                                                } else {
+                                                };
+                                                ind_j = (ind_j - 1_u32);
+                                                continue;
+                                                {
+                                                    let mut idx_k: u32 = 0_u32;
+                                                    loop {
+                                                        if (idx_k == 9_u32) {
+                                                            break
+                                                        } else {
+                                                            idx_k = (idx_k + 1_u32);
+                                                            break;
+                                                        }
+                                                    }
+                                                };
+                                                break;
+                                            }
+                                        }
+                                    };
+                                    assert((-1526920095_i32 >= -2144768965_i32), "XFO");
+                                };
+                                (&267_i16)
+                            } else {
+                                (&-24351_i16)
+                            };
+                            (*b).0 = (&mut [((&mut true), (&-10868_i16), "RYP"); 2]);
+                        }
+                    }
+                };
+                break;
+            }
+        }
+    };
+    (a, c, "JPE", false)
+}
+unconstrained fn func_1_proxy(mut a: (u8, str<2>), b: (u8, str<2>), mut ctx_limit: u32) -> u8 {
+    func_1(a, b, (&mut ctx_limit))
+}
+

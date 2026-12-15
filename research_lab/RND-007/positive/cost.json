@@ -1,0 +1,228 @@
+{
+  "1": {
+    "modes": [
+      {
+        "mode": 1,
+        "p50_ms": 365.9353065,
+        "p95_nearest_rank_ms": 388.091908,
+        "per_second": 156.474187412622
+      },
+      {
+        "mode": 2,
+        "p50_ms": 289.6021555,
+        "p95_nearest_rank_ms": 311.754808,
+        "per_second": 195.69623355418491
+      }
+    ],
+    "median": 1.2593100111392965,
+    "bounds": [
+      1.1939999001897377,
+      1.3081283622436652
+    ],
+    "means_ms": {
+      "save": 73.00959341666668,
+      "overlap": 284.27016925,
+      "extra_work": 211.36022416666665,
+      "extra_gap": -0.09964833333333332
+    },
+    "pairs_ns": [
+      {
+        "block": 0,
+        "save": 83875512,
+        "overlap": 277558328,
+        "extra_work": 193687041,
+        "extra_gap": -4225
+      },
+      {
+        "block": 1,
+        "save": 71608237,
+        "overlap": 288462217,
+        "extra_work": 217072186,
+        "extra_gap": -218206
+      },
+      {
+        "block": 2,
+        "save": 97824156,
+        "overlap": 284213304,
+        "extra_work": 186390124,
+        "extra_gap": -976
+      },
+      {
+        "block": 3,
+        "save": 45552241,
+        "overlap": 301096225,
+        "extra_work": 255725727,
+        "extra_gap": -181743
+      },
+      {
+        "block": 4,
+        "save": 51095177,
+        "overlap": 285997894,
+        "extra_work": 234897917,
+        "extra_gap": 4800
+      },
+      {
+        "block": 5,
+        "save": 52296853,
+        "overlap": 270146400,
+        "extra_work": 217955267,
+        "extra_gap": -105720
+      },
+      {
+        "block": 6,
+        "save": 77314305,
+        "overlap": 276847150,
+        "extra_work": 199682576,
+        "extra_gap": -149731
+      },
+      {
+        "block": 7,
+        "save": 94901206,
+        "overlap": 287012752,
+        "extra_work": 192271312,
+        "extra_gap": -159766
+      },
+      {
+        "block": 8,
+        "save": 92403777,
+        "overlap": 281162512,
+        "extra_work": 188835196,
+        "extra_gap": -76461
+      },
+      {
+        "block": 9,
+        "save": 56200037,
+        "overlap": 271076046,
+        "extra_work": 214930999,
+        "extra_gap": -54990
+      },
+      {
+        "block": 10,
+        "save": 72403246,
+        "overlap": 305779424,
+        "extra_work": 233422176,
+        "extra_gap": -45998
+      },
+      {
+        "block": 11,
+        "save": 80640374,
+        "overlap": 281889779,
+        "extra_work": 201452169,
+        "extra_gap": -202764
+      }
+    ]
+  },
+  "2": {
+    "modes": [
+      {
+        "mode": 1,
+        "p50_ms": 245.556714,
+        "p95_nearest_rank_ms": 287.364192,
+        "per_second": 227.19650418930442
+      },
+      {
+        "mode": 2,
+        "p50_ms": 161.6820965,
+        "p95_nearest_rank_ms": 179.981596,
+        "per_second": 353.4432294469999
+      }
+    ],
+    "median": 1.5561231053665865,
+    "bounds": [
+      1.4990230622002951,
+      1.5932910985292146
+    ],
+    "means_ms": {
+      "save": 89.61354666666668,
+      "overlap": 155.82380808333335,
+      "extra_work": 66.21077016666666,
+      "extra_gap": -0.00050875
+    },
+    "pairs_ns": [
+      {
+        "block": 0,
+        "save": 91325901,
+        "overlap": 160286293,
+        "extra_work": 68914970,
+        "extra_gap": 45422
+      },
+      {
+        "block": 1,
+        "save": 120206783,
+        "overlap": 161199717,
+        "extra_work": 41106911,
+        "extra_gap": -113977
+      },
+      {
+        "block": 2,
+        "save": 103249246,
+        "overlap": 146901681,
+        "extra_work": 43611296,
+        "extra_gap": 41139
+      },
+      {
+        "block": 3,
+        "save": 90481070,
+        "overlap": 149012743,
+        "extra_work": 58621738,
+        "extra_gap": -90065
+      },
+      {
+        "block": 4,
+        "save": 78810921,
+        "overlap": 155889655,
+        "extra_work": 76976148,
+        "extra_gap": 102586
+      },
+      {
+        "block": 5,
+        "save": 74453884,
+        "overlap": 156067341,
+        "extra_work": 81633985,
+        "extra_gap": -20528
+      },
+      {
+        "block": 6,
+        "save": 64490518,
+        "overlap": 156555904,
+        "extra_work": 91931235,
+        "extra_gap": 134151
+      },
+      {
+        "block": 7,
+        "save": 91729159,
+        "overlap": 152461161,
+        "extra_work": 60805867,
+        "extra_gap": -73865
+      },
+      {
+        "block": 8,
+        "save": 90719095,
+        "overlap": 147064769,
+        "extra_work": 56353964,
+        "extra_gap": -8290
+      },
+      {
+        "block": 9,
+        "save": 81301720,
+        "overlap": 153173872,
+        "extra_work": 72001836,
+        "extra_gap": -129684
+      },
+      {
+        "block": 10,
+        "save": 87987290,
+        "overlap": 158398452,
+        "extra_work": 70362099,
+        "extra_gap": 49063
+      },
+      {
+        "block": 11,
+        "save": 100606973,
+        "overlap": 172874109,
+        "extra_work": 72209193,
+        "extra_gap": 57943
+      }
+    ]
+  }
+}

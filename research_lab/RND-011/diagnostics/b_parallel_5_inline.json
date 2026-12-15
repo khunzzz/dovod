@@ -1,0 +1,9 @@
+{
+ "bytecode": "H4sIAAAAAAAA/43MPQ5GMByA8TbvRd6RjTiBiMQkRpEYJAwGHymLsTfov03MBpMDCLuL2Gwm1nICPPMvz49D22dRmgMdzKpKSB0kpBAglr8Wu2TVO3Xy7JFSP1SMzWnmEqz1ELuUEiHOP6jboOcwft2cDBBgxi7zoRgvrwAAAA==",
+ "err": "",
+ "id": "b_parallel_5_inline",
+ "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nASSERT w1 = 2*w0*w0 + 2*w0 + 11\n\n\n",
+ "rc": 0,
+ "source_sha": "e4594cb00a5c559f108a6d67f24c0c76fd53157f250ffb0bb31330e4f5c1eaa9",
+ "version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
+}

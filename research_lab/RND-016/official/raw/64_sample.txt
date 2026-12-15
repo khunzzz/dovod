@@ -1,0 +1,107 @@
+global G_A: bool = true;
+global G_B: bool = false;
+global G_C: bool = true;
+unconstrained fn main() -> pub bool {
+    let mut ctx_limit: u32 = 25_u32;
+    let mut a: &(str<0>, [[i64; 0]], bool) = (&("", @[], true));
+    a = a;
+    {
+        let mut idx_b: u32 = 0_u32;
+        loop {
+            if (idx_b == 0_u32) {
+                break
+            } else {
+                idx_b = (idx_b + 1_u32);
+                break;
+                {
+                    let mut idx_c: u32 = 0_u32;
+                    while true {
+                        if (idx_c == 8_u32) {
+                            break
+                        } else {
+                            idx_c = (idx_c + 1_u32);
+                            {
+                                let mut idx_d: u32 = 0_u32;
+                                loop {
+                                    if (idx_d == 6_u32) {
+                                        break
+                                    } else {
+                                        idx_d = (idx_d + 1_u32);
+                                        assert((true == (G_A > false)), "JNR");
+                                        for idx_h in (if (false <= G_B) {
+                                            -func_5((&mut [false; 3]), (&mut ctx_limit))
+                                        } else {
+                                            1942852182_i32
+                                        } % 8_i32) .. (-211785164_i32 % 8_i32) {
+                                            ()
+                                        };
+                                        ()
+                                    }
+                                }
+                            };
+                            assert(((false > false) == (!true)), "UGZ");
+                        }
+                    }
+                };
+                break;
+            }
+        }
+    };
+    (!false)
+}
+#[inline_always]
+unconstrained fn func_5(a: &mut [bool; 3], ctx_limit: &mut u32) -> i32 {
+    if ((*ctx_limit) == 0_u32) {
+        1835220508_i32
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        {
+            let mut idx_b: u32 = 0_u32;
+            while G_B {
+                if (idx_b == 7_u32) {
+                    break
+                } else {
+                    idx_b = (idx_b + 1_u32);
+                    {
+                        let mut idx_c: u32 = 0_u32;
+                        let mut ind_d: i32 = -5_i32;
+                        while (ind_d > -4_i32) {
+                            if (idx_c == 8_u32) {
+                                break
+                            } else {
+                                idx_c = (idx_c + 1_u32);
+                                ind_d = (ind_d + 2_i32);
+                                for idx_g in (if true {
+                                    12_i8
+                                } else {
+                                    if ({
+                                        let e = ind_d;
+                                        match e {
+                                            1940510890 => (ind_d as i64),
+                                            846420359 => (func_5((&mut [false, true, true]), ctx_limit) as i64),
+                                            354356748 => (func_5((&mut [false, false, false]), ctx_limit) as i64),
+                                            _ => (ind_d as i64),
+                                        }
+                                    } > (func_5((&mut [true; 3]), ctx_limit) as i64)) {
+                                        -if false {
+                                            -125_i8
+                                        } else {
+                                            -100_i8
+                                        }
+                                    } else {
+                                        97_i8
+                                    }
+                                } % 1_i8) ..= (31_i8 % 1_i8) {
+                                    ()
+                                };
+                                continue;
+                            }
+                        }
+                    };
+                }
+            }
+        };
+        -627773080_i32
+    }
+}
+

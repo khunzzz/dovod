@@ -1,0 +1,3 @@
+    Blocking waiting for file lock on build directory
+   Compiling noir_ast_fuzzer v1.0.0-rc.4 (<NOIR>/tooling/ast_fuzzer)
+    Finished `dev` profile [optimized] target(s) in 2m 51s

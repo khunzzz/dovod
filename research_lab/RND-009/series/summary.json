@@ -1,0 +1,1879 @@
+{
+ "errors": [],
+ "groups": {
+  "all_0": {
+   "n": 24,
+   "distinct": 21,
+   "main": {
+    "verified": 24
+   },
+   "methods": {
+    "linear_propagation": 24
+   },
+   "all": {
+    "verified": 30
+   },
+   "calls": 0,
+   "circuits": 24,
+   "targets": 30,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 120
+  },
+  "all_1": {
+   "n": 24,
+   "distinct": 24,
+   "main": {
+    "unknown": 24
+   },
+   "methods": {
+    "not_decided": 24
+   },
+   "all": {
+    "unknown": 72,
+    "verified": 30
+   },
+   "calls": 42,
+   "circuits": 54,
+   "targets": 102,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 120
+  },
+  "held_0": {
+   "n": 8,
+   "distinct": 8,
+   "main": {
+    "verified": 8
+   },
+   "methods": {
+    "linear_propagation": 8
+   },
+   "all": {
+    "verified": 10
+   },
+   "calls": 0,
+   "circuits": 8,
+   "targets": 10,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 40
+  },
+  "held_1": {
+   "n": 8,
+   "distinct": 8,
+   "main": {
+    "unknown": 8
+   },
+   "methods": {
+    "not_decided": 8
+   },
+   "all": {
+    "unknown": 24,
+    "verified": 10
+   },
+   "calls": 14,
+   "circuits": 18,
+   "targets": 34,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 40
+  },
+  "one_0": {
+   "n": 6,
+   "distinct": 6,
+   "main": {
+    "verified": 6
+   },
+   "methods": {
+    "linear_propagation": 6
+   },
+   "all": {
+    "verified": 6
+   },
+   "calls": 0,
+   "circuits": 6,
+   "targets": 6,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 30
+  },
+  "one_1": {
+   "n": 6,
+   "distinct": 6,
+   "main": {
+    "unknown": 6
+   },
+   "methods": {
+    "not_decided": 6
+   },
+   "all": {
+    "unknown": 12,
+    "verified": 6
+   },
+   "calls": 6,
+   "circuits": 12,
+   "targets": 18,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 30
+  },
+  "twice_0": {
+   "n": 6,
+   "distinct": 6,
+   "main": {
+    "verified": 6
+   },
+   "methods": {
+    "linear_propagation": 6
+   },
+   "all": {
+    "verified": 12
+   },
+   "calls": 0,
+   "circuits": 6,
+   "targets": 12,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 30
+  },
+  "twice_1": {
+   "n": 6,
+   "distinct": 6,
+   "main": {
+    "unknown": 6
+   },
+   "methods": {
+    "not_decided": 6
+   },
+   "all": {
+    "unknown": 18,
+    "verified": 6
+   },
+   "calls": 12,
+   "circuits": 12,
+   "targets": 24,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 30
+  },
+  "parallel_0": {
+   "n": 6,
+   "distinct": 6,
+   "main": {
+    "verified": 6
+   },
+   "methods": {
+    "linear_propagation": 6
+   },
+   "all": {
+    "verified": 6
+   },
+   "calls": 0,
+   "circuits": 6,
+   "targets": 6,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 30
+  },
+  "parallel_1": {
+   "n": 6,
+   "distinct": 6,
+   "main": {
+    "unknown": 6
+   },
+   "methods": {
+    "not_decided": 6
+   },
+   "all": {
+    "unknown": 18,
+    "verified": 12
+   },
+   "calls": 12,
+   "circuits": 12,
+   "targets": 30,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 30
+  },
+  "nested_0": {
+   "n": 6,
+   "distinct": 6,
+   "main": {
+    "verified": 6
+   },
+   "methods": {
+    "linear_propagation": 6
+   },
+   "all": {
+    "verified": 6
+   },
+   "calls": 0,
+   "circuits": 6,
+   "targets": 6,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 30
+  },
+  "nested_1": {
+   "n": 6,
+   "distinct": 6,
+   "main": {
+    "unknown": 6
+   },
+   "methods": {
+    "not_decided": 6
+   },
+   "all": {
+    "unknown": 24,
+    "verified": 6
+   },
+   "calls": 12,
+   "circuits": 18,
+   "targets": 30,
+   "warnings": 0,
+   "diagnostic": 0,
+   "vm": 30
+  }
+ },
+ "rows": [
+  {
+   "id": "one_1_inline",
+   "form": "one",
+   "c": 1,
+   "fold": false,
+   "sha": "ace6b5ec158e3aa7afe3de4418844b295aaced03de7adbee259451ddfd8d6549",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "one_1_fold",
+   "form": "one",
+   "c": 1,
+   "fold": true,
+   "sha": "4a907dd5a09e4413181f5c29895e8d91f07fcd9d00995e1a3d9f3b7d79b73c98",
+   "circuits": 2,
+   "calls": 1,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 3,
+   "counts": {
+    "unknown": 2,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "one_2_inline",
+   "form": "one",
+   "c": 2,
+   "fold": false,
+   "sha": "9e8e4751db4061cd61d1022bcc7006ed482c6ac1c16c641aae98383393dcbdb5",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "one_2_fold",
+   "form": "one",
+   "c": 2,
+   "fold": true,
+   "sha": "49f744a21a5f6e38ef92959f7a7b1610fc1d4fbc7b4df4ad1538ea2ea3cf4580",
+   "circuits": 2,
+   "calls": 1,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 3,
+   "counts": {
+    "unknown": 2,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "one_3_inline",
+   "form": "one",
+   "c": 3,
+   "fold": false,
+   "sha": "0a7fc86d8857c7a534f15532a0f70034ad668a1a2e9ed983182323508c3a40cf",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "one_3_fold",
+   "form": "one",
+   "c": 3,
+   "fold": true,
+   "sha": "1eca2bdd66e222b98dab5004b3b1e1fb059237d4fa14d4b8cd43454452b4c3db",
+   "circuits": 2,
+   "calls": 1,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 3,
+   "counts": {
+    "unknown": 2,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "one_5_inline",
+   "form": "one",
+   "c": 5,
+   "fold": false,
+   "sha": "b54583e7e408738d7d559deb1f8eaf7964cbe013c9da95713723c15b5ab7a9f1",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "one_5_fold",
+   "form": "one",
+   "c": 5,
+   "fold": true,
+   "sha": "c402cadb9898472eb116ae93855d4071f581aecf4119e764f028d653ea3fee77",
+   "circuits": 2,
+   "calls": 1,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 3,
+   "counts": {
+    "unknown": 2,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "one_7_inline",
+   "form": "one",
+   "c": 7,
+   "fold": false,
+   "sha": "0c6e337f59909d807ecb9f1bec82ee44a1fc4ae76a18dc50c37494233a16458e",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "one_7_fold",
+   "form": "one",
+   "c": 7,
+   "fold": true,
+   "sha": "229c78d9420cec244dbfc5894a1403066e615b34da03007c728f2befcfaf3079",
+   "circuits": 2,
+   "calls": 1,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 3,
+   "counts": {
+    "unknown": 2,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "one_11_inline",
+   "form": "one",
+   "c": 11,
+   "fold": false,
+   "sha": "5b2a092bdb2bd63c21dd3021ae6c9a06e6c85ee9923737f2d10efab177e245ad",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "one_11_fold",
+   "form": "one",
+   "c": 11,
+   "fold": true,
+   "sha": "e41b24627a24d1541698e7f03168b4945b4a699ae89b4e199c62d50c0dc4d5bd",
+   "circuits": 2,
+   "calls": 1,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 3,
+   "counts": {
+    "unknown": 2,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_1_inline",
+   "form": "twice",
+   "c": 1,
+   "fold": false,
+   "sha": "f1328d1e9b31a577f5f71d47d2c28fda2f1d3f93ae5adaa8d20ff0e8968bd287",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 2,
+   "counts": {
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_1_fold",
+   "form": "twice",
+   "c": 1,
+   "fold": true,
+   "sha": "627ae53ce967502b2584f157167785e05978679ae0e9649e953207c56b918029",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 4,
+   "counts": {
+    "unknown": 3,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 1: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_2_inline",
+   "form": "twice",
+   "c": 2,
+   "fold": false,
+   "sha": "791a45ad9664fd195dc0b5aff40020fbd7ff3a0441d9c3f13a55e045aac2b25d",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 2,
+   "counts": {
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_2_fold",
+   "form": "twice",
+   "c": 2,
+   "fold": true,
+   "sha": "2cf1371ea46497ba53e3958a902beef610a595ec5dddc2924a207aee8e2cf957",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 4,
+   "counts": {
+    "unknown": 3,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 1: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_3_inline",
+   "form": "twice",
+   "c": 3,
+   "fold": false,
+   "sha": "24cf9c9d6cf9f29efb052346a4de97bc2b42f65269859d69fc3729b4880a2ec5",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 2,
+   "counts": {
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_3_fold",
+   "form": "twice",
+   "c": 3,
+   "fold": true,
+   "sha": "db97fad11d31848d40ba5ff7decaaa68f0090ec85c94f3fc55c13a69066cbd7c",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 4,
+   "counts": {
+    "unknown": 3,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 1: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_5_inline",
+   "form": "twice",
+   "c": 5,
+   "fold": false,
+   "sha": "e52326727e2bfb7035ef79a83956f5bfaddb9a94181b6863f8d104e451f5d275",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 2,
+   "counts": {
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_5_fold",
+   "form": "twice",
+   "c": 5,
+   "fold": true,
+   "sha": "6a7a514ae6322fdd4de42a7c989f231f6db39b490a1d7933bd9c074ff2e05345",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 4,
+   "counts": {
+    "unknown": 3,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 1: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_7_inline",
+   "form": "twice",
+   "c": 7,
+   "fold": false,
+   "sha": "949461cf25553c776625b765191c19b8838bf890f925a670d939b4e19b6dbb9b",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 2,
+   "counts": {
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_7_fold",
+   "form": "twice",
+   "c": 7,
+   "fold": true,
+   "sha": "701053ff40b996d7335cacc772b2261175b7b763e57f35a3b732dab80b16f09b",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 4,
+   "counts": {
+    "unknown": 3,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 1: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_11_inline",
+   "form": "twice",
+   "c": 11,
+   "fold": false,
+   "sha": "8fca219079f903fd302ebdcafeabf813902f13a53c44254afbb1a90e32b423d6",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 2,
+   "counts": {
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "twice_11_fold",
+   "form": "twice",
+   "c": 11,
+   "fold": true,
+   "sha": "6acd7c820f47bd0fe81a068f246997d7ff95f1043bd42dfacf62c4b6fa6dc9ca",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 4,
+   "counts": {
+    "unknown": 3,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 1: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_1_inline",
+   "form": "parallel",
+   "c": 1,
+   "fold": false,
+   "sha": "816d840e58883842d24744beb3af15d220d6db7a57825eb8aa80500a57400b71",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_1_fold",
+   "form": "parallel",
+   "c": 1,
+   "fold": true,
+   "sha": "c6bc9d6c6fd6b53c0a45b2fb7af7e07a9ad485ef762210e3f9215241ee3f4938",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 3,
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 2: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_2_inline",
+   "form": "parallel",
+   "c": 2,
+   "fold": false,
+   "sha": "380bbc7efa153f5362ec18d0861e5a38eb23f5143a54db3e0e0a8a8febbafe73",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_2_fold",
+   "form": "parallel",
+   "c": 2,
+   "fold": true,
+   "sha": "5247a321a9e9ce095f7ace29971ffa36c8cfffbd8e2415c9d3ce64dcb2378353",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 3,
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 2: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_3_inline",
+   "form": "parallel",
+   "c": 3,
+   "fold": false,
+   "sha": "c06d8984f468fc233ddfc1f693b082e3ab3bc874cec866ef2047026082d55ea0",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_3_fold",
+   "form": "parallel",
+   "c": 3,
+   "fold": true,
+   "sha": "3673fb58f40f84ccf2c83174ae34b34dd09d1237019935b815bab1bd2bddf831",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 3,
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 2: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_5_inline",
+   "form": "parallel",
+   "c": 5,
+   "fold": false,
+   "sha": "cc0cb92903a3f6c2eaa72b2ded2236ef79de172be3907abcaf0053b8b50c8670",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_5_fold",
+   "form": "parallel",
+   "c": 5,
+   "fold": true,
+   "sha": "b6c7e62786f9346f3905af2e36c335559bb085d3957a986f0fda7cfff341b171",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 3,
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 2: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_7_inline",
+   "form": "parallel",
+   "c": 7,
+   "fold": false,
+   "sha": "313ec6e3f648fade5edfc520f2b4803f295faae22fd667fe7e5765cd5c3e0ecf",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_7_fold",
+   "form": "parallel",
+   "c": 7,
+   "fold": true,
+   "sha": "be9078f354ce2eb9ab92d0c990d4c19222ef1bcadfc509fadc27f71588240eca",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 3,
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 2: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_11_inline",
+   "form": "parallel",
+   "c": 11,
+   "fold": false,
+   "sha": "447844129e42d0ed225186cf7c173f5b9e913ef0a941ed005dd03acc3e0b8c16",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "parallel_11_fold",
+   "form": "parallel",
+   "c": 11,
+   "fold": true,
+   "sha": "9cadc4b4e5e8a4af56902a87a48ef2edb9182e6c713e8d832a03370b18ffc204",
+   "circuits": 2,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 3,
+    "verified": 2
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [
+     "opcode 0: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)",
+     "opcode 2: call to ACIR function 1 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_1_inline",
+   "form": "nested",
+   "c": 1,
+   "fold": false,
+   "sha": "0a7fc86d8857c7a534f15532a0f70034ad668a1a2e9ed983182323508c3a40cf",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_1_fold",
+   "form": "nested",
+   "c": 1,
+   "fold": true,
+   "sha": "7c6c7d87be6ee67af26d392608f7151e3ded4a1e2dd1b36041d92ef24ff1afb9",
+   "circuits": 3,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 4,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [],
+    [
+     "opcode 0: call to ACIR function 2 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [
+     "opcode 0: Call to ACIR function 1 whose determinism is not established"
+    ],
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_2_inline",
+   "form": "nested",
+   "c": 2,
+   "fold": false,
+   "sha": "e524e4851c5e6bdf3a60209c35f4a191fb08f835dafdec799730be9ba47a60a2",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_2_fold",
+   "form": "nested",
+   "c": 2,
+   "fold": true,
+   "sha": "4d6813d05aaf48fd7d2ae13fb66aa885f49849980baa87de5ffc8ee1d2f3220a",
+   "circuits": 3,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 4,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [],
+    [
+     "opcode 0: call to ACIR function 2 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [
+     "opcode 0: Call to ACIR function 1 whose determinism is not established"
+    ],
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_3_inline",
+   "form": "nested",
+   "c": 3,
+   "fold": false,
+   "sha": "b54583e7e408738d7d559deb1f8eaf7964cbe013c9da95713723c15b5ab7a9f1",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_3_fold",
+   "form": "nested",
+   "c": 3,
+   "fold": true,
+   "sha": "9925bb81b735f3d73b19c07087f6d4075de3aedc7f5d410407925841aab19f0b",
+   "circuits": 3,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 4,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [],
+    [
+     "opcode 0: call to ACIR function 2 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [
+     "opcode 0: Call to ACIR function 1 whose determinism is not established"
+    ],
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_5_inline",
+   "form": "nested",
+   "c": 5,
+   "fold": false,
+   "sha": "0c6e337f59909d807ecb9f1bec82ee44a1fc4ae76a18dc50c37494233a16458e",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_5_fold",
+   "form": "nested",
+   "c": 5,
+   "fold": true,
+   "sha": "28bbd7a60267db5cf5db8f9976824c4d58f21785ca82ba9ad998210e5a9da568",
+   "circuits": 3,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 4,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [],
+    [
+     "opcode 0: call to ACIR function 2 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [
+     "opcode 0: Call to ACIR function 1 whose determinism is not established"
+    ],
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_7_inline",
+   "form": "nested",
+   "c": 7,
+   "fold": false,
+   "sha": "90f78378847494ebe9cfdf8b243ec1e97348666010937b3f0aea7fc4edd985c3",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_7_fold",
+   "form": "nested",
+   "c": 7,
+   "fold": true,
+   "sha": "396dfa98e0514a0351da65554d1c52ed2f6afadc370c2be65bb59ad8f95eaedc",
+   "circuits": 3,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 4,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [],
+    [
+     "opcode 0: call to ACIR function 2 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [
+     "opcode 0: Call to ACIR function 1 whose determinism is not established"
+    ],
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_11_inline",
+   "form": "nested",
+   "c": 11,
+   "fold": false,
+   "sha": "55c344f03228be2713248d139658cbc3b76579891d71de5ca49c7a3994aa7c4a",
+   "circuits": 1,
+   "calls": 0,
+   "vm": 5,
+   "status": "verified",
+   "by": "linear_propagation",
+   "targets": 1,
+   "counts": {
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    []
+   ],
+   "untranslated": [
+    []
+   ],
+   "outputs": [
+    [
+     "verified"
+    ]
+   ]
+  },
+  {
+   "id": "nested_11_fold",
+   "form": "nested",
+   "c": 11,
+   "fold": true,
+   "sha": "3b53778310ce791ac1beac9b9e2c5accdc0d881424b6fc44ea9e9a245cd11b96",
+   "circuits": 3,
+   "calls": 2,
+   "vm": 5,
+   "status": "unknown",
+   "by": "not_decided",
+   "targets": 5,
+   "counts": {
+    "unknown": 4,
+    "verified": 1
+   },
+   "warnings": 0,
+   "diagnostic": false,
+   "notes": [
+    [],
+    [
+     "opcode 0: call to ACIR function 2 modeled by determinism abstraction (its returns were proved unique given its parameters)"
+    ],
+    []
+   ],
+   "untranslated": [
+    [
+     "opcode 0: Call to ACIR function 1 whose determinism is not established"
+    ],
+    [],
+    []
+   ],
+   "outputs": [
+    [
+     "unknown"
+    ],
+    [
+     "unknown"
+    ],
+    [
+     "verified"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+  "archive": {
+    "132": [
+      438,
+      504
+    ],
+    "39": [
+      142,
+      143
+    ]
+  },
+  "fields": {
+    "11": {
+      "early": 121,
+      "early_opposite": 1210,
+      "instances": 419265,
+      "triples": {
+        "distinct_squares": 120,
+        "opposite": 45
+      },
+      "union": 2541
+    },
+    "13": {
+      "early": 169,
+      "early_opposite": 2028,
+      "instances": 1208350,
+      "triples": {
+        "distinct_squares": 220,
+        "opposite": 66
+      },
+      "union": 4225
+    },
+    "17": {
+      "early": 289,
+      "early_opposite": 4624,
+      "instances": 6485160,
+      "triples": {
+        "distinct_squares": 560,
+        "opposite": 120
+      },
+      "union": 9537
+    },
+    "5": {
+      "early": 25,
+      "early_opposite": 100,
+      "instances": 2250,
+      "triples": {
+        "distinct_squares": 4,
+        "opposite": 6
+      },
+      "union": 225
+    },
+    "7": {
+      "early": 49,
+      "early_opposite": 294,
+      "instances": 22295,
+      "triples": {
+        "distinct_squares": 20,
+        "opposite": 15
+      },
+      "union": 637
+    }
+  }
+}

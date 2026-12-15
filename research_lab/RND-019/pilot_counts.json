@@ -1,0 +1,20 @@
+{
+  "intermediates": {
+    "absent": 4,
+    "applicable_satisfiable": 5,
+    "deterministic": 2,
+    "infeasible": 0,
+    "match": 5,
+    "nondeterministic": 3
+  },
+  "outputs": {
+    "absent": 2,
+    "applicable_satisfiable": 6,
+    "deterministic": 4,
+    "infeasible": 1,
+    "match": 6,
+    "nondeterministic": 2
+  },
+  "paired_accuracy": null,
+  "programs": 9
+}

@@ -1,0 +1,139 @@
+fn main() -> pub [(i32, Field, i32); 1] {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(ctx_limit) }
+    }
+}
+#[inline_always]
+unconstrained fn func_1(ctx_limit: &mut u32) -> [(i32, Field, i32); 1] {
+    if ((*ctx_limit) == 0_u32) {
+        [(-1877339184_i32, 304998574809312566317460127688670939755, -1128497713_i32)]
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        {
+            let mut idx_a: u32 = 0_u32;
+            while false {
+                if (idx_a == 1_u32) {
+                    break
+                } else {
+                    idx_a = (idx_a + 1_u32);
+                    {
+                        let mut idx_b: u32 = 0_u32;
+                        let mut ind_c: u32 = 3_u32;
+                        while (ind_c >= 2_u32) {
+                            if (idx_b == 1_u32) {
+                                break
+                            } else {
+                                idx_b = (idx_b + 1_u32);
+                                ind_c = (ind_c + 1_u32);
+                                let d: &mut u64 = (&mut 14968215154731159817_u64);
+                            }
+                        }
+                    };
+                    break;
+                    {
+                        let mut idx_e: u32 = 0_u32;
+                        loop {
+                            if (idx_e == 9_u32) {
+                                break
+                            } else {
+                                idx_e = (idx_e + 1_u32);
+                                {
+                                    let mut idx_f: u32 = 0_u32;
+                                    loop {
+                                        if (idx_f == 0_u32) {
+                                            break
+                                        } else {
+                                            idx_f = (idx_f + 1_u32);
+                                            for idx_g in -1823428628_i32 .. -1823428621_i32 {
+                                                break;
+                                                {
+                                                    let h = idx_g;
+                                                    match h {
+                                                        514562578 => {
+                                                            {
+                                                                let mut idx_i: u32 = 0_u32;
+                                                                while false {
+                                                                    if (idx_i == 4_u32) {
+                                                                        break
+                                                                    } else {
+                                                                        idx_i = (idx_i + 1_u32);
+                                                                        assert((--1338573926_i32 == func_2([(idx_g, 188105858563456239547599353703288123627, idx_g); 1], func_1, ctx_limit).0), "HVT");
+                                                                        break;
+                                                                    }
+                                                                }
+                                                            };
+                                                            let mut j: [bool; 2] = [false, true];
+                                                        },
+                                                        1859080256 => (),
+                                                        -373960854 => (),
+                                                        _ => (),
+                                                    }
+                                                };
+                                            };
+                                            break;
+                                        }
+                                    }
+                                };
+                                ()
+                            }
+                        }
+                    };
+                }
+            }
+        };
+        [(-1392216009_i32, 88312848219880009355897019429683318934, 216657544_i32); 1]
+    }
+}
+#[inline_always]
+unconstrained fn func_2(mut a: [(i32, Field, i32); 1], b: unconstrained fn(&mut u32) -> [(i32, Field, i32); 1], ctx_limit: &mut u32) -> (i32, Field, i32) {
+    if ((*ctx_limit) == 0_u32) {
+        (570183378_i32, 245457951282175707169103153399142177689, -2134177565_i32)
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        if false {
+            {
+                let mut idx_c: u32 = 0_u32;
+                while false {
+                    if (idx_c == 1_u32) {
+                        break
+                    } else {
+                        idx_c = (idx_c + 1_u32);
+                        ()
+                    }
+                }
+            };
+            let e: &mut u128 = {
+                {
+                    let mut idx_d: u32 = 0_u32;
+                    loop {
+                        if (idx_d == 6_u32) {
+                            break
+                        } else {
+                            idx_d = (idx_d + 1_u32);
+                            assert((689787667_i32 >= if false {
+                                func_1(ctx_limit)[(3779062658_u32 % 1_u32)].0
+                            } else {
+                                if true {
+                                    b(ctx_limit)[0_u32].0
+                                } else {
+                                    -1202072568_i32
+                                }
+                            }), "IFY");
+                            break;
+                        }
+                    }
+                };
+                (&mut 152214516049245477051433096892181983308_u128)
+            };
+            a[0_u32]
+        } else {
+            (1158360338_i32, 175779476075606780502260083615709970116, 454403934_i32)
+        }
+    }
+}
+#[inline_always]
+unconstrained fn func_1_proxy(mut ctx_limit: u32) -> [(i32, Field, i32); 1] {
+    func_1((&mut ctx_limit))
+}
+

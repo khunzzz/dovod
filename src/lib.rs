@@ -14,6 +14,7 @@ mod cli;
 mod concrete;
 mod debug_info;
 mod field;
+mod positive_replay;
 mod refine;
 mod report;
 mod scan;
@@ -32,6 +33,12 @@ pub fn run() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Command::Scan(args) => scan::scan(args),
+        Command::ProofDag { jobs } => positive_replay::dag::run(jobs),
+        Command::ProofBatch {
+            jobs,
+            rounds,
+            measure,
+        } => positive_replay::batch::run(jobs, rounds, measure),
         Command::ScanTarget(args) => scan::scan_one_target(args),
         Command::RefineCircuit(args) => scan::refine_one_circuit(args),
         Command::SolveWindow => refine::solve_window(),

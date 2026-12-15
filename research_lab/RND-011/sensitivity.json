@@ -1,0 +1,55 @@
+{
+  "distinct": {
+    "count": 102,
+    "equal_group_primary": "2/3",
+    "groups": {
+      "A": 57,
+      "fold": 24,
+      "inline": 21
+    },
+    "macro": "851/1020",
+    "main": {
+      "unknown": 24,
+      "verified": 78
+    },
+    "main_rate": "13/17",
+    "micro": "379/451",
+    "total": 451,
+    "unknown": 72,
+    "verified": 379
+  },
+  "lines": {
+    "ASSERT": 508,
+    "CALL": 42,
+    "Compiled": 108,
+    "func": 138,
+    "private": 138,
+    "public": 138,
+    "return": 138
+  },
+  "source": {
+    "count": 108,
+    "equal_group_primary": "2/3",
+    "groups": {
+      "A": 60,
+      "fold": 24,
+      "inline": 24
+    },
+    "macro": "911/1080",
+    "main": {
+      "unknown": 24,
+      "verified": 84
+    },
+    "main_rate": "7/9",
+    "micro": "97/115",
+    "total": 460,
+    "unknown": 72,
+    "verified": 388
+  },
+  "stable": {
+    "changed_project_families": 2,
+    "historic_overlap": 0,
+    "raw_intersection": 0,
+    "same_source": 81
+  }
+}

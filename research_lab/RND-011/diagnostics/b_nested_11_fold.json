@@ -1,0 +1,9 @@
+{
+ "bytecode": "H4sIAAAAAAAA/83OPQrCQBCG4d31IpbaKZ5AgmAlliJYBIwixB82NpZ7g5kdSa2QygOI9l4knZ022q4rIUWabMpM/c7H09AUJ2t/tdEq8fwwPHJkKAjg0WTlx9WlH0WB3E8DuSXQ2v3BbdOZj2TaPbVv48FVqcms1XsOD/cdeumH3jYS7gQskUN8XuZmUW/zyxiDVv03L7BAQHKvM4ZVnE7DNzPADyz7PkrzAQAA",
+ "err": "",
+ "id": "b_nested_11_fold",
+ "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nCALL func: 1, predicate: 1, inputs: [w0], outputs: [w2]\nASSERT w1 = w2 + 1\n\nfunc 1\nprivate parameters: [w0]\npublic parameters: []\nreturn values: [w1]\nCALL func: 2, predicate: 1, inputs: [w0], outputs: [w2]\nASSERT w1 = w2 + 2\n\nfunc 2\nprivate parameters: [w0]\npublic parameters: []\nreturn values: [w1]\nASSERT w1 = w0*w0 + 11\n\n\n",
+ "rc": 0,
+ "source_sha": "554e2728fefaf73483beb4fdbaadf2ce5c63c14cf0c43ecce0e7c0b4f1555c32",
+ "version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
+}

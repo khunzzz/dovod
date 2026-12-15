@@ -1,0 +1,430 @@
+{
+  "RND-007": {
+    "archives": {},
+    "manifest": "427cdd9eeeb3eeb44cded55f1641f979f32e9dd3485900683b2d5bd5566b644d",
+    "restore": {}
+  },
+  "RND-008": {
+    "archives": {},
+    "manifest": "255ad1b838375a4128c81c9a4c75f372d5dd6c10b57d4fd2457db904ff8d00a5",
+    "restore": {}
+  },
+  "RND-009": {
+    "archives": {},
+    "manifest": "2f00c8c57ebff975ab84d0b4717f867e4c13b95615507d9460a839e41d60ba7d",
+    "restore": {}
+  },
+  "RND-010": {
+    "archives": {},
+    "manifest": "92b4176bef9f3e55209ad5d52c56dfb1f017e39a8f4911c76c0d4756153a3cdf",
+    "restore": {}
+  },
+  "RND-011": {
+    "archives": {},
+    "manifest": "bf93df9e685ef6eaabe651536ca589dfee47cc90bc7912b5e54988874cc4b758",
+    "restore": {}
+  },
+  "RND-012": {
+    "archives": {},
+    "manifest": "33061bbb14e35bb809579dbb7dcce0303a19961ba10714e3648ba4ca0a29801c",
+    "restore": {}
+  },
+  "RND-013": {
+    "archives": {},
+    "manifest": "cc61f584a485093cb27065d3d54cf83e04f7545be67e668cc6239e3cd7166c72",
+    "restore": {}
+  },
+  "RND-014": {
+    "archives": {},
+    "manifest": "c5e13663c4eb31318151f0635bf4f1352a674207c6986f8da3b567884752a367",
+    "restore": {}
+  },
+  "RND-015": {
+    "archives": {},
+    "manifest": "6b4f2a201665a72fdd8d33dbed37f988b4a8c2c395af957740e6fd78775c0b3d",
+    "restore": {}
+  },
+  "RND-016": {
+    "archives": {
+      "verified/RND-014.zip": [
+        2026,
+        12,
+        14,
+        21,
+        23,
+        10
+      ],
+      "verified/RND-015.zip": [
+        2026,
+        12,
+        14,
+        21,
+        38,
+        58
+      ]
+    },
+    "manifest": "b3909d1eb4e796baa2e9c05e7a32b357d3c55b555024505e593dfa02513e092b",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 16`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ]
+      ]
+    }
+  },
+  "RND-017": {
+    "archives": {
+      "RND-016.zip": [
+        2026,
+        12,
+        14,
+        21,
+        56,
+        54
+      ]
+    },
+    "manifest": "b830c959c4913cc7e000854d0ea732c085c5b921044229b84d55682e1ff5264c",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 17`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ],
+        [
+          "](RND-016.zip)",
+          "](../RND-016/README.md)"
+        ]
+      ]
+    }
+  },
+  "RND-018": {
+    "archives": {
+      "RND-013.zip": [
+        2026,
+        12,
+        14,
+        19,
+        58,
+        18
+      ],
+      "RND-017.zip": [
+        2026,
+        12,
+        14,
+        22,
+        15,
+        24
+      ]
+    },
+    "manifest": "4871dfa698fcadef1b255e21f2ab30853cc45d99821f4c67602eda7172118412",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 18`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ],
+        [
+          "](RND-013.zip)",
+          "](../RND-013/README.md)"
+        ],
+        [
+          "](RND-017.zip)",
+          "](../RND-017/README.md)"
+        ]
+      ]
+    }
+  },
+  "RND-019": {
+    "archives": {
+      "RND-009.zip": [
+        2026,
+        12,
+        14,
+        18,
+        20,
+        30
+      ],
+      "RND-011.zip": [
+        2026,
+        12,
+        14,
+        18,
+        50,
+        58
+      ],
+      "RND-018.zip": [
+        2026,
+        12,
+        14,
+        22,
+        31,
+        14
+      ]
+    },
+    "manifest": "1d1eb2d21b03653ce664ef266accd9cac28d4e8cc72fdd821a6acbca8a0bc525",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 19`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ],
+        [
+          "](RND-009.zip)",
+          "](../RND-009/README.md)"
+        ],
+        [
+          "](RND-011.zip)",
+          "](../RND-011/README.md)"
+        ],
+        [
+          "](RND-018.zip)",
+          "](../RND-018/README.md)"
+        ]
+      ]
+    }
+  },
+  "RND-020": {
+    "archives": {
+      "RND-009.zip": [
+        2026,
+        12,
+        14,
+        18,
+        20,
+        30
+      ]
+    },
+    "manifest": "9531fe879e5e03d8384d2086ca782e616b59123c6f59f7ed270fff5cbba8fd06",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 20`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ],
+        [
+          "](RND-009.zip)",
+          "](../RND-009/README.md)"
+        ]
+      ]
+    }
+  },
+  "RND-021": {
+    "archives": {
+      "RND-020.zip": [
+        2026,
+        12,
+        14,
+        23,
+        2,
+        18
+      ]
+    },
+    "manifest": "b2fe2b00c73b7d9a0b23e89f5cfa8b2ba9a944ef5980bfe8d00aa96d9459376d",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 21`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ],
+        [
+          "](RND-020.zip)",
+          "](../RND-020/README.md)"
+        ]
+      ]
+    }
+  },
+  "RND-022": {
+    "archives": {
+      "RND-017.zip": [
+        2026,
+        12,
+        14,
+        22,
+        15,
+        24
+      ]
+    },
+    "manifest": "8faa29792b651c9c2f46e3137c19b0af897b77245349723453bc04911099455e",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 22`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ],
+        [
+          "](RND-017.zip)",
+          "](../RND-017/README.md)"
+        ]
+      ],
+      "references/README.md": [
+        [
+          "](./minimizer/README.md)",
+          "](https://github.com/noir-lang/noir/blob/9cdc6086c58086e35cd2ff3ff3f18d42112277f3/tooling/ast_fuzzer/minimizer/README.md)"
+        ]
+      ]
+    }
+  },
+  "RND-023": {
+    "archives": {
+      "RND-022.zip": [
+        2026,
+        12,
+        14,
+        23,
+        30,
+        40
+      ]
+    },
+    "manifest": "e5bff99bd8d19f04e0c5c52bfab90aa365e896ed394b136da3523fafff2897bc",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 23`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ],
+        [
+          "](RND-022.zip)",
+          "](../RND-022/README.md)"
+        ]
+      ]
+    }
+  },
+  "RND-024": {
+    "archives": {
+      "RND-021.zip": [
+        2026,
+        12,
+        14,
+        23,
+        17,
+        34
+      ]
+    },
+    "manifest": "2ce7163da6ca781f20f65beedfb0c558eb22a2b2e9b2684819585e46a2293d58",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 24`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ],
+        [
+          "](RND-021.zip)",
+          "](../RND-021/README.md)"
+        ]
+      ]
+    }
+  },
+  "RND-025": {
+    "archives": {
+      "RND-024.zip": [
+        2026,
+        12,
+        14,
+        23,
+        54,
+        26
+      ]
+    },
+    "manifest": "8a3a710d10222512699352382fecf4475c30665018e4075bb0f8ef05d8cb0081",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 25`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ],
+        [
+          "](RND-024.zip)",
+          "](../RND-024/README.md)"
+        ]
+      ]
+    }
+  },
+  "RND-026": {
+    "archives": {
+      "RND-025.zip": [
+        2026,
+        12,
+        15,
+        0,
+        12,
+        2
+      ]
+    },
+    "manifest": "1cf89d04a93e258c04638534418b22e8a9f4786338a9b3bfac5c06199f569f37",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 26`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ]
+      ]
+    }
+  },
+  "RND-027": {
+    "archives": {
+      "RND-026.zip": [
+        2026,
+        12,
+        15,
+        7,
+        23,
+        26
+      ]
+    },
+    "manifest": "8e5f6ca17577ea994dc265f46893c3d9b16a1ded155b640f1fe974ea6e630267",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 27`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ]
+      ]
+    }
+  },
+  "RND-028": {
+    "archives": {
+      "RND-009.zip": [
+        2026,
+        12,
+        14,
+        18,
+        20,
+        30
+      ],
+      "RND-014.zip": [
+        2026,
+        12,
+        14,
+        21,
+        23,
+        10
+      ],
+      "RND-015.zip": [
+        2026,
+        12,
+        14,
+        21,
+        38,
+        58
+      ],
+      "RND-024.zip": [
+        2026,
+        12,
+        14,
+        23,
+        54,
+        26
+      ]
+    },
+    "manifest": "5a348f524b58ba36ed67e27620ccf8db06853f1fa7e9285cc862d41da0be9ae1",
+    "restore": {
+      "README.md": [
+        [
+          "",
+          "> **Версия для GitHub.** Для проверки из корня репозитория: `python3 -IB research_lab/stage3/replay.py 28`. [Как восстановить файлы для автономного повтора](../stage3/README.md).\n\n"
+        ]
+      ]
+    }
+  }
+}

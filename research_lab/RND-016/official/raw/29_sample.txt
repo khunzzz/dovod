@@ -1,0 +1,70 @@
+global G_A: Field = 5090079125825498987130864435664963419;
+global G_B: bool = false;
+global G_C: i8 = -36_i8;
+unconstrained fn main(a: pub u8, mut b: Field) -> return_data bool {
+    let mut ctx_limit: u32 = 25_u32;
+    let i = func_1(if G_B {
+        if G_B {
+            (({
+                let c = G_A;
+                match c {
+                    291263970168712891170919459896096818954 => if G_B {
+                        for idx_f in ((G_C as i32) % 1_i32) .. ({
+                            let d = G_C;
+                            match d {
+                                
+                                _ => -{
+                                    let e = G_C;
+                                    match e {
+                                        
+                                        _ => (G_C as i32),
+                                    }
+                                },
+                            }
+                        } % 1_i32) {
+                            {
+                                let g = b;
+                                match g {
+                                    309688723731274928770988136865900964768 => (),
+                                    83613927369665648870103971382549604476 => if G_B {
+                                        break;
+                                        for idx_h in 72329171496153979417365568313010455728_u128 ..= 72329171496153979417365568313010455735_u128 {
+                                            break;
+                                        };
+                                        assert(((idx_f + -1317023708_i32) <= (idx_f + idx_f)), "TGC");
+                                    },
+                                    265548616469384403899003270598109488550 => (),
+                                    _ => (),
+                                }
+                            };
+                            assert((a >= 166_u8), "ZPA");
+                        };
+                        b
+                    } else {
+                        -(a as Field)
+                    },
+                    75535926396996410823544035247182007922 => b,
+                    _ => (a as Field),
+                }
+            } + (a as Field)), "ZQK")
+        } else {
+            ((a as Field), "JDM")
+        }
+    } else {
+        ((G_B as Field), "PKQ")
+    }, (&mut ctx_limit));
+    G_B
+}
+#[inline_never]
+unconstrained fn func_1(a: (Field, str<3>), _ctx_limit: &mut u32) -> () {
+    let b = a;
+    match b {
+        (item_c, item_d) => {
+            let e = a;
+            match e {
+                (item_f, item_g) => (),
+            }
+        },
+    }
+}
+

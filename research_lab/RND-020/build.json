@@ -1,0 +1,20 @@
+{
+  "base": "89f04d72cfa797fa25bc0e5a8565bbac09edf0a4",
+  "binary": "f0ee60a3c31d6186f1c6ee8949f5f0c983f40d5a45c42e80506a5b12105ddce0",
+  "lock": "e833827fc713732257f705f3aad2e5ce924b60e98682853c3194ea6c988f9c0d",
+  "patch": "25782bee326806b34b3b04a489c316d2f45d76c90525cdda8d659a9426f9ead3",
+  "paths": {
+    "src/cli.rs": "17f7a92c790ab22b5948debfd8f2cf27dd8db8605fb4005de03919f9415364a9",
+    "src/lib.rs": "4e965490367baa961b95c2672fea0dbce65db6bf5cfa78b6dc2592ccad537764",
+    "src/positive_replay.rs": "abe885f6262f2738846aac6077fdf2e95e9592e4c2723e855ed20eb5e8abcc4f",
+    "src/positive_replay/catalog.json": "f901bc40eac1bde5966ea9fbf984105030fb737135ad055b0662fffed409847b",
+    "src/positive_replay/tests.rs": "6ca0c0bc7bb110dade7e1f8cfe29320d833871b18079d32e277a95a5bca4d0e1",
+    "src/report.rs": "ba1b68a4c3963cd8b1cb48906b37e857ea283c9a39042677923c787281b860c4",
+    "src/scan.rs": "81480b468110a19b922f9d8d31a3814f17daa8d4466cbcc852a327e945705301"
+  },
+  "toolchain": [
+    "rustc 1.89.0 (29483883e 2025-08-04)",
+    "cargo 1.89.0 (c24e10642 2025-06-23)"
+  ],
+  "tree": "52513e98d616aa85aa84ddd8e12dd53918a14226"
+}

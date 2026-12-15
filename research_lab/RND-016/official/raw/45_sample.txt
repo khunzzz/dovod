@@ -1,0 +1,56 @@
+global G_A: bool = true;
+fn main(mut a: pub str<1>) -> pub u8 {
+    let mut ctx_limit: u32 = 25_u32;
+    let c = unsafe { func_1_proxy(if G_A {
+        a
+    } else {
+        a
+    }, ctx_limit) };
+    180_u8
+}
+#[inline_never]
+unconstrained fn func_1(a: str<1>, _ctx_limit: &mut u32) -> () {
+    assert((G_A > G_A), "UJM");
+    for idx_c in -550356862_i32 .. -550356859_i32 {
+        {
+            let mut idx_d: u32 = 0_u32;
+            while G_A {
+                if (idx_d == 5_u32) {
+                    break
+                } else {
+                    idx_d = (idx_d + 1_u32);
+                    let mut f: [[(str<1>, bool); 2]] = if G_A {
+                        @[[("W", false); 2]; 4]
+                    } else {
+                        {
+                            {
+                                let mut idx_e: u32 = 0_u32;
+                                while G_A {
+                                    if (idx_e == 8_u32) {
+                                        break
+                                    } else {
+                                        idx_e = (idx_e + 1_u32);
+                                        continue;
+                                        break;
+                                        assert((-(idx_c as i64) < (idx_c as i64)), "SMG");
+                                        break;
+                                        ()
+                                    }
+                                }
+                            };
+                            @[[("E", true), ("G", false)], [("E", false), ("I", false)]]
+                        }
+                    };
+                    continue;
+                }
+            }
+        };
+        let mut g = G_A;
+    };
+    let h: &([(str<1>, bool); 2], (str<1>, bool), bool, str<2>, [(str<1>, bool); 2]) = (&([("O", false); 2], ("B", true), false, "CJ", [("Y", false); 2]));
+}
+#[inline_never]
+unconstrained fn func_1_proxy(a: str<1>, mut ctx_limit: u32) -> () {
+    func_1(a, (&mut ctx_limit))
+}
+

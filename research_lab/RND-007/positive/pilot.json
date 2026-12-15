@@ -1,0 +1,184 @@
+{
+  "schema_version": 3,
+  "tool_version": "0.1.0",
+  "artifact": "I_2_sym_4.json",
+  "summary": {
+    "targets": 6,
+    "verified": 6,
+    "unsafe": 0,
+    "unknown": 0,
+    "unsupported": 0,
+    "error": 0
+  },
+  "solver": "cvc5",
+  "theory": "ff",
+  "timeout_ms": 5000,
+  "fixed_mode": "all-params",
+  "target_mode": "all",
+  "programs": [
+    {
+      "name": "I_2_sym_4",
+      "circuits": [
+        {
+          "name": "main",
+          "index": 0,
+          "private_parameters": [],
+          "public_parameters": [
+            0
+          ],
+          "return_values": [
+            1
+          ],
+          "fixed_witnesses": [
+            0
+          ],
+          "witness_wires": 7,
+          "refined_wires": 0,
+          "refinement_queries": 0,
+          "determined_wires": 7,
+          "constant_wires": 0,
+          "n_wires": 8,
+          "orig_constraint_count": 7,
+          "alt_constraint_count": 7,
+          "unsupported_reasons": [],
+          "abstracted_reasons": [],
+          "variables": {
+            "acir_witnesses": 7,
+            "input_parameters": 1,
+            "auxiliary_smt_wires": 0,
+            "outputs": {
+              "total": 1,
+              "checked": 1,
+              "verified": 1,
+              "unsafe": 0,
+              "nondeterministic": 0,
+              "unresolved": 0,
+              "status": "deterministic"
+            },
+            "intermediates": {
+              "total": 5,
+              "checked": 5,
+              "verified": 5,
+              "unsafe": 0,
+              "nondeterministic": 0,
+              "unresolved": 0,
+              "status": "deterministic"
+            }
+          },
+          "classification": "strong_determinism",
+          "targets": [
+            {
+              "witness": "w1",
+              "witness_index": 1,
+              "target_signal": 2,
+              "original_var": "x2",
+              "alternative_var": "y2",
+              "origins": [
+                {
+                  "kind": "return_value",
+                  "return_index": 0
+                }
+              ],
+              "category": "output",
+              "status": "verified",
+              "decided_by": "linear_propagation",
+              "query_orig_constraint_count": 0,
+              "query_alt_constraint_count": 0,
+              "reason": "target is determined by fixed inputs through linear constraints"
+            },
+            {
+              "witness": "w2",
+              "witness_index": 2,
+              "target_signal": 3,
+              "original_var": "x3",
+              "alternative_var": "y3",
+              "origins": [
+                {
+                  "kind": "intermediate"
+                }
+              ],
+              "category": "intermediate",
+              "status": "verified",
+              "decided_by": "linear_propagation",
+              "query_orig_constraint_count": 0,
+              "query_alt_constraint_count": 0,
+              "reason": "target is determined by fixed inputs through linear constraints"
+            },
+            {
+              "witness": "w3",
+              "witness_index": 3,
+              "target_signal": 4,
+              "original_var": "x4",
+              "alternative_var": "y4",
+              "origins": [
+                {
+                  "kind": "intermediate"
+                }
+              ],
+              "category": "intermediate",
+              "status": "verified",
+              "decided_by": "linear_propagation",
+              "query_orig_constraint_count": 0,
+              "query_alt_constraint_count": 0,
+              "reason": "target is determined by fixed inputs through linear constraints"
+            },
+            {
+              "witness": "w4",
+              "witness_index": 4,
+              "target_signal": 5,
+              "original_var": "x5",
+              "alternative_var": "y5",
+              "origins": [
+                {
+                  "kind": "intermediate"
+                }
+              ],
+              "category": "intermediate",
+              "status": "verified",
+              "decided_by": "linear_propagation",
+              "query_orig_constraint_count": 0,
+              "query_alt_constraint_count": 0,
+              "reason": "target is determined by fixed inputs through linear constraints"
+            },
+            {
+              "witness": "w5",
+              "witness_index": 5,
+              "target_signal": 6,
+              "original_var": "x6",
+              "alternative_var": "y6",
+              "origins": [
+                {
+                  "kind": "intermediate"
+                }
+              ],
+              "category": "intermediate",
+              "status": "verified",
+              "decided_by": "linear_propagation",
+              "query_orig_constraint_count": 0,
+              "query_alt_constraint_count": 0,
+              "reason": "target is determined by fixed inputs through linear constraints"
+            },
+            {
+              "witness": "w6",
+              "witness_index": 6,
+              "target_signal": 7,
+              "original_var": "x7",
+              "alternative_var": "y7",
+              "origins": [
+                {
+                  "kind": "intermediate"
+                }
+              ],
+              "category": "intermediate",
+              "status": "verified",
+              "decided_by": "linear_propagation",
+              "query_orig_constraint_count": 0,
+              "query_alt_constraint_count": 0,
+              "reason": "target is determined by fixed inputs through linear constraints"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

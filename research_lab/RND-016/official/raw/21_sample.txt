@@ -1,0 +1,75 @@
+global G_A: [((bool, bool), u8, (bool, str<4>), str<4>); 4] = [((false, false), 67_u8, (true, "QJQU"), "IPGJ"); 4];
+fn main() -> pub u32 {
+    let mut ctx_limit: u32 = 25_u32;
+    let g = unsafe { func_2_proxy((G_A[((G_A[((G_A[0_u32].1 as u32) % 4_u32)].1 as u32) % 4_u32)].0.1 as Field), G_A[1_u32].2.1, (G_A[2_u32].2.0 as Field), ctx_limit) };
+    if true {
+        for idx_a in 50593_u16 ..= 50596_u16 {
+            let mut b: &mut [bool; 1] = (&mut [true; 1]);
+            *b = if ((false < false) == false) {
+                {
+                    (*b)
+                }
+            } else {
+                unsafe { print_wrapper_4(idx_a) };
+                {
+                    let c = idx_a;
+                    match c {
+                        47952 => {
+                            unsafe { print_wrapper_5(idx_a) };
+                            *b = {
+                                (*b)
+                            };
+                            let mut f = G_A[3_u32].3;
+                        },
+                        _ => (),
+                    }
+                };
+                (*b)
+            };
+            *b = [false; 1];
+        };
+        ((G_A[3_u32].1 as u32) + (G_A[1_u32].1 as u32))
+    } else {
+        (G_A[((((G_A[3_u32].1 as u16) % (G_A[2_u32].1 as u16)) as u32) % 4_u32)].1 as u32)
+    }
+}
+#[inline_never]
+unconstrained fn func_2(a: Field, b: str<4>, mut c: Field, ctx_limit: &mut u32) -> () {
+    if ((*ctx_limit) == 0_u32) {
+        ()
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        c = {
+            a
+        };
+        c = (if {
+            let e = func_3("A", ctx_limit);
+            e[(2953961212_u32 % e.len())].0
+        } {
+            -a
+        } else {
+            let f = func_3("Y", ctx_limit);
+            (f[((G_A[2_u32].1 as u32) % f.len())].0 as Field)
+        } / -a);
+    }
+}
+#[inline_always]
+unconstrained fn func_3(mut a: str<1>, ctx_limit: &mut u32) -> [(bool, bool)] {
+    if ((*ctx_limit) == 0_u32) {
+        @[(false, false), (false, false), (true, true)]
+    } else {
+        *ctx_limit = ((*ctx_limit) - 1_u32);
+        func_3("V", ctx_limit)
+    }
+}
+#[inline_never]
+unconstrained fn func_2_proxy(a: Field, b: str<4>, mut c: Field, mut ctx_limit: u32) -> () {
+    func_2(a, b, c, (&mut ctx_limit))
+}
+unconstrained fn print_wrapper_4(value: u16) -> () {
+    println(value)
+}
+unconstrained fn print_wrapper_5(value: u16) -> () {
+    println(value)
+}
+

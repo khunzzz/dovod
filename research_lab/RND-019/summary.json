@@ -1,0 +1,411 @@
+{
+  "basis": [
+    "a_II_2_mono_1",
+    "a_II_2_mono_2",
+    "a_II_2_sym_1",
+    "a_II_2_sym_16",
+    "a_II_2_sym_2",
+    "a_II_2_sym_4",
+    "a_II_2_sym_8",
+    "a_II_4_mono_1",
+    "a_II_4_mono_16",
+    "a_II_4_mono_2",
+    "a_II_4_sym_1",
+    "a_II_4_sym_16",
+    "a_II_4_sym_2",
+    "a_II_4_sym_4",
+    "a_II_4_sym_8",
+    "a_II_8_mono_1",
+    "a_II_8_mono_2",
+    "a_II_8_mono_4",
+    "a_II_8_mono_8",
+    "a_II_8_sym_1",
+    "a_II_8_sym_16",
+    "a_II_8_sym_2",
+    "a_II_8_sym_4",
+    "a_II_8_sym_8",
+    "a_I_2_mono_1",
+    "a_I_2_mono_2",
+    "a_I_2_sym_1",
+    "a_I_2_sym_16",
+    "a_I_2_sym_2",
+    "a_I_2_sym_4",
+    "a_I_2_sym_8",
+    "a_I_5_mono_1",
+    "a_I_5_mono_16",
+    "a_I_5_mono_2",
+    "a_I_5_mono_4",
+    "a_I_5_mono_8",
+    "a_I_5_sym_1",
+    "a_I_5_sym_16",
+    "a_I_5_sym_2",
+    "a_I_5_sym_4",
+    "a_I_5_sym_8",
+    "a_I_7_mono_1",
+    "a_I_7_mono_16",
+    "a_I_7_mono_2",
+    "a_I_7_mono_4",
+    "a_I_7_mono_8",
+    "a_I_7_sym_1",
+    "a_I_7_sym_16",
+    "a_I_7_sym_2",
+    "a_I_7_sym_4",
+    "a_I_7_sym_8",
+    "b_nested_11_fold",
+    "b_nested_11_inline",
+    "b_nested_1_inline",
+    "b_nested_2_fold",
+    "b_nested_2_inline",
+    "b_nested_3_fold",
+    "b_nested_3_inline",
+    "b_nested_5_inline",
+    "b_nested_7_fold",
+    "b_nested_7_inline",
+    "b_one_11_fold",
+    "b_one_11_inline",
+    "b_one_1_fold",
+    "b_one_1_inline",
+    "b_one_2_fold",
+    "b_one_2_inline",
+    "b_one_3_fold",
+    "b_one_7_fold",
+    "b_parallel_11_fold",
+    "b_parallel_11_inline",
+    "b_parallel_1_fold",
+    "b_parallel_1_inline",
+    "b_parallel_2_fold",
+    "b_parallel_2_inline",
+    "b_parallel_3_fold",
+    "b_parallel_3_inline",
+    "b_parallel_5_fold",
+    "b_parallel_5_inline",
+    "b_parallel_7_fold",
+    "b_parallel_7_inline",
+    "b_twice_11_fold",
+    "b_twice_11_inline",
+    "b_twice_1_fold",
+    "b_twice_1_inline",
+    "b_twice_2_fold",
+    "b_twice_2_inline",
+    "b_twice_3_fold",
+    "b_twice_3_inline",
+    "b_twice_5_fold",
+    "b_twice_5_inline",
+    "b_twice_7_fold",
+    "b_twice_7_inline"
+  ],
+  "classes": 72,
+  "graph_counts": {
+    "A": 51,
+    "fold": 21,
+    "inline": 21
+  },
+  "laws": {
+    "acir": {
+      "composition": [
+        [
+          0,
+          1,
+          48
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          3,
+          1
+        ],
+        [
+          0,
+          4,
+          1
+        ],
+        [
+          1,
+          1,
+          18
+        ],
+        [
+          2,
+          1,
+          3
+        ]
+      ],
+      "expectation": "61",
+      "expected_rate": "61/72",
+      "maximum": 72,
+      "minimum": 51,
+      "total": 169869312,
+      "ways": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        192,
+        3744,
+        34704,
+        203352,
+        844992,
+        2647512,
+        6492096,
+        12763872,
+        20445696,
+        26965536,
+        29469024,
+        26763984,
+        20197632,
+        12624336,
+        6492096,
+        2717280,
+        910656,
+        238464,
+        46992,
+        6552,
+        576,
+        24
+      ]
+    },
+    "source": {
+      "composition": [
+        [
+          0,
+          1,
+          46
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          4,
+          1
+        ],
+        [
+          1,
+          1,
+          18
+        ],
+        [
+          2,
+          2,
+          3
+        ]
+      ],
+      "expectation": "123/2",
+      "expected_rate": "41/48",
+      "maximum": 72,
+      "minimum": 51,
+      "total": 2415919104,
+      "ways": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1152,
+        24192,
+        241920,
+        1532160,
+        6894720,
+        23442048,
+        62512128,
+        133954560,
+        234420480,
+        338607360,
+        406328832,
+        406328832,
+        338607360,
+        234420480,
+        133954560,
+        62512128,
+        23442048,
+        6894720,
+        1532160,
+        241920,
+        24192,
+        1152
+      ]
+    }
+  },
+  "mixed": 21,
+  "paired_provenance": {
+    "confirmed_projects": null,
+    "eligible_for_pool": false,
+    "manifest_mode_match": 0,
+    "matched_names": 6,
+    "observed_targets": 6,
+    "paired_keys": 3,
+    "with_project_label": 6
+  },
+  "units": {
+    "acir": {
+      "compiler_warned": 0,
+      "confirmed": 379,
+      "main": {
+        "unknown": 24,
+        "verified": 78
+      },
+      "n": 102,
+      "open_static": 72,
+      "roles": {
+        "helper_intermediate": {
+          "unknown": 6,
+          "verified": 0
+        },
+        "helper_output": {
+          "unknown": 6,
+          "verified": 24
+        },
+        "main_intermediate": {
+          "unknown": 36,
+          "verified": 277
+        },
+        "main_output": {
+          "unknown": 24,
+          "verified": 78
+        }
+      },
+      "steps": {
+        "apply": 42,
+        "row": 30
+      },
+      "targets": 451
+    },
+    "source": {
+      "compiler_warned": 0,
+      "confirmed": 388,
+      "main": {
+        "unknown": 24,
+        "verified": 84
+      },
+      "n": 108,
+      "open_static": 72,
+      "roles": {
+        "helper_intermediate": {
+          "unknown": 6,
+          "verified": 0
+        },
+        "helper_output": {
+          "unknown": 6,
+          "verified": 24
+        },
+        "main_intermediate": {
+          "unknown": 36,
+          "verified": 280
+        },
+        "main_output": {
+          "unknown": 24,
+          "verified": 84
+        }
+      },
+      "steps": {
+        "apply": 42,
+        "row": 30
+      },
+      "targets": 460
+    }
+  }
+}

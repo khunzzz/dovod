@@ -1,0 +1,68 @@
+fn main() -> pub [u64; 4] {
+    comptime {
+        let mut ctx_limit: u32 = 25_u32;
+        unsafe { func_1_proxy(10631933767897364862_u64, "JM", -1888800124145313521_i64, ctx_limit) }
+    }
+}
+unconstrained fn func_1(a: u64, b: str<2>, mut c: i64, _ctx_limit: &mut u32) -> [u64; 4] {
+    {
+        let mut idx_d: u32 = 0_u32;
+        let mut ind_e: i32 = 2_i32;
+        while (ind_e == -6_i32) {
+            if (idx_d == 7_u32) {
+                break
+            } else {
+                idx_d = (idx_d + 1_u32);
+                ind_e = (ind_e - 1_i32);
+                for idx_f in (if false {
+                    102_u8
+                } else {
+                    231_u8
+                } % 5_u8) .. (0_u8 % 5_u8) {
+                    {
+                        let mut idx_g: u32 = 0_u32;
+                        let mut ind_h: i32 = -7_i32;
+                        while (ind_h != 5_i32) {
+                            if (idx_g == 2_u32) {
+                                break
+                            } else {
+                                idx_g = (idx_g + 1_u32);
+                                ind_h = (ind_h - 1_i32);
+                                ind_e = {
+                                    let i = ind_e;
+                                    match i {
+                                        
+                                        _ => if false {
+                                            if true {
+                                                continue;
+                                                ((ind_e >> ind_h) + {
+                                                    let j = ind_e;
+                                                    match j {
+                                                        -1461207725 => 1905697903_i32,
+                                                        474869276 => ind_e,
+                                                        _ => ind_h,
+                                                    }
+                                                })
+                                            } else {
+                                                ind_e
+                                            }
+                                        } else {
+                                            ind_h
+                                        },
+                                    }
+                                };
+                            }
+                        }
+                    };
+                    break;
+                };
+                println(a);
+            }
+        }
+    };
+    [a, a, 16490719268397735396_u64, 11681434785074038000_u64]
+}
+unconstrained fn func_1_proxy(a: u64, b: str<2>, mut c: i64, mut ctx_limit: u32) -> [u64; 4] {
+    func_1(a, b, c, (&mut ctx_limit))
+}
+

@@ -1,0 +1,27 @@
+{
+  "nargo": "4cf503b44c53438b64cd64f23e3e2ad77869388bb1047c818c4c916b61827c05",
+  "vm": "45b6c0447acd4456bfe8e18b3cf4a2412e63a91084b6159c9a8c01a5e333f4b2",
+  "params": [
+    "test",
+    "--only-fuzz",
+    "--test-threads",
+    "1",
+    "--corpus-dir",
+    "corpus",
+    "--fuzz-max-executions",
+    "1024",
+    "--fuzz-timeout",
+    "5"
+  ],
+  "inputs": [
+    0,
+    1,
+    2,
+    17
+  ],
+  "hashes": {
+    "DESIGN.md": "171be71295364c82685427302929fa4aec7d1146ebdd8825d34f7258a1bc70b3",
+    "test_pairs.py": "e407fa7dda14f256324b46c7276060293c6d95f3db0bdf974c4ba92a7eedfb61",
+    "pairs.py": "7c9ecaba9ec57cd16e388edd4ec4df6ef7ba4d855bb84702a98fddd546f3fe2c"
+  }
+}
