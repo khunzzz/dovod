@@ -13,7 +13,7 @@
 python3 -IB research_lab/stage3/replay.py --only-files
 # Проверить конкретные работы
 python3 -IB research_lab/stage3/replay.py 14 15 28
-# Выполнить автономные проверки всех работ 007–038
+# Выполнить автономные проверки всех работ 007–039
 python3 -IB research_lab/stage3/replay.py
 ```
 
@@ -69,6 +69,7 @@ target/release/noir-determinism proof-batch --jobs 2
 | [RND-036](../RND-036/FINAL_REPORT.md) | Предупреждение, постоянство и однозначность | [Вывод](../RND-036/MATH.md) · [Раздел НИР](../RND-036/NIR_SECTION.md) |
 | [RND-037](../RND-037/FINAL_REPORT.md) | Повторное использование локальных форм и время полной команды | [Вывод](../RND-037/MATH.md) · [Раздел НИР](../RND-037/NIR_SECTION.md) |
 | [RND-038](../RND-038/FINAL_REPORT.md) | Сборка 64 текстов и прирост корпуса ACIR | [Пары](../RND-038/pairs.csv) · [Повтор](../RND-038/README.md) |
+| [RND-039](../RND-039/FINAL_REPORT.md) | Одна сборка и дополнительное покрытие пяти серий | [Таблица](../RND-039/evidence.csv) · [Повтор](../RND-039/README.md) |
 
 ## Публичная редакция
 
