@@ -35,7 +35,7 @@ pub fn run() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Command::Scan(args) => scan::scan(args),
-        Command::ProofCheck { bundle } => weighted::run(&bundle),
+        Command::ProofCheck { bundle, combine } => weighted::run(&bundle, combine),
         Command::ProofMasks { jobs } => positive_replay::masks::run(jobs),
         Command::ProofTriples { jobs } => positive_replay::triples::run(jobs),
         Command::ProofDag {

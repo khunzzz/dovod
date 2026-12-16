@@ -26,6 +26,9 @@ pub(crate) enum Command {
     ProofCheck {
         /// JSON proof bundle, or - for stdin.
         bundle: PathBuf,
+        /// Minimize the uniform budget increase over affine combinations of verified entries.
+        #[arg(long)]
+        combine: bool,
     },
 
     /// Certify constant positions of 30 embedded univariate or nullary triples only.

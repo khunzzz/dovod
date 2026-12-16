@@ -11,6 +11,8 @@ use std::{
     path::Path,
 };
 
+mod affine;
+
 const SCHEMA: &str = "dovod-weighted-bn254-v1";
 const MAX_BYTES: usize = 1 << 20;
 const MAX_PRODUCTS: usize = 65_536;
@@ -50,6 +52,8 @@ struct Report {
     verified_identities: usize,
     costs: Vec<Vec<u64>>,
     joint_indices: Vec<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    affine: Option<affine::Optimum>,
 }
 
 fn accumulate(poly: &mut Polynomial, powers: Vec<u32>, coefficient: F) {
@@ -92,7 +96,7 @@ fn degrees(poly: &Polynomial, profiles: &[Profile]) -> Vec<u64> {
         .collect()
 }
 
-fn verify(bundle: Bundle) -> Result<Report> {
+fn verify(bundle: Bundle, combine: bool) -> Result<Report> {
     let Bundle {
         schema,
         variables,
@@ -135,6 +139,7 @@ fn verify(bundle: Bundle) -> Result<Report> {
         .collect::<Result<Vec<_>>>()?;
     let mut costs = Vec::new();
     let mut joint_indices = Vec::new();
+    let mut labels = combine.then(affine::Labels::new);
     let mut remaining = MAX_PRODUCTS;
     for (index, certificate) in certificates.into_iter().enumerate() {
         ensure!(
@@ -151,7 +156,12 @@ fn verify(bundle: Bundle) -> Result<Report> {
             accumulate(&mut residual, a, -c);
         }
         let mut row = vec![0; profiles.len()];
-        for (terms, (g, g_cost)) in certificate.multipliers.into_iter().zip(&generators) {
+        for (generator, (terms, (g, g_cost))) in certificate
+            .multipliers
+            .into_iter()
+            .zip(&generators)
+            .enumerate()
+        {
             let a = canonical(terms, variables)?;
             if a.is_empty() {
                 continue;
@@ -167,6 +177,12 @@ fn verify(bundle: Bundle) -> Result<Report> {
                 *cost = (*cost).max(gd + ad);
             }
             for (alpha, u) in a {
+                if let Some(labels) = &mut labels {
+                    labels
+                        .entry((generator, alpha.clone()))
+                        .or_default()
+                        .push((index, u));
+                }
                 for (beta, &v) in g {
                     let exp = alpha.iter().zip(beta).map(|(x, y)| x + y).collect();
                     accumulate(&mut residual, exp, -(u * v));
@@ -182,15 +198,19 @@ fn verify(bundle: Bundle) -> Result<Report> {
         }
         costs.push(row);
     }
+    let affine = labels
+        .map(|terms| affine::solve(terms, costs.len(), &generators, &profiles))
+        .transpose()?;
     Ok(Report {
         schema: SCHEMA,
         verified_identities: costs.len(),
         costs,
         joint_indices,
+        affine,
     })
 }
 
-pub(crate) fn run(path: &Path) -> Result<()> {
+pub(crate) fn run(path: &Path, combine: bool) -> Result<()> {
     let input: Box<dyn Read> = if path == Path::new("-") {
         Box::new(io::stdin().lock())
     } else {
@@ -203,7 +223,7 @@ pub(crate) fn run(path: &Path) -> Result<()> {
         "proof bundle exceeds {MAX_BYTES} bytes"
     );
     let bundle = serde_json::from_slice(&bytes).wrap_err("invalid proof bundle JSON")?;
-    let report = verify(bundle)?;
+    let report = verify(bundle, combine)?;
     println!("{}", serde_json::to_string(&report)?);
     Ok(())
 }
