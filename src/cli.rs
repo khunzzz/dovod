@@ -22,6 +22,12 @@ pub(crate) enum Command {
     /// (SMT self-composition after propagation and local refinement).
     Scan(ScanArgs),
 
+    /// Verify supplied BN254 polynomial identities and their joint degree budgets. No ACIR or SMT.
+    ProofCheck {
+        /// JSON proof bundle, or - for stdin.
+        bundle: PathBuf,
+    },
+
     /// Certify constant positions of 30 embedded univariate or nullary triples only.
     ProofMasks {
         /// Number of workers reconstructing polynomial coefficients.

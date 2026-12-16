@@ -42,6 +42,17 @@ cargo run -- scan examples/artifacts/verified_division_hint.json \
 после `nargo compile`. Версия ACIR должна быть совместима с зависимостью
 `acir` из [Cargo.toml](Cargo.toml).
 
+## Проверить готовое полиномиальное доказательство
+
+```bash
+cargo run --release -- proof-check examples/weighted/gap.json
+```
+
+`proof-check` принимает [ваш JSON с тождествами и весами](examples/weighted/README.md).
+В примере три тождества верны, но только второе (`joint_indices: [1]`) проходит
+оба ограничения на степень. Команда проверяет указанные в JSON полиномы,
+не связывает их с ACIR и не меняет выводы `scan`.
+
 ## Что сравнивает `scan`
 
 Анализатор сравнивает две допустимые **раскладки** — два набора значений
