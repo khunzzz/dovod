@@ -13,7 +13,7 @@ use acir::{
 };
 use num_bigint::BigUint;
 
-use super::{FixedMode, ModelOptions, build_model, expr::expression_to_ir, picus_wire};
+use super::{FixedMode, ModelOptions, build_model, expr::expression_to_ir, signal_for};
 
 // A genuinely unsupported opcode (a call to a separate ACIR circuit), used
 // to exercise the unsupported-blocking path now that deterministic black
@@ -115,7 +115,7 @@ fn quadratic_output_identity() {
 #[test]
 fn quadratic_does_not_assume_boolean_or_free_input() {
     let mut c = quadratic_example();
-    let x = picus_wire(Witness(0));
+    let x = signal_for(Witness(0));
     let out = [Witness(3)];
     assert!(super::quadratic::prove(&c, &[0].into(), &out).is_empty());
     c.opcodes.remove(0);
@@ -126,7 +126,7 @@ fn quadratic_does_not_assume_boolean_or_free_input() {
 fn quadratic_is_bounded_and_respects_order_and_coefficients() {
     let mut c = quadratic_example();
     c.opcodes.reverse();
-    let fixed = [0, picus_wire(Witness(0))].into();
+    let fixed = [0, signal_for(Witness(0))].into();
     let out = [Witness(3)];
     assert!(super::quadratic::prove(&c, &fixed, &out).contains_key(&out[0]));
     if let Opcode::AssertZero(e) = &mut c.opcodes[0] {
@@ -139,8 +139,24 @@ fn quadratic_is_bounded_and_respects_order_and_coefficients() {
 }
 
 #[test]
-fn witness_zero_shifts_to_picus_wire_one() {
-    assert_eq!(picus_wire(Witness(0)), 1);
+fn modular_negation_handles_zero_and_noncanonical_inputs() {
+    let p = crate::field::field_modulus();
+    for n in [
+        BigUint::from(0u8),
+        &p - 1u8,
+        p.clone(),
+        &p + 1u8,
+        &p * &p + 3u8,
+    ] {
+        let neg = super::ir::neg_mod_coeff(&n);
+        assert!(neg < p);
+        assert_eq!((neg + n) % &p, BigUint::from(0u8));
+    }
+}
+
+#[test]
+fn witness_zero_shifts_to_signal_one() {
+    assert_eq!(signal_for(Witness(0)), 1);
 }
 
 #[test]
@@ -202,8 +218,8 @@ fn linear_assertion_marks_target_known_from_public_input() {
         },
     );
 
-    assert!(!model.input_indices.contains(&picus_wire(Witness(1))));
-    assert!(model.is_fixed_known_signal(picus_wire(Witness(1))));
+    assert!(!model.input_indices.contains(&signal_for(Witness(1))));
+    assert!(model.is_fixed_known_signal(signal_for(Witness(1))));
 }
 
 #[test]
@@ -231,8 +247,8 @@ fn linear_knownness_propagates_through_supported_chain() {
         },
     );
 
-    assert!(model.is_fixed_known_signal(picus_wire(Witness(1))));
-    assert!(model.is_fixed_known_signal(picus_wire(Witness(2))));
+    assert!(model.is_fixed_known_signal(signal_for(Witness(1))));
+    assert!(model.is_fixed_known_signal(signal_for(Witness(2))));
 }
 
 #[test]
@@ -255,7 +271,7 @@ fn nonlinear_assertion_does_not_mark_target_known() {
         },
     );
 
-    assert!(!model.is_fixed_known_signal(picus_wire(Witness(1))));
+    assert!(!model.is_fixed_known_signal(signal_for(Witness(1))));
 }
 
 #[test]
@@ -410,7 +426,7 @@ fn range_allocates_bit_decomposition_constraints() {
     let Constraint::Linear(terms) = &model.orig_constraints[3] else {
         panic!("expected range sum constraint");
     };
-    let modulus = super::field_modulus();
+    let modulus = crate::field::field_modulus();
     assert_eq!(terms.len(), 4);
     assert_eq!(terms[0].coeff, BigUint::from(1u32));
     assert_eq!(terms[0].var, "x1");
@@ -655,7 +671,7 @@ fn bitwise_xor_with_constant_uses_linear_bit_relations() {
     assert_eq!(model.orig_constraints.len(), 8);
     assert_eq!(model.alt_constraints.len(), 8);
 
-    let modulus = super::field_modulus();
+    let modulus = crate::field::field_modulus();
     let Constraint::Linear(terms) = &model.orig_constraints[6] else {
         panic!("expected first XOR bit relation");
     };
@@ -808,7 +824,7 @@ fn indexed_local_window_matches_the_full_rescan() {
         target: Witness,
         radius: usize,
     ) -> (Vec<Constraint>, Vec<Constraint>) {
-        let signal = super::target_signal(target);
+        let signal = super::signal_for(target);
         let mut cut = BTreeSet::new();
         cut.insert(0);
         cut.extend(model.constant_signals.keys().copied());

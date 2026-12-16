@@ -8,6 +8,17 @@ fn visit(dir: &Path, violations: &mut Vec<String>) {
             visit(&path, violations);
         } else if path.extension().is_some_and(|x| x == "rs") {
             let source = fs::read_to_string(&path).unwrap();
+            if path.starts_with("src/translate") || path == Path::new("src/translate.rs") {
+                for line in source.lines() {
+                    let code = line.split("//").next().unwrap();
+                    if code.to_ascii_lowercase().contains("picus") {
+                        violations.push(format!(
+                            "{} has solver-specific naming: {code}",
+                            path.display()
+                        ));
+                    }
+                }
+            }
             for (dependency, adapter) in [
                 ("picus_smt", "src/backend/picus.rs"),
                 ("cvc5_ff", "src/backend/cvc5_window.rs"),

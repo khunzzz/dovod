@@ -264,7 +264,8 @@ ACIR → translate → AcirModel → Query → Backend::solve → Answer
 |---|---|
 | Артефакт, ABI, цели | [artifact.rs](../src/artifact.rs), [debug_info.rs](../src/debug_info.rs), [targets.rs](../src/targets.rs) |
 | Обход цепей, дочерние процессы, привязка к исходникам | [scan/mod.rs](../src/scan/mod.rs), [workers.rs](../src/scan/workers.rs), [annotations.rs](../src/scan/annotations.rs) |
-| Построение модели, группировка и срезы | [translate.rs](../src/translate.rs), [ir.rs](../src/translate/ir.rs), [expr.rs](../src/translate/expr.rs) |
+| Построение модели и нумерация сигналов | [translate.rs](../src/translate.rs), [ir.rs](../src/translate/ir.rs), [expr.rs](../src/translate/expr.rs) |
+| Индекс сигналов, срезы и сборка запросов | [query.rs](../src/translate/query.rs) |
 | Статические правила | [uniqueness.rs](../src/translate/uniqueness.rs) |
 | Основная проверка и локальное уточнение | [analysis/target.rs](../src/analysis/target.rs), [analysis/refine.rs](../src/analysis/refine.rs) |
 | Выбор реализации и интерфейс | [backend/mod.rs](../src/backend/mod.rs) |

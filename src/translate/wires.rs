@@ -1,4 +1,4 @@
-//! Wire enumeration over ACIR opcodes and expressions: which Picus wires an
+//! Wire enumeration over ACIR opcodes and expressions: which DOVOD signals an
 //! opcode touches, and the maximum witness index used by a circuit.
 
 use acir::{
@@ -7,7 +7,7 @@ use acir::{
     native_types::{Expression, Witness},
 };
 
-use super::ir::picus_wire;
+use super::ir::signal_for;
 
 pub(crate) fn opcode_wires(opcode: &Opcode<FieldElement>) -> Vec<usize> {
     let mut wires = Vec::new();
@@ -15,22 +15,22 @@ pub(crate) fn opcode_wires(opcode: &Opcode<FieldElement>) -> Vec<usize> {
         Opcode::AssertZero(expression) => wires.extend(expression_wires(expression)),
         Opcode::BlackBoxFuncCall(black_box) => {
             for witness in black_box.get_input_witnesses() {
-                wires.push(picus_wire(witness));
+                wires.push(signal_for(witness));
             }
             for witness in black_box.get_outputs_vec() {
-                wires.push(picus_wire(witness));
+                wires.push(signal_for(witness));
             }
             if let Some(predicate) = black_box.get_predicate() {
-                wires.push(picus_wire(predicate));
+                wires.push(signal_for(predicate));
             }
         }
         Opcode::MemoryOp { op, .. } => {
-            wires.push(picus_wire(op.index));
-            wires.push(picus_wire(op.value));
+            wires.push(signal_for(op.index));
+            wires.push(signal_for(op.value));
         }
         Opcode::MemoryInit { init, .. } => {
             for witness in init {
-                wires.push(picus_wire(*witness));
+                wires.push(signal_for(*witness));
             }
         }
         Opcode::BrilligCall { .. } => {}
@@ -41,10 +41,10 @@ pub(crate) fn opcode_wires(opcode: &Opcode<FieldElement>) -> Vec<usize> {
             ..
         } => {
             for witness in inputs {
-                wires.push(picus_wire(*witness));
+                wires.push(signal_for(*witness));
             }
             for witness in outputs {
-                wires.push(picus_wire(*witness));
+                wires.push(signal_for(*witness));
             }
             wires.extend(expression_wires(predicate));
         }
@@ -55,18 +55,18 @@ pub(crate) fn opcode_wires(opcode: &Opcode<FieldElement>) -> Vec<usize> {
 pub(super) fn expression_wires(expression: &Expression<FieldElement>) -> Vec<usize> {
     let mut wires = Vec::new();
     for (_, lhs, rhs) in &expression.mul_terms {
-        wires.push(picus_wire(*lhs));
-        wires.push(picus_wire(*rhs));
+        wires.push(signal_for(*lhs));
+        wires.push(signal_for(*rhs));
     }
     for (_, witness) in &expression.linear_combinations {
-        wires.push(picus_wire(*witness));
+        wires.push(signal_for(*witness));
     }
     wires
 }
 
 pub(super) fn function_input_wires(input: &FunctionInput<FieldElement>) -> Vec<usize> {
     match input {
-        FunctionInput::Witness(witness) => vec![picus_wire(*witness)],
+        FunctionInput::Witness(witness) => vec![signal_for(*witness)],
         FunctionInput::Constant(_) => Vec::new(),
     }
 }

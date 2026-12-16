@@ -22,6 +22,13 @@ use annotations::{annotate_target, fixed_witness_indices, undetermined_witnesses
 pub(crate) use workers::{refine_one_circuit, scan_one_target};
 use workers::{refine_out_of_process, solve_target_out_of_process};
 
+fn model_options(args: &ScanArgs) -> ModelOptions {
+    ModelOptions {
+        fixed_mode: args.fixed.into(),
+        max_range_bits: args.max_range_bits,
+    }
+}
+
 fn target_options(args: &ScanArgs) -> Result<analysis::SolverOptions> {
     Ok(analysis::SolverOptions {
         timeout_ms: args.timeout,
@@ -57,10 +64,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
     let solver_name = args.solver.as_str().to_owned();
     let theory_name = args.theory.as_str().to_owned();
     let solver_options = target_options(&args)?;
-    let model_options = ModelOptions {
-        fixed_mode: args.fixed.into(),
-        max_range_bits: args.max_range_bits,
-    };
+    let model_options = model_options(&args);
     let target_mode = args.targets.into();
 
     let mut program_reports = Vec::new();
@@ -93,14 +97,14 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                     .collect();
                 proofs = translate::quadratic::prove(circuit, &model.input_indices, &outputs);
                 for &w in proofs.keys() {
-                    model.mark_determined(translate::target_signal(w));
+                    model.mark_determined(translate::signal_for(w));
                 }
             }
             // Refinement only ever moves witnesses into the determined set, so
             // when every target is already there (or there are none) it cannot
             // change a verdict and its whole budget would be spent for nothing.
             let open_targets = discovered_targets.iter().any(|target| {
-                let signal = translate::target_signal(target.witness);
+                let signal = translate::signal_for(target.witness);
                 !model.fixed_known_signals.contains(&signal)
                     && !model.input_indices.contains(&signal)
             });
@@ -269,7 +273,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                     .filter(|witness| {
                         model
                             .fixed_known_signals
-                            .contains(&translate::picus_wire(**witness))
+                            .contains(&translate::signal_for(**witness))
                     })
                     .count(),
                 undetermined_witnesses: undetermined_witnesses(&model, &inventory.witnesses),

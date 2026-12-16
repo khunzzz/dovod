@@ -22,7 +22,7 @@
 use crate::{
     backend::Backend,
     model::Answer,
-    translate::{AcirModel, target_signal},
+    translate::{AcirModel, signal_for},
 };
 
 #[derive(Debug, Default)]
@@ -87,8 +87,9 @@ pub(crate) fn refine(
                 if !matches!(backend.solve(query, timeout_ms), Ok(Answer::Unsat)) {
                     continue;
                 }
-                model.mark_determined(target_signal(witness));
-                on_proved(target_signal(witness));
+                let signal = signal_for(witness);
+                model.mark_determined(signal);
+                on_proved(signal);
                 stats.proved += 1;
                 progressed = true;
                 break;

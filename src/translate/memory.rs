@@ -12,7 +12,7 @@ use num_bigint::BigUint;
 use num_traits::{One, Zero};
 
 use super::TranslatedGroup;
-use super::ir::{boolean_wire_constraint, neg_mod_coeff, picus_wire, var_name};
+use super::ir::{boolean_wire_constraint, neg_mod_coeff, signal_for, var_name};
 
 pub(super) fn memory_constraint_group(
     block_id: BlockId,
@@ -39,7 +39,7 @@ pub(super) fn memory_constraint_group(
     let orig = memory_op_constraints(op, &cells, &selectors, &new_cells, false, input_indices);
     let alt = memory_op_constraints(op, &cells, &selectors, &new_cells, true, input_indices);
 
-    let mut wires = vec![picus_wire(op.index), picus_wire(op.value)];
+    let mut wires = vec![signal_for(op.index), signal_for(op.value)];
     wires.extend(cells.iter().copied());
     wires.extend(selectors.iter().copied());
     wires.extend(new_cells.iter().copied());
@@ -69,7 +69,7 @@ fn memory_op_constraints(
     match op.operation {
         MemOpKind::Read => {
             constraints.push(memory_read_constraint(
-                picus_wire(op.value),
+                signal_for(op.value),
                 cells,
                 selectors,
                 is_alt,
@@ -81,7 +81,7 @@ fn memory_op_constraints(
                 constraints.push(memory_write_constraint(
                     old_cell,
                     new_cell,
-                    picus_wire(op.value),
+                    signal_for(op.value),
                     selector,
                     is_alt,
                     input_indices,
@@ -118,7 +118,7 @@ fn memory_selector_constraints(
 
     let mut index_terms = vec![Term {
         coeff: BigUint::one(),
-        var: var_name(picus_wire(index), is_alt, input_indices),
+        var: var_name(signal_for(index), is_alt, input_indices),
     }];
     for (cell_index, &selector) in selectors.iter().enumerate() {
         let coeff = neg_mod_coeff(&BigUint::from(cell_index));

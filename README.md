@@ -89,6 +89,9 @@ SMT-провода; `classification` даёт общий вывод по выб�
 
 ## Где что лежит
 
+- [Разработчику](docs/DEVELOPMENT.md) — первый запуск, путь запроса и выбор тестов.
+- [Арифметика конечного поля](experiments/field_arithmetic/README.md) — сравнение cvc5 FF, cvc5 NIA и Z3 NIA.
+
 - [Основной механизм](docs/ARCHITECTURE.md) — `scan` и [учебные примеры](examples/README.md).
 - [Карта модулей Rust](docs/ARCHITECTURE.md#карта-модулей) · [Интерфейс решателей и схема адаптеров](docs/research/MERMAID.md).
 - [Эксперименты](experiments/) — [подготовка данных и оценка `scan`](docs/research/README.md#воспроизведение-эксперимента).

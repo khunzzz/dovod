@@ -315,3 +315,34 @@ impl CliTheory {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn solver_theory_matrix_preserves_cli_contract() {
+        for (solver, theory, expected) in [
+            ("cvc5", "ff", Some(Engine::Cvc5Ff)),
+            ("cvc5", "nia", Some(Engine::Cvc5Nia)),
+            ("z3", "nia", Some(Engine::Z3Nia)),
+            ("z3", "ff", None),
+        ] {
+            let Command::Scan(args) = Cli::try_parse_from([
+                "dovod", "scan", "sum.json", "--solver", solver, "--theory", theory,
+            ])
+            .unwrap()
+            .command
+            else {
+                unreachable!()
+            };
+            match expected {
+                Some(engine) => assert_eq!(args.engine().unwrap(), engine),
+                None => assert_eq!(
+                    args.engine().unwrap_err().to_string(),
+                    "invalid Picus solver/theory combination: z3 does not support finite field theory (QF_FF). Use --theory nia, or switch to --solver cvc5."
+                ),
+            }
+        }
+    }
+}

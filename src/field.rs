@@ -32,3 +32,35 @@ pub(crate) fn resolve(
         FunctionInput::Witness(witness) => values.get(&witness.witness_index()).copied(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn field_and_integer_arithmetic_agree_at_residue_boundaries() {
+        let p = field_modulus();
+        let one = FieldElement::one();
+        let two = one + one;
+        let values = [
+            FieldElement::zero(),
+            one,
+            two,
+            -one,
+            -two,
+            one / two,
+            FieldElement::from(u64::MAX),
+        ];
+        assert_eq!(to_biguint(-one), &p - 1u8);
+        for a in values {
+            let x = to_biguint(a);
+            assert!(x < p);
+            for b in values {
+                let y = to_biguint(b);
+                assert_eq!(to_biguint(a + b), (&x + &y) % &p);
+                assert_eq!(to_biguint(a - b), (&x + &p - &y) % &p);
+                assert_eq!(to_biguint(a * b), (&x * &y) % &p);
+            }
+        }
+    }
+}

@@ -30,12 +30,12 @@ use acir::{
 use num_bigint::BigUint;
 use num_traits::Zero;
 
-use super::{FixedMode, ModelOptions, build_model, picus_wire};
+use super::{FixedMode, ModelOptions, build_model, signal_for};
 
 type Assignment = HashMap<String, BigUint>;
 
 fn modulus() -> BigUint {
-    super::field_modulus()
+    crate::field::field_modulus()
 }
 
 /// Build an assignment over the first ("x") self-composition copy. Wire 0 is
@@ -549,8 +549,8 @@ fn deterministic_blackbox_with_fixed_inputs_marks_outputs_known() {
         },
     );
 
-    assert!(model.is_fixed_known_signal(picus_wire(Witness(100))));
-    assert!(model.is_fixed_known_signal(picus_wire(Witness(131))));
+    assert!(model.is_fixed_known_signal(signal_for(Witness(100))));
+    assert!(model.is_fixed_known_signal(signal_for(Witness(131))));
     assert!(model.unsupported_reasons.is_empty());
     assert_eq!(model.abstracted_reasons.len(), 1);
 }
@@ -571,7 +571,7 @@ fn deterministic_blackbox_with_free_input_does_not_mark_outputs_known() {
         },
     );
 
-    assert!(!model.is_fixed_known_signal(picus_wire(Witness(100))));
+    assert!(!model.is_fixed_known_signal(signal_for(Witness(100))));
 }
 
 #[test]

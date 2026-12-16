@@ -147,7 +147,7 @@ fn derive(r: Reference) -> Result<Proof> {
     let mask = u128::try_from(crate::field::to_biguint(*k)).map_err(|_| eyre!("mask too wide"))?;
     ensure!(
         128 - mask.leading_zeros() <= *n
-            && (Nat::from(1u8) << (*n + 1)) < crate::translate::field_modulus(),
+            && (Nat::from(1u8) << (*n + 1)) < crate::field::field_modulus(),
         "width or field"
     );
     for (eq, dst, ins) in [(sum, 2u32, &[0u32, 1][..]), (copy, 3, &[5][..])] {

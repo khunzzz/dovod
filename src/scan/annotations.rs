@@ -89,7 +89,7 @@ pub(super) fn annotate_target(
 
     // Opcodes that mention the target witness show where (or whether!) it is
     // constrained. Brillig calls are skipped: they never constrain anything.
-    let wire = translate::picus_wire(target.witness);
+    let wire = translate::signal_for(target.witness);
     let mut constraint_sites = 0;
     for (opcode_index, opcode) in circuit.opcodes.iter().enumerate() {
         if matches!(opcode, Opcode::BrilligCall { .. }) {
@@ -131,7 +131,7 @@ pub(super) fn undetermined_witnesses(
         .filter(|witness| {
             !model
                 .fixed_known_signals
-                .contains(&translate::picus_wire(**witness))
+                .contains(&translate::signal_for(**witness))
         })
         .map(|witness| witness.witness_index())
         .take(MAX_LISTED)

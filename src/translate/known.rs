@@ -17,7 +17,7 @@ use acir::{
 use num_bigint::BigUint;
 use num_traits::{One, Zero};
 
-use super::ir::{field_modulus, field_to_biguint, picus_wire};
+use super::ir::{field_modulus, signal_for, to_biguint};
 
 /// Wires whose value is a concrete field element, derived by exact constant
 /// folding over `AssertZero`. Wire 0 (the constant-one wire) seeds the fixpoint.
@@ -58,28 +58,28 @@ fn solve_single_unknown(
     constants: &BTreeMap<usize, BigUint>,
     modulus: &BigUint,
 ) -> Option<(usize, BigUint)> {
-    let mut constant_part = field_to_biguint(expression.q_c);
+    let mut constant_part = to_biguint(expression.q_c);
     let mut unknown: Option<(usize, BigUint)> = None;
 
     for (coefficient, lhs, rhs) in &expression.mul_terms {
-        let coeff = field_to_biguint(*coefficient);
+        let coeff = to_biguint(*coefficient);
         if coeff.is_zero() {
             continue;
         }
         // A product contributes a constant only when both operands are known.
         // Anything else leaves a nonlinear unknown, which this pass never
         // attempts to solve.
-        let lhs_value = constants.get(&picus_wire(*lhs))?;
-        let rhs_value = constants.get(&picus_wire(*rhs))?;
+        let lhs_value = constants.get(&signal_for(*lhs))?;
+        let rhs_value = constants.get(&signal_for(*rhs))?;
         constant_part = (constant_part + coeff * lhs_value * rhs_value) % modulus;
     }
 
     for (coefficient, witness) in &expression.linear_combinations {
-        let coeff = field_to_biguint(*coefficient);
+        let coeff = to_biguint(*coefficient);
         if coeff.is_zero() {
             continue;
         }
-        let wire = picus_wire(*witness);
+        let wire = signal_for(*witness);
         match constants.get(&wire) {
             Some(value) => constant_part = (constant_part + &coeff * value) % modulus,
             None => match &mut unknown {

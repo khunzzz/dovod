@@ -1,3 +1,5 @@
+mod arithmetic;
+
 use super::*;
 use crate::model::{Constraint, Term};
 use std::collections::BTreeSet;

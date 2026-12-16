@@ -1,4 +1,4 @@
-//! Shared IR-emission helpers: the witness -> Picus wire mapping, the
+//! Shared IR-emission helpers: the mapping from ACIR witnesses to signals, the
 //! self-composition variable naming scheme and modular coefficient utilities.
 
 use std::collections::BTreeSet;
@@ -8,14 +8,11 @@ use acir::{AcirField, FieldElement, native_types::Witness};
 use num_bigint::BigUint;
 use num_traits::{One, Zero};
 
-pub(crate) use crate::field::field_modulus;
+pub(super) use crate::field::{field_modulus, to_biguint};
 
-pub(crate) fn picus_wire(witness: Witness) -> usize {
+/// Signal 0 denotes the unit, so ACIR witness 0 maps to signal 1.
+pub(crate) fn signal_for(witness: Witness) -> usize {
     witness.witness_index() as usize + 1
-}
-
-pub(crate) fn target_signal(witness: Witness) -> usize {
-    picus_wire(witness)
 }
 
 pub(super) fn var_name(wire: usize, is_alt: bool, input_indices: &BTreeSet<usize>) -> String {
@@ -24,10 +21,6 @@ pub(super) fn var_name(wire: usize, is_alt: bool, input_indices: &BTreeSet<usize
     } else {
         format!("x{wire}")
     }
-}
-
-pub(super) fn field_to_biguint(field: FieldElement) -> BigUint {
-    BigUint::from_bytes_be(&field.to_be_bytes()) % field_modulus()
 }
 
 pub(super) fn neg_mod_coeff(value: &BigUint) -> BigUint {

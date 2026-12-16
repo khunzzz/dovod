@@ -10,7 +10,7 @@ use num_bigint::BigUint;
 use num_traits::One;
 
 use super::ir::{
-    boolean_wire_constraint, constant_fits_in_bits, neg_mod_coeff, picus_wire, var_name,
+    boolean_wire_constraint, constant_fits_in_bits, neg_mod_coeff, signal_for, var_name,
 };
 
 pub(super) fn allocate_range_aux_wires(
@@ -62,11 +62,11 @@ pub(super) fn range_constraints(
         FunctionInput::Witness(witness) if num_bits == 0 => {
             Ok(vec![Constraint::Linear(vec![Term {
                 coeff: BigUint::one(),
-                var: var_name(picus_wire(witness), is_alt, input_indices),
+                var: var_name(signal_for(witness), is_alt, input_indices),
             }])])
         }
         FunctionInput::Witness(witness) if num_bits == 1 => Ok(vec![boolean_wire_constraint(
-            picus_wire(witness),
+            signal_for(witness),
             is_alt,
             input_indices,
         )]),
@@ -87,7 +87,7 @@ pub(super) fn range_constraints(
 
             let mut linear_terms = vec![Term {
                 coeff: BigUint::one(),
-                var: var_name(picus_wire(witness), is_alt, input_indices),
+                var: var_name(signal_for(witness), is_alt, input_indices),
             }];
             let mut power_of_two = BigUint::one();
             for &wire in aux_wires {

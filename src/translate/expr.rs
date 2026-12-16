@@ -7,7 +7,7 @@ use crate::model::{Constraint, ProductTerm, Term};
 use acir::{FieldElement, native_types::Expression};
 use num_traits::Zero;
 
-use super::ir::{field_to_biguint, picus_wire, var_name};
+use super::ir::{signal_for, to_biguint, var_name};
 
 pub(super) fn expression_to_ir(
     expression: &Expression<FieldElement>,
@@ -23,11 +23,11 @@ pub(super) fn expression_to_ir(
         .mul_terms
         .iter()
         .filter_map(|(coefficient, lhs, rhs)| {
-            let coeff = field_to_biguint(*coefficient);
+            let coeff = to_biguint(*coefficient);
             (!coeff.is_zero()).then(|| ProductTerm {
                 coeff,
-                var_a: var_name(picus_wire(*lhs), is_alt, input_indices),
-                var_b: var_name(picus_wire(*rhs), is_alt, input_indices),
+                var_a: var_name(signal_for(*lhs), is_alt, input_indices),
+                var_b: var_name(signal_for(*rhs), is_alt, input_indices),
             })
         })
         .collect::<Vec<_>>();
@@ -55,7 +55,7 @@ fn expression_linear_terms(
         push_linear_term(
             &mut terms,
             *coefficient,
-            picus_wire(*witness),
+            signal_for(*witness),
             is_alt,
             input_indices,
             negate,
@@ -74,7 +74,7 @@ fn push_linear_term(
     negate: bool,
 ) {
     let coefficient = if negate { -coefficient } else { coefficient };
-    let coeff = field_to_biguint(coefficient);
+    let coeff = to_biguint(coefficient);
     if coeff.is_zero() {
         return;
     }

@@ -8,7 +8,7 @@ use acir::{FieldElement, circuit::opcodes::BlackBoxFuncCall};
 use num_bigint::BigUint;
 use num_traits::One;
 
-use super::ir::{neg_mod_coeff, picus_wire, var_name};
+use super::ir::{neg_mod_coeff, signal_for, var_name};
 
 /// Whether this black box really is a pure function of its declared inputs.
 ///
@@ -59,7 +59,7 @@ pub(super) fn determinism_constraint_group(
     let output_wires = black_box
         .get_outputs_vec()
         .into_iter()
-        .map(picus_wire)
+        .map(signal_for)
         .collect::<Vec<_>>();
     if output_wires.is_empty() {
         return None;
@@ -68,10 +68,10 @@ pub(super) fn determinism_constraint_group(
     let mut input_wires = black_box
         .get_input_witnesses()
         .into_iter()
-        .map(picus_wire)
+        .map(signal_for)
         .collect::<Vec<_>>();
     if let Some(predicate) = black_box.get_predicate() {
-        input_wires.push(picus_wire(predicate));
+        input_wires.push(signal_for(predicate));
     }
 
     let constraints = output_wires

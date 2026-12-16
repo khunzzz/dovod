@@ -11,7 +11,7 @@ use crate::{
     model::Answer,
     report::{Counterexample, DecidedBy, SolverOutcome, TargetReport, TargetStatus, WitnessPair},
     targets::Target,
-    translate::{AcirModel, target_signal},
+    translate::{AcirModel, signal_for},
 };
 
 #[derive(Debug)]
@@ -30,7 +30,7 @@ pub(crate) fn solve_target(
     options: &SolverOptions,
     label: &str,
 ) -> Result<TargetReport> {
-    let target_signal = target_signal(target.witness);
+    let target_signal = signal_for(target.witness);
     if model.input_indices.contains(&target_signal) {
         // No solver call is needed if the target itself is fixed in both
         // self-composition copies.

@@ -4,7 +4,7 @@
 //! of input-only polynomials. Only project after multiplying an original row.
 //! If y is in the projected span, then y - h(inputs) = sum c_i m_i E_i.
 //! E_i are original AssertZero rows; m_i is 1 or (for affine E_i) one wire.
-use super::ir::{field_to_biguint, picus_wire};
+use super::ir::{signal_for, to_biguint};
 use acir::{
     AcirField, FieldElement as F,
     circuit::{Circuit, Opcode},
@@ -12,7 +12,7 @@ use acir::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-// Picus signal zero is the constant 1, not ACIR witness zero.
+// DOVOD signal zero is the constant 1, not ACIR witness zero.
 type Monomial = (usize, usize);
 type Source = (usize, usize); // opcode index, multiplier signal
 type Sparse = BTreeMap<(usize, usize), F>;
@@ -62,10 +62,10 @@ fn generators(c: &Circuit<F>) -> Option<BTreeMap<Source, Sparse>> {
         let mut row = Sparse::new();
         add(&mut row, (0, 0), e.q_c);
         for &(a, w) in &e.linear_combinations {
-            add(&mut row, (0, picus_wire(w)), a);
+            add(&mut row, (0, signal_for(w)), a);
         }
         for &(a, u, v) in &e.mul_terms {
-            add(&mut row, pair(picus_wire(u), picus_wire(v)), a);
+            add(&mut row, pair(signal_for(u), signal_for(v)), a);
         }
         for &(a, b) in row.keys() {
             wires.extend([a, b]);
@@ -153,7 +153,7 @@ pub(crate) fn prove(
         }
     }
     for &w in targets {
-        let target = (0, picus_wire(w));
+        let target = (0, signal_for(w));
         if input_only(target) {
             continue;
         }
@@ -177,7 +177,7 @@ pub(crate) fn prove(
                 .map(|((opcode, v), a)| Factor {
                     opcode,
                     multiplier_witness: v.checked_sub(1).map(|i| i as u32),
-                    coefficient: field_to_biguint(-a).to_string(),
+                    coefficient: to_biguint(-a).to_string(),
                 })
                 .collect();
             results.insert(w, factors);

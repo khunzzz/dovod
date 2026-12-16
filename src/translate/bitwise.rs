@@ -9,7 +9,7 @@ use num_bigint::BigUint;
 use num_traits::{One, Zero};
 
 use super::TranslatedGroup;
-use super::ir::{field_to_biguint, neg_mod_coeff, picus_wire, var_name};
+use super::ir::{neg_mod_coeff, signal_for, to_biguint, var_name};
 use super::range::{allocate_range_aux_wires, range_constraints};
 use super::wires::function_input_wires;
 
@@ -52,7 +52,7 @@ pub(super) fn bitwise_constraint_group(
     let alt = bitwise_constraints(call, &aux_wires, true, input_indices)?;
     let mut wires = function_input_wires(&call.lhs);
     wires.extend(function_input_wires(&call.rhs));
-    wires.push(picus_wire(call.output));
+    wires.push(signal_for(call.output));
     wires.extend(aux_wires.lhs.iter().copied());
     wires.extend(aux_wires.rhs.iter().copied());
     wires.extend(aux_wires.output.iter().copied());
@@ -149,7 +149,7 @@ fn input_bit_refs(
         FunctionInput::Constant(value) => constant_bit_refs(value, num_bits),
         FunctionInput::Witness(_) if num_bits == 0 => Ok(Vec::new()),
         FunctionInput::Witness(witness) if num_bits == 1 => {
-            Ok(vec![BitRef::Wire(picus_wire(witness))])
+            Ok(vec![BitRef::Wire(signal_for(witness))])
         }
         FunctionInput::Witness(_) => {
             if aux_wires.len() != num_bits {
@@ -164,7 +164,7 @@ fn input_bit_refs(
 }
 
 fn constant_bit_refs(value: FieldElement, num_bits: usize) -> Result<Vec<BitRef>, String> {
-    let mut value = field_to_biguint(value);
+    let mut value = to_biguint(value);
     let one = BigUint::one();
     let mut bits = Vec::with_capacity(num_bits);
     for _ in 0..num_bits {

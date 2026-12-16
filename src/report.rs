@@ -332,7 +332,7 @@ pub(crate) enum OutputFormat {
 
 impl TargetReport {
     pub(crate) fn from_solver(target: Target, outcome: SolverOutcome) -> Self {
-        let target_signal = target.witness.witness_index() as usize + 1;
+        let target_signal = crate::translate::signal_for(target.witness);
         Self {
             witness: target.witness.to_string(),
             witness_index: target.witness.witness_index(),
@@ -382,7 +382,7 @@ impl TargetReport {
     }
 
     pub(crate) fn unsupported(target: Target, reason: String) -> Self {
-        let target_signal = target.witness.witness_index() as usize + 1;
+        let target_signal = crate::translate::signal_for(target.witness);
         Self {
             witness: target.witness.to_string(),
             witness_index: target.witness.witness_index(),
