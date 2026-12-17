@@ -22,6 +22,12 @@ pub(crate) enum Command {
     /// (SMT self-composition after propagation and local refinement).
     Scan(ScanArgs),
 
+    /// Create or independently verify an ACIR-bound positive certificate (no SMT).
+    Proof(crate::certificates::ProofArgs),
+
+    /// Small finite models of the theory. No ACIR interpretation.
+    ProofLab(crate::certificates::research::LabArgs),
+
     /// Verify supplied BN254 polynomial identities and their joint degree budgets. No ACIR or SMT.
     ProofCheck {
         /// JSON proof bundle, or - for stdin.

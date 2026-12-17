@@ -5,7 +5,7 @@ use crate::field::field_modulus;
 use acir::{AcirField, FieldElement as F};
 use color_eyre::eyre::{Result, WrapErr, ensure};
 use num_bigint::BigUint;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::{
     collections::BTreeMap,
     fs::File,
@@ -15,55 +15,21 @@ use std::{
 
 mod affine;
 
-const V1: &str = "dovod-weighted-bn254-v1";
-const V2: &str = "dovod-weighted-bn254-v2";
-const MAX_BYTES: usize = 1 << 20;
+pub(crate) mod schema;
+use schema::{Bundle, Coefficient, Profile, Terms, V1, V2};
+
+type Polynomial = BTreeMap<Vec<u32>, F>;
+pub(crate) const MAX_BYTES: usize = 1 << 20;
 const MAX_PRODUCTS: usize = 65_536;
 const DENSE_BYTES: usize = 2 << 20;
 const DENSE_PRODUCTS: usize = 1 << 21;
 
-#[derive(Deserialize)]
-#[serde(untagged)]
-enum Coefficient {
-    Signed(i64),
-    Residue(String),
-}
-
-type Terms = Vec<(Coefficient, Vec<u16>)>;
-type Polynomial = BTreeMap<Vec<u32>, F>;
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Bundle {
-    schema: String,
-    variables: usize,
-    inputs: usize,
-    observation: Terms,
-    generators: Vec<Terms>,
-    certificates: Vec<Certificate>,
-    profiles: Vec<Profile>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Certificate {
-    h: Terms,
-    multipliers: Vec<Terms>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Profile {
-    weights: Vec<u32>,
-    budget: u64,
-}
-
 #[derive(Serialize)]
-struct Report {
+pub(crate) struct Report {
     schema: &'static str,
     verified_identities: usize,
-    costs: Vec<Vec<u64>>,
-    joint_indices: Vec<usize>,
+    pub(crate) costs: Vec<Vec<u64>>,
+    pub(crate) joint_indices: Vec<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     affine: Option<affine::Optimum>,
 }
@@ -73,7 +39,7 @@ fn accumulate(poly: &mut Polynomial, powers: Vec<u32>, coefficient: F) {
     *value += coefficient;
 }
 
-fn residue(text: &str, modulus: &BigUint) -> Result<F> {
+pub(crate) fn residue(text: &str, modulus: &BigUint) -> Result<F> {
     ensure!(
         (1..=77).contains(&text.len())
             && (text == "0" || !text.starts_with('0'))
@@ -139,7 +105,7 @@ fn degrees(poly: &Polynomial, profiles: &[Profile]) -> Vec<u64> {
         .collect()
 }
 
-fn verify(bundle: Bundle, combine: bool, dense: bool) -> Result<Report> {
+pub(crate) fn verify(bundle: Bundle, combine: bool, dense: bool) -> Result<Report> {
     let Bundle {
         schema,
         variables,
