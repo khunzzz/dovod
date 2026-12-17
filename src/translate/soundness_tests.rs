@@ -130,7 +130,7 @@ fn blake2s_opcode(input: Witness, first_output: u32) -> Opcode<FieldElement> {
 }
 
 // A genuinely unsupported opcode (call to a separate ACIR circuit) for the
-// unsupported-blocking boundary tests.
+// dependency boundary tests.
 fn unsupported_call_opcode(input: Witness) -> Opcode<FieldElement> {
     Opcode::Call {
         id: AcirFunctionId::new(0),
@@ -493,17 +493,16 @@ fn unsupported_opcode_feeding_only_brillig_hint_does_not_block_target() {
 
     assert_eq!(model.unsupported_reasons.len(), 1);
     assert!(
-        model.unsupported_reasons_for_target(target).is_empty(),
+        model.unsupported_for_target(target).is_empty(),
         "an unsupported opcode feeding only a Brillig hint input must not block the target"
     );
 }
 
 #[test]
-fn unsupported_opcode_linked_through_assert_zero_blocks_target() {
+fn unsupported_opcode_linked_through_assert_zero_is_recorded() {
     // Same unsupported opcode, but now a *translated* constraint links the
     // target to Witness(9). The dependency graph must connect them and the
-    // target must be blocked, since the unsupported opcode can now
-    // influence its value.
+    // omission must be visible when interpreting a candidate pair.
     let target = Witness(1);
     let mut link = Expression::default();
     link.push_addition_term(FieldElement::one(), target);
@@ -525,9 +524,9 @@ fn unsupported_opcode_linked_through_assert_zero_blocks_target() {
     );
 
     assert_eq!(
-        model.unsupported_reasons_for_target(target).len(),
+        model.unsupported_for_target(target).len(),
         1,
-        "an unsupported opcode linked to the target via AssertZero must block it"
+        "an unsupported opcode linked via AssertZero must be tracked"
     );
 }
 
@@ -637,7 +636,7 @@ fn deterministic_blackbox_annotates_but_does_not_block_target() {
         },
     );
 
-    assert!(model.unsupported_reasons_for_target(Witness(1)).is_empty());
+    assert!(model.unsupported_for_target(Witness(1)).is_empty());
     assert_eq!(model.abstraction_reasons_for_target(Witness(1)).len(), 1);
 }
 
@@ -658,4 +657,61 @@ fn unrelated_deterministic_blackbox_does_not_annotate_target() {
     );
 
     assert!(model.abstraction_reasons_for_target(Witness(1)).is_empty());
+}
+
+#[test]
+fn omitted_relation_allows_independent_outputs_in_both_copies() {
+    // x is shared. The unmodelled call returns t, then a = x+t, b = t,
+    // y = a-b. Each possible pair of t values must remain admissible.
+    let eq = |positive: &[u32], negative: &[u32]| {
+        let mut row = Expression::default();
+        for &i in positive {
+            row.push_addition_term(FieldElement::one(), Witness(i));
+        }
+        for &i in negative {
+            row.push_addition_term(-FieldElement::one(), Witness(i));
+        }
+        Opcode::AssertZero(row)
+    };
+    let c = Circuit {
+        private_parameters: [Witness(0)].into_iter().collect(),
+        opcodes: vec![
+            unsupported_call_opcode(Witness(0)),
+            eq(&[0, 60], &[2]),
+            eq(&[60], &[3]),
+            eq(&[4, 3], &[2]),
+        ],
+        ..Default::default()
+    };
+    let m = build_model(
+        &c,
+        ModelOptions {
+            fixed_mode: FixedMode::AllParams,
+            ..Default::default()
+        },
+    );
+    assert!(!m.is_fixed_known_signal(signal_for(Witness(60))));
+    let (left, right) = m.target_constraints(Witness(4));
+    let prime = modulus();
+    for x in 0..3 {
+        for a in 0..3 {
+            for b in 0..3 {
+                let mut assignment = base_assignment();
+                set_wire(&mut assignment, 1, x);
+                for (prefix, t) in [("x", a), ("y", b)] {
+                    for (wire, value) in [(61, t), (3, x + t), (4, t), (5, x)] {
+                        set_var(&mut assignment, &format!("{prefix}{wire}"), value);
+                    }
+                }
+                let holds = |v: &Assignment| {
+                    left.iter()
+                        .chain(&right)
+                        .all(|row| constraint_holds(row, v, &prime))
+                };
+                assert!(holds(&assignment));
+                set_var(&mut assignment, "y5", x + 1);
+                assert!(!holds(&assignment));
+            }
+        }
+    }
 }

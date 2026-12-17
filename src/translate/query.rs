@@ -10,14 +10,67 @@ use crate::model::{Constraint, Query};
 pub(super) struct WireIndex {
     edges_of: HashMap<usize, Vec<usize>>,
     groups_of: HashMap<usize, Vec<usize>>,
+    omissions: std::sync::OnceLock<OmissionIndex>,
+}
+
+/// Index once per model: otherwise one omitted call makes even the already
+/// determined targets of `--targets all` rescan the entire dependency graph.
+#[derive(Clone, Debug, Default)]
+struct OmissionIndex {
+    component: HashMap<usize, usize>,
+    local: HashMap<usize, Vec<usize>>,
+    global: Vec<usize>,
+}
+
+impl OmissionIndex {
+    fn build(model: &AcirModel, wires: &WireIndex) -> Self {
+        let mut result = Self::default();
+        let mut seen = vec![false; model.dependency_edges.len()];
+        for (i, issue) in model.unsupported_issues.iter().enumerate() {
+            if issue.wires.is_empty() {
+                result.global.push(i);
+                continue;
+            }
+            // push_unsupported_issue connects all non-fixed incident wires
+            // in one hyperedge. Shared inputs are boundaries, not bridges.
+            let Some(&seed) = issue
+                .wires
+                .iter()
+                .find(|w| !model.input_indices.contains(w))
+            else {
+                continue;
+            };
+            let root = *result.component.entry(seed).or_insert(seed);
+            result.local.entry(root).or_default().push(i);
+            if root != seed {
+                continue;
+            }
+            let mut todo = vec![seed];
+            while let Some(wire) = todo.pop() {
+                for &edge in wires.edges_of.get(&wire).into_iter().flatten() {
+                    if std::mem::replace(&mut seen[edge], true) {
+                        continue;
+                    }
+                    for &other in &model.dependency_edges[edge] {
+                        if !model.input_indices.contains(&other)
+                            && result.component.insert(other, root).is_none()
+                        {
+                            todo.push(other);
+                        }
+                    }
+                }
+            }
+        }
+        result
+    }
 }
 
 /// One sliced per-target query plus whether the slice is already exact.
 pub(crate) struct SlicedQuery {
     pub(crate) orig: Vec<Constraint>,
     pub(crate) alt: Vec<Constraint>,
-    /// `true` when no constraint that could affect the target was dropped, so
-    /// a `SAT` verdict can be reported as a real finding.
+    /// Exact relative to the translated constraints, not necessarily ACIR.
+    /// Omitted opcodes still require independent validation of any SAT pair.
     pub(crate) is_exact: bool,
 }
 
@@ -70,15 +123,23 @@ impl AcirModel {
         self.input_indices.contains(&signal) || self.fixed_known_signals.contains(&signal)
     }
 
-    pub(crate) fn unsupported_reasons_for_target(&self, target: Witness) -> Vec<String> {
-        let component = self.dependency_component(signal_for(target));
-
-        self.unsupported_issues
-            .iter()
-            .filter(|issue| {
-                issue.wires.is_empty() || issue.wires.iter().any(|wire| component.contains(wire))
-            })
-            .map(|issue| issue.reason.clone())
+    pub(crate) fn unsupported_for_target(&self, target: Witness) -> Vec<&super::UnsupportedIssue> {
+        if self.unsupported_issues.is_empty() || self.input_indices.contains(&signal_for(target)) {
+            return Vec::new();
+        }
+        let wires = self.wire_index();
+        let index = wires
+            .omissions
+            .get_or_init(|| OmissionIndex::build(self, wires));
+        let mut ids = index.global.clone();
+        if let Some(root) = index.component.get(&signal_for(target)) {
+            ids.extend_from_slice(&index.local[root]);
+            if !index.global.is_empty() {
+                ids.sort_unstable();
+            }
+        }
+        ids.into_iter()
+            .map(|i| &self.unsupported_issues[i])
             .collect()
     }
 
@@ -87,6 +148,9 @@ impl AcirModel {
     /// sound, but `unsafe` may be spurious (see docs/SOUNDNESS.md). The caller
     /// surfaces these as caveats rather than blocking the scan.
     pub(crate) fn abstraction_reasons_for_target(&self, target: Witness) -> Vec<String> {
+        if self.abstracted_issues.is_empty() {
+            return Vec::new();
+        }
         let component = self.dependency_component(signal_for(target));
 
         self.abstracted_issues

@@ -12,8 +12,8 @@
 //! 2. they agree on every fixed input,
 //! 3. they disagree on the target.
 //!
-//! A certificate covers only the target's component. The report checks
-//! whether it covers the whole circuit before classifying a group.
+//! A component certificate need not cover the whole circuit. For omitted
+//! opcodes we require a full replay, including constraints with no wires.
 //!
 //! Black boxes (hashes, curve operations, signature checks) are evaluated
 //! through the ACVM's own solver (`concrete.rs`). Only recursive verification,
@@ -68,7 +68,7 @@ pub(crate) struct Certificate {
 /// check opcode evaluation alone.
 pub(crate) fn certify(
     circuit: &Circuit<FieldElement>,
-    component: &BTreeSet<usize>,
+    component: Option<&BTreeSet<usize>>,
     fixed_inputs: &BTreeSet<u32>,
     target: Option<u32>,
     original: &WitnessValues,
@@ -125,7 +125,9 @@ pub(crate) fn certify(
     let mut memory_alternative = MemoryState::default();
 
     for (index, opcode) in circuit.opcodes.iter().enumerate() {
-        if !touches_component(opcode, component) {
+        if matches!(opcode, Opcode::BrilligCall { .. })
+            || component.is_some_and(|scope| !touches_component(opcode, scope))
+        {
             continue;
         }
         for (values, memory, copy) in [
@@ -401,7 +403,7 @@ mod tests {
 
         let certificate = certify(
             &circuit,
-            &component,
+            Some(&component),
             &BTreeSet::from([0]),
             Some(1),
             &values(&[(0, 12), (1, 3), (2, 4)]),
@@ -427,7 +429,7 @@ mod tests {
 
         let certificate = certify(
             &circuit,
-            &BTreeSet::from([1, 2, 3]),
+            Some(&BTreeSet::from([1, 2, 3])),
             &BTreeSet::from([0]),
             Some(1),
             &values(&[(0, 12), (1, 3), (2, 4)]),
@@ -449,7 +451,7 @@ mod tests {
 
         let certificate = certify(
             &circuit,
-            &BTreeSet::from([1]),
+            Some(&BTreeSet::from([1])),
             &BTreeSet::new(),
             Some(0),
             &values(&[(0, 15)]),
@@ -476,7 +478,7 @@ mod tests {
 
         let certificate = certify(
             &circuit,
-            &BTreeSet::from([1, 2, 3]),
+            Some(&BTreeSet::from([1, 2, 3])),
             &BTreeSet::from([0]),
             Some(1),
             &values(&[(0, 12), (1, 3), (2, 4)]),
@@ -500,7 +502,7 @@ mod tests {
 
         let certificate = certify(
             &circuit,
-            &BTreeSet::from([1, 2, 3]),
+            Some(&BTreeSet::from([1, 2, 3])),
             &BTreeSet::from([0]),
             Some(1),
             &values(&[(0, 12), (1, 3), (2, 4)]),
@@ -534,7 +536,7 @@ mod tests {
         honest.extend(digest);
         let accepted = certify(
             &circuit,
-            &component,
+            Some(&component),
             &BTreeSet::new(),
             None,
             &honest,
@@ -547,7 +549,7 @@ mod tests {
         forged.insert(5, byte + FieldElement::one());
         let rejected = certify(
             &circuit,
-            &component,
+            Some(&component),
             &BTreeSet::new(),
             None,
             &forged,
@@ -571,7 +573,7 @@ mod tests {
         let assignment = values(&[(1, 2)]);
         let certificate = certify(
             &circuit,
-            &component,
+            Some(&component),
             &BTreeSet::new(),
             None,
             &assignment,

@@ -19,8 +19,8 @@ mod annotations;
 mod workers;
 
 use annotations::{annotate_target, fixed_witness_indices, undetermined_witnesses};
+use workers::{WorkerFacts, refine_out_of_process, solve_target_out_of_process};
 pub(crate) use workers::{refine_one_circuit, scan_one_target};
-use workers::{refine_out_of_process, solve_target_out_of_process};
 
 fn model_options(args: &ScanArgs) -> ModelOptions {
     ModelOptions {
@@ -66,6 +66,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
         .replay_composition
         .then(|| crate::positive_replay::replay(&loaded))
         .transpose()?;
+    let digest = loaded.digest;
     let noir_version = loaded.noir_version;
     let loaded_programs = loaded.programs;
     let solver_name = args.solver.as_str().to_owned();
@@ -84,14 +85,21 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
         // гарантирует, что к моменту разбора вызывающей схемы про вызываемую уже
         // известно, детерминирована ли она. Отчёты потом возвращаются в прямой
         // порядок, чтобы вывод не зависел от порядка разбора.
-        let mut deterministic_calls: BTreeSet<u32> = BTreeSet::new();
+        let mut facts = WorkerFacts {
+            digest,
+            deterministic_calls: BTreeSet::new(),
+        };
         for (circuit_index, circuit) in loaded.program.functions.iter().enumerate().rev() {
             let inventory = targets::inventory(circuit);
             let discovered_targets =
                 targets::discover_targets(&loaded.program, circuit, target_mode);
-            let mut model =
-                translate::build_model_with_calls(circuit, model_options, &deterministic_calls);
+            let mut model = translate::build_model_with_calls(
+                circuit,
+                model_options,
+                &facts.deterministic_calls,
+            );
             let mut refinement = analysis::RefinementStats::default();
+            let mut refined = BTreeSet::new();
             let mut proofs = std::collections::BTreeMap::new();
             if args.quadratic_proof {
                 let outputs: Vec<_> = discovered_targets
@@ -116,7 +124,8 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                     && !model.input_indices.contains(&signal)
             });
             if !args.no_solve && !args.no_refine && open_targets {
-                for wire in refine_out_of_process(&args, program_index, circuit_index) {
+                for wire in refine_out_of_process(&args, program_index, circuit_index, &facts) {
+                    refined.insert(wire);
                     model.mark_determined(wire);
                     refinement.proved += 1;
                 }
@@ -147,17 +156,13 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                     loaded.debug.as_ref(),
                 );
                 let label = format!("{}_{}_{}", loaded.name, circuit_name, witness);
-                // The two trivial-verified short-circuits are checked first: a
-                // target that is itself a fixed input needs no analysis, and
-                // reporting it as `unsupported` because something unrelated in
-                // its component is untranslated is pure noise.
                 let trivially_determined = model.is_trivially_determined(witness);
-                let target_unsupported_reasons = if trivially_determined {
-                    Vec::new()
-                } else {
-                    model.unsupported_reasons_for_target(witness)
-                };
-                let mut target_report = if let Some(factors) = proofs.remove(&witness) {
+                let issues = model.unsupported_for_target(witness);
+                let mut target_report = if let Some(issue) =
+                    issues.iter().find(|i| i.blocks(circuit))
+                {
+                    TargetReport::unsupported(target, issue.reason.clone())
+                } else if let Some(factors) = proofs.remove(&witness) {
                     let mut result = TargetReport::from_solver(
                         target,
                         report::SolverOutcome {
@@ -177,31 +182,58 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                     result
                 } else if args.no_solve && !trivially_determined {
                     TargetReport::not_solved(target)
-                } else if trivially_determined || target_unsupported_reasons.is_empty() {
+                } else {
                     // A solver failure is confined to its own target: a batch
                     // scan must not lose every other verdict because one query
                     // blew up. With `--target-timeout` the isolation is a real
                     // process boundary, so a solver that overruns its own time
                     // limit cannot hang the run either.
-                    let solved = match args.target_timeout {
+                    // cvc5 NIA can overrun its advisory timeout even on small
+                    // relaxed equations. Bound the new fallback in a worker.
+                    let budget = args.target_timeout.or_else(|| {
+                        (!issues.is_empty()
+                            && solver_options.engine == crate::backend::Engine::Cvc5Nia
+                            && args.timeout > 0)
+                            .then_some(args.timeout)
+                    });
+                    let solved = match budget {
                         Some(budget_ms) if !trivially_determined => solve_target_out_of_process(
                             &args,
                             program_index,
                             circuit_index,
                             &target,
                             budget_ms,
+                            &facts,
                         ),
-                        _ => None,
+                        _ => analysis::solve_target(
+                            &model,
+                            circuit,
+                            &target,
+                            &solver_options,
+                            &label,
+                            !issues.is_empty(),
+                        ),
                     };
-                    match solved.unwrap_or_else(|| {
-                        analysis::solve_target(&model, circuit, &target, &solver_options, &label)
-                    }) {
+                    match solved {
                         Ok(report) => report,
                         Err(error) => TargetReport::failed(target, format!("{error:#}")),
                     }
-                } else {
-                    TargetReport::unsupported(target, target_unsupported_reasons.join("; "))
                 };
+                // Attribute local UNSAT to the window, not linear propagation.
+                if target_report.status != report::TargetStatus::Unsupported {
+                    if !issues.is_empty()
+                        && refined.contains(&translate::signal_for(witness))
+                        && matches!(
+                            target_report.decided_by,
+                            report::DecidedBy::LinearPropagation
+                        )
+                    {
+                        target_report.decided_by = report::DecidedBy::Solver;
+                        target_report.reason =
+                            Some("unique on a relaxed local refinement window".to_owned());
+                    }
+                    target_report.record_omissions(&issues);
+                }
                 summary.record(target_report.status);
                 target_report.abstraction_notes = if trivially_determined {
                     Vec::new()
@@ -217,7 +249,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
             // возвращаемое значение доказано однозначным при её параметрах.
             // Именно это свойство и утверждает абстракция вызова, поэтому более
             // слабого условия здесь быть не может: одного недоказанного возврата
-            // достаточно, чтобы вызов остался неподдерживаемым.
+            // достаточно, чтобы не связывать выходы вызова между копиями.
             let return_witnesses: BTreeSet<u32> = inventory
                 .outputs
                 .iter()
@@ -231,7 +263,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                     })
                 });
             if returns_all_verified {
-                deterministic_calls.insert(circuit_index as u32);
+                facts.deterministic_calls.insert(circuit_index as u32);
             }
 
             let checkable_opcodes = circuit
