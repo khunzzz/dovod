@@ -13,6 +13,52 @@ const A: &str = "experiments/positive_quadratic/results/inputs/A_1.json";
 const B: &str = "experiments/positive_quadratic/results/inputs/B_1.json";
 
 #[test]
+fn schema_eight_replay_binds_the_proof_not_the_report() {
+    let file = "examples/certificates/cubic.json";
+    let mut scan = ok(invoke(
+        &[
+            "scan",
+            file,
+            "--no-solve",
+            "--no-refine",
+            "--format",
+            "json",
+            "--positive-proof",
+            "2",
+        ],
+        &[],
+    ));
+    let args = [
+        "proof",
+        "verify",
+        file,
+        "-",
+        "--witness",
+        "2",
+        "--compose",
+        "--from-scan",
+    ];
+    let replay = |input: &Value| invoke(&args, &serde_json::to_vec(input).unwrap());
+    let expected = ok(invoke(
+        &args[..7],
+        &serde_json::to_vec(&scan["positive_proof"]).unwrap(),
+    ));
+    assert_eq!(ok(replay(&scan)), expected);
+    scan["tool_version"] = json!("unrelated metadata");
+    assert_eq!(ok(replay(&scan)), expected);
+    reject(replay(&json!([8, scan["positive_proof"]])), "invalid scan");
+    let duplicate = scan.to_string().replacen('{', r#"{"schema_version":8,"#, 1);
+    reject(invoke(&args, duplicate.as_bytes()), "duplicate field");
+    scan["schema_version"] = json!(4);
+    reject(replay(&scan), "schema 8");
+    scan["schema_version"] = json!(8);
+    scan["positive_proof"]["statement"]["witness"] = json!(3);
+    assert!(!replay(&scan).status.success());
+    scan["positive_proof"] = Value::Null;
+    reject(replay(&scan), "invalid scan");
+}
+
+#[test]
 fn scan_embeds_only_replayable_positive_evidence() {
     let file = "examples/certificates/cubic.json";
     let scan = [

@@ -1,0 +1,128 @@
+study	result	kind	status	scope	source	test	limit
+ES03	repair	construction	lab	Исправленная цель разделяет пространства	src/certificates/research/separator/projection.rs	src/certificates/research/separator/tests.rs#es03_separates_but_rejected_target_does_not	Проверена конкретная замена
+ES03	thresholds	algorithm	lab	Пороги и построенные контроли	src/certificates/research/separator/cost.rs	src/certificates/research/separator/tests.rs#thresholds_and_constructed_controls	Ограниченный класс ядер
+P01	compare	algorithm	lab	Два включения внешних пространств	src/certificates/research/projection.rs	tests/proof_lab.rs#compare_the_projected_spaces_not_only_their_dimensions	Один бюджет и одно ядро
+P02	grid	algorithm	lab	Полная сетка и удаления	src/certificates/research/grid.rs	tests/proof_lab.rs#full_cube_and_every_single_deletion	Только малые простые
+P07	rank	algorithm	partial	Размерность образа	src/certificates/research/rank/mod.rs	tests/proof_lab.rs#rank_gap_is_bounded_to_verified_instances	Одна или две копии
+P08	reduction	lemma	partial	Приведение по осям	src/certificates/research/grid.rs	tests/proof_lab.rs#odd_prime_grid_axis_reduction_and_checked_preconditions	Не асимптотическая граница
+P09	fixed	construction	lab	Цена расширения целочисленной модели	src/certificates/research/uniform.rs	tests/proof_lab.rs#fixed_uniform_control_uses_formal_powers	Контроль трёх полей
+P10	deletion	construction	lab	Таблицы после удаления	src/certificates/research/leaf/mod.rs	src/certificates/research/leaf/tests.rs#p10_and_p13_truth_tables_and_single_deletions	Малые примеры
+P11	transfer	algorithm	partial	Ранг линейного переноса	src/certificates/research/rank/transfer.rs	src/certificates/research/rank/tests.rs#two_copy_grids_and_transfer_match_v14	Две копии
+P12R	bounds	lemma	partial	Численные ограничения на длины блоков	src/certificates/research/conflict/p16/parameters.rs	tests/lab/p16.rs#odd_extension_last_deletion_and_residual_size	Не вычисление характеров и не построение узлов
+P12R	finite	algorithm	partial	Конечный критерий конфликта	src/certificates/research/grid.rs	tests/proof_lab.rs#full_cube_and_every_single_deletion	Без асимптотики
+P13	minimum	optimization	lab	Минимальная фиксация координат	src/certificates/research/leaf/mod.rs	tests/proof_lab.rs#leaf_cli_finds_a_minimum_and_rejects_duplicates	До двенадцати букв
+P14	lower	algorithm	lab	Гистограммы препятствий	src/certificates/research/rank/lower.rs	src/certificates/research/rank/tests.rs#independent_v14_paid_matrix_histograms	Только заданное семейство
+P14	upper	construction	lab	Проверка смешанных и диагональных коэффициентов	src/certificates/research/rank/upper.rs	src/certificates/research/rank/tests.rs#shared_upper_map_checks_mixed_and_diagonal_terms	Малая модель
+P15	window	construction	lab	Комплексное окно и цены	src/certificates/research/conflict/window.rs	src/certificates/research/conflict/tests.rs#complex_window_and_private_prices	Без извлечения корней
+P16	bound	theorem	theory	Нижняя оценка максимума для достаточно больших полей	-	-	Не точный максимум и не вердикт ACIR
+P16	field	algorithm	lab	Степень простого и целые параметры	src/certificates/research/conflict/p16/parameters.rs	tests/lab/p16.rs#prime_power_window_has_exact_prices_and_full_first_axis	q до 2^40, непустое окно
+P16	levels	lemma	lab	Граница числа уровней через a=1	src/certificates/research/conflict/p16/mod.rs	tests/lab/p16.rs#prime_power_window_has_exact_prices_and_full_first_axis	Не вычисляет сами компоненты
+P16	nodes	construction	open	Явная реализация узлов и интерполянтов	-	-	Доказано существование, конструктивный поиск не реализован
+P16	price	algorithm	lab	Точные цены одного удаления на всех профилях	src/certificates/research/conflict/p16/mod.rs	tests/lab/p16.rs#odd_extension_last_deletion_and_residual_size	Не перебирает всю матрицу пар
+P16	schedule	construction	lab	Разбиение префиксов на блоки	src/certificates/research/conflict/p16/parameters.rs	tests/lab/p16.rs#odd_extension_last_deletion_and_residual_size	Не строит полевые узлы
+P17	visits	algorithm	lab	Два посещения и граф сдвигов	src/certificates/research/separator/visits.rs	src/certificates/research/separator/tests.rs#two_visits_against_full_shift_graph	Не оптимизация семейства
+RND-001	basis	lemma	theory	Постановка однозначности и политика фиксации	research_lab/RND-001/FINAL_REPORT.md	-	Определение не устанавливает корректность результата
+RND-002	basis	theorem	theory	Постоянство наблюдения на слое	research_lab/RND-002/FINAL_REPORT.md	-	Общий критерий не равен алгоритму для всех программ
+RND-002	sum	algorithm	lab	Линейные наблюдения на слоях	src/certificates/research/observe/relation.rs	tests/lab/observations.rs#all_two_bit_relations_including_partial_ones	Частный контроль на малых таблицах
+RND-003	basis	theorem	theory	Алгебраическое доказательство без перебора	research_lab/RND-003/FINAL_REPORT.md	-	Достаточные условия не дают полного синтеза
+RND-003	identity	algorithm	integrated	Повтор тождества для выхода	src/certificates/replay.rs	tests/positive.rs#create_and_verify_bound_output	Требуется привязанный сертификат
+RND-004	attachment	algorithm	integrated	Вложение сертификата без изменения статического отчёта	src/scan/mod.rs	tests/positive.rs#scan_embeds_only_replayable_positive_evidence	Один выход
+RND-004	envelope	algorithm	integrated	Извлечение и проверка положительного доказательства	src/certificates/command.rs	tests/positive.rs#schema_eight_replay_binds_the_proof_not_the_report	Схема 8, не подтверждает отчёт целиком
+RND-004	import	algorithm	integrated	Импорт квадратичных множителей	src/certificates/scan_import.rs	tests/positive.rs#scan_evidence_replays_on_both_families	Две серии, схема 4
+RND-004	series	experiment	archive	Серия сертификатов на скомпилированных цепях	research_lab/RND-004/FINAL_REPORT.md	-	Исторический протокол не равен новому запуску
+RND-005	batch	algorithm	partial	Разные режимы проверки партии	src/positive_replay/batch.rs	src/positive_replay/batch.rs#equal_order_and_scopes	Каталог, а не общий планировщик
+RND-005	series	experiment	archive	Параллельная проверка сертификатов	research_lab/RND-005/FINAL_REPORT.md	-	Зависит от задач и оборудования
+RND-006	series	experiment	archive	Пакет независимых запросов	research_lab/RND-006/FINAL_REPORT.md	-	Измерение стенда, не всей команды
+RND-007	series	experiment	archive	Цена независимого повтора	research_lab/RND-007/FINAL_REPORT.md	-	Результат для зафиксированной выборки
+RND-008	series	experiment	archive	Выбор целей и влияние повторов	research_lab/RND-008/FINAL_REPORT.md	-	Зависит от определения единицы наблюдения
+RND-009	series	experiment	archive	Сравнение вариантов границы вызова	research_lab/RND-009/FINAL_REPORT.md	-	Парный эксперимент на авторских программах
+RND-010	interpolation	counterexample	partial	Недостаточность четырёх точек для четвёртой степени	src/positive_replay/nodes.rs	src/positive_replay/node_tests.rs#quartic_needs_fifth_point	Контроль степени, не оценка времени
+RND-010	series	experiment	archive	Стоимость восстановления коэффициентов	research_lab/RND-010/FINAL_REPORT.md	-	Не переносить времена на новые реализации
+RND-011	series	experiment	archive	Сверка текста, байткода и ответов	research_lab/RND-011/FINAL_REPORT.md	-	Сравнение двух исторических выпусков
+RND-012	series	experiment	archive	Представление арифметических выражений	research_lab/RND-012/FINAL_REPORT.md	-	Равенство представлений не доказывается для всех программ
+RND-013	series	experiment	archive	Согласование данных этапов	research_lab/RND-013/FINAL_REPORT.md	-	Историческая база, не новая функция
+RND-014	composition	algorithm	partial	Порядок и полнота лемм композиции	src/positive_replay.rs	src/positive_replay/tests.rs#wrong_order_or_missing_proof	Каталожный повтор
+RND-014	series	experiment	archive	Вложенные вызовы на авторских примерах	research_lab/RND-014/FINAL_REPORT.md	-	Не общий механизм для любого графа
+RND-015	series	experiment	archive	Обратимость двух координат	research_lab/RND-015/FINAL_REPORT.md	-	Не следует только из однозначности
+RND-016	series	experiment	archive	Корпус синтаксического генератора	research_lab/RND-016/FINAL_REPORT.md	-	Генерация не подтверждает свойств цепи
+RND-017	series	experiment	archive	Этапы сборки штатных примеров	research_lab/RND-017/FINAL_REPORT.md	-	Результат конкретной версии компилятора
+RND-018	series	experiment	archive	Дедупликация по функции	research_lab/RND-018/FINAL_REPORT.md	-	Только сравнимые области определения
+RND-019	series	experiment	archive	Зависимость оценки от реализации	research_lab/RND-019/FINAL_REPORT.md	-	Частота зависит от выборки
+RND-020	replay	algorithm	integrated	Повтор заранее заданных композиций	src/positive_replay.rs	src/positive_replay/tests.rs#every_fixed_certificate	Ограничен каталогом
+RND-021	bases	construction	partial	Разделение исходных данных и ответов	src/positive_replay/packing.rs	src/positive_replay/packing_tests.rs#no_answers_in_catalog	Старая упаковка только в регрессионных тестах
+RND-022	series	experiment	archive	Повторная компиляция сгенерированных текстов	research_lab/RND-022/FINAL_REPORT.md	-	Отдельно от проверки доказательств
+RND-023	series	experiment	archive	Различие однозначности и постоянства	research_lab/RND-023/FINAL_REPORT.md	-	Данные положительной выборки
+RND-024	nodes	algorithm	integrated	Построение коэффициентов из узлов и повтор	src/positive_replay/nodes.rs	src/positive_replay/node_tests.rs#fixed_projection_and_cost	Только встроенные программы
+RND-025	parallel	optimization	integrated	Контроль неверного коэффициента при разных политиках	src/positive_replay/batch.rs	src/positive_replay/batch.rs#both_policies_reject_a_wrong_coefficient	Не подтверждает ускорение
+RND-025	series	experiment	archive	Измерение параллельной проверки	research_lab/RND-025/FINAL_REPORT.md	-	Не гарантия ускорения команды
+RND-026	word	algorithm	integrated	Проверка образов битов слов	src/positive_replay/words.rs	src/positive_replay/words.rs#small_images	Малые контрольные таблицы
+RND-027	carry	algorithm	integrated	Сохранение последнего бита	src/positive_replay/carry.rs	src/positive_replay/carry.rs#preserves_final_bit	Семейство сложений
+RND-028	argument	counterexample	integrated	Отказ при несовпадении аргумента	src/positive_replay/dag.rs	src/positive_replay/dag.rs#reject_wrong_argument	Не доказательство равенства всех вызовов
+RND-028	dag	algorithm	integrated	Проверка порядка зависимостей в общем графе	src/positive_replay/dag.rs	src/positive_replay/dag.rs#reject_forward	Фиксированный набор
+RND-029	templates	construction	integrated	Воспроизведение схем правил	src/positive_replay/dag/templates.rs	src/positive_replay/dag/templates/tests.rs#exact_replay	Граф каталога
+RND-030	triples	algorithm	integrated	Проверка вариантов троек	src/positive_replay/triples.rs	src/positive_replay/triples/tests.rs#all_candidates	Не все обратимые отображения
+RND-031	series	experiment	archive	Повторная генерация по номеру и режиму	research_lab/RND-031/FINAL_REPORT.md	-	Не все исходники Noir
+RND-032	series	experiment	archive	Сверка констант по выходным позициям	research_lab/RND-032/FINAL_REPORT.md	-	Предупреждение не заменяет проверку всех координат
+RND-033	series	experiment	archive	Пересчёт долей по разным единицам	research_lab/RND-033/FINAL_REPORT.md	-	Знаменатели нельзя смешивать
+RND-034	classes	algorithm	integrated	Разбиение по локальным функциям	src/positive_replay/dag/classes.rs	src/positive_replay/dag/classes/tests.rs#full_partition	Не равенство вызовов
+RND-035	series	experiment	archive	Проверка журналов сборки	research_lab/RND-035/FINAL_REPORT.md	-	Только изученные записи
+RND-036	series	experiment	archive	Сравнение с предупреждениями Noir	research_lab/RND-036/FINAL_REPORT.md	-	Не результат на новых версиях
+RND-037	arguments	counterexample	integrated	Разные аргументы не дают права переиспользовать значение	src/positive_replay/dag/classes.rs	src/positive_replay/dag/classes/tests.rs#distinct_arguments_do_not_reuse_a_value	В рамках графа
+RND-037	reuse	optimization	integrated	Повторное использование сохраняет пакет	src/positive_replay/dag/classes.rs	src/positive_replay/dag/classes/tests.rs#reuse_keeps_entire_packet	Не время выполнения
+RND-037	series	experiment	archive	Парное сравнение времени повторного использования	research_lab/RND-037/FINAL_REPORT.md	-	Не переносить на другой граф
+RND-038	series	experiment	archive	Учёт новых байткодов по режимам	research_lab/RND-038/FINAL_REPORT.md	-	Не число различных функций
+RND-039	series	experiment	archive	Сопоставление положительных свидетельств	research_lab/RND-039/FINAL_REPORT.md	-	Одна версия сборки
+RND-040	series	experiment	archive	Влияние вызова на пару выходов	research_lab/RND-040/FINAL_REPORT.md	-	Только исходные пары программ
+RND-041	fold	algorithm	lab	Таблицы и существенные биты	src/certificates/research/observe/composition.rs	tests/lab/observations.rs#joint_observations_follow_the_archive	Не перекомпиляция
+RND-042	kernel	algorithm	lab	Базис и пустые слои	src/certificates/research/observe/relation.rs	tests/lab/observations.rs#all_two_bit_relations_including_partial_ones	Малые поля и таблицы
+RND-043	compose	algorithm	lab	Порядок композиции с общим аргументом	src/certificates/research/observe/composition.rs	tests/lab/observations.rs#composition_respects_shared_arguments_and_order	Конечные слои
+RND-044	spectrum	algorithm	lab	Степени и размерности по бюджетам	src/certificates/research/observe/spectrum.rs	tests/lab/observations.rs#degree_certificates_match_archive_and_reject_edits	Простые поля до 127
+RND-045	power	construction	lab	Сверка полного сертификата степеней	src/certificates/research/observe/spectrum.rs	tests/lab/observations.rs#degree_certificates_match_archive_and_reject_edits	Только степенное семейство
+S01	external	construction	lab	Внешние пространства общего ядра	src/certificates/research/projection.rs	src/certificates/research/leaf/tests.rs#s01_small_joint_core_compares_actual_external_spaces	Малый пример
+S02R	prefix	algorithm	partial	Конечный контроль фильтров	src/certificates/research/grid.rs	tests/proof_lab.rs#full_cube_and_every_single_deletion	Не все треугольные базисы
+S03	rejected	counterexample	lab	Отклонённая цель как отрицательный контроль	src/certificates/research/separator/projection.rs	src/certificates/research/separator/tests.rs#es03_separates_but_rejected_target_does_not	Не использовать как доказательство
+S04	levels	lemma	lab	Символическая граница числа уровней	src/certificates/research/conflict/window.rs	src/certificates/research/conflict/tests.rs#complex_window_and_private_prices	Не перенос на полное конечное поле
+T001	criterion	algorithm	lab	Фильтрация коэффициентов с остатком по входам	src/certificates/research/portfolio/formal.rs	tests/lab/portfolio.rs#formal_budget_filter_and_free_input_residual	Малые поля
+T001	profile	algorithm	integrated	Выбор главной цены и повтор степеней	src/certificates/synthesis/optimize/mod.rs	tests/positive/chain.rs#chosen_cost_precedes_total_degree_and_replay_checks_both	Локальный минимум при фиксированных леммах
+T002	ternary	construction	lab	Конфликт совместного оптимума	src/certificates/research/portfolio/mod.rs	tests/lab/portfolio.rs#common_optima_can_fail_only_as_a_group	Троичное семейство
+T003	output	construction	lab	Канонические выходные записи	src/certificates/research/portfolio/mod.rs	tests/lab/portfolio.rs#common_optima_can_fail_only_as_a_group	Не все квадратичные системы
+T003-family	cover	algorithm	lab	Покрытие оптимумов путями	src/certificates/research/paths.rs	tests/lab/paths.rs#exact_chord_and_single_record_are_different_questions	Только заданные пути и запросы
+T004-frontier	columns	algorithm	integrated	Конечный словарь столбцов	src/certificates/synthesis/optimize/dictionary.rs	tests/positive/chain.rs#minimum_degree_support_width_and_profile_cover	Заданный предел степени
+T004-frontier	span	optimization	lab	Подсловарь по приросту ранга	src/certificates/research/dictionary.rs	tests/lab/structure.rs#dictionary_preserves_joint_budgets_not_only_individual_ones	Для заданных весов
+T004-separator	leaf	algorithm	lab	Совместимость моментов листа	src/certificates/research/separator/moments.rs	src/certificates/research/separator/tests.rs#moments_require_joint_constraints_and_count_types	Двоичная модель
+T005-budget	thresholds	algorithm	lab	Сохранение совместных порогов	src/certificates/research/dictionary.rs	tests/lab/structure.rs#dictionary_preserves_joint_budgets_not_only_individual_ones	Не произвольные будущие веса
+T005-segment	joint	algorithm	lab	Пересечение оптимумов на отрезке	src/certificates/research/paths.rs	tests/lab/paths.rs#exact_chord_and_single_record_are_different_questions	Конечный список запросов
+T006-flags	profiles	optimization	partial	Сокращение набора фильтров столбцов	src/certificates/synthesis/optimize/dictionary.rs	tests/positive/chain.rs#minimum_degree_support_width_and_profile_cover	Не все лучи и масштабы
+T007-affine	combine	algorithm	integrated	Аффинное смешивание предъявленных записей	src/weighted/affine.rs	tests/affine.rs#synthesizes_without_changing_the_individual_verdicts	Без полного символьного синтеза
+T007-affine	reject	counterexample	integrated	Отказ для неверного слагаемого	src/weighted/affine.rs	tests/affine.rs#invalid_entry_cannot_be_hidden_by_an_affine_combination	Только входной пакет
+T008-cubic	plane	algorithm	lab	Проверка плоскости кубического листа	src/certificates/research/separator/cubic.rs	src/certificates/research/separator/tests.rs#cubic_proper_plane_required_by_r5	Цена три, двоичная модель
+T008-cuts	tree	algorithm	lab	Дерево разрезов и владельцы меток	src/certificates/research/structure/cuts.rs	tests/lab/structure.rs#cut_tree_is_not_a_claim_about_arbitrary_generators	Только мономиальные метки
+T009-width	chain	construction	partial	Вершины и цена цепи	src/certificates/research/conflict/plane.rs	src/certificates/research/conflict/tests.rs#farey_costs_and_field_extrema	Не построение всех уравнений
+T010-grid	axes	algorithm	partial	Оплата до приведения по осям	src/certificates/research/conflict/rectangle.rs	src/certificates/research/conflict/tests.rs#grid_charges_unreduced_rows_and_rhs	Не построитель всего семейства
+T010-trace	conflict	algorithm	lab	Минимальный конфликт запросов	src/certificates/research/paths.rs	tests/lab/paths.rs#exact_chord_and_single_record_are_different_questions	Заданный список
+T011-field	plane	algorithm	lab	Крайние случаи плоскости	src/certificates/research/conflict/plane.rs	src/certificates/research/conflict/tests.rs#farey_costs_and_field_extrema	Две координаты
+T012-block	types	algorithm	lab	Передача при фиксированном пороге	src/certificates/research/separator/block.rs	src/certificates/research/separator/tests.rs#cubic_and_block_quantifiers	Один бюджет
+T013-essential	points	algorithm	lab	Проверка частных точек строк	src/certificates/research/conflict/rectangle.rs	src/certificates/research/conflict/tests.rs#rectangle_joint_profiles_and_private_points	Малые сетки
+T014-chord	chord	algorithm	lab	Строгий выход над хордой	src/certificates/research/paths.rs	tests/lab/paths.rs#exact_chord_and_single_record_are_different_questions	Не равен отсутствию общей записи
+T015-reduced	kernel	algorithm	lab	Размерность ядра и совместная цена	src/certificates/research/conflict/transfer.rs	src/certificates/research/conflict/tests.rs#transfer_kernel_and_joint_price	Заданные границы сеток
+T016-profiles	losses	algorithm	lab	Потери по профилям	src/certificates/research/separator/block.rs	src/certificates/research/separator/tests.rs#fixed_palette_and_profile_losses	Заданная палитра
+T016-single	one	algorithm	partial	Совместимость одной строки	src/certificates/research/conflict/cube.rs	src/certificates/research/conflict/tests.rs#boolean_user_data_change_the_answer	Булевы данные, не общая классификация
+T017-layer	layer	construction	lab	Слой и все одиночные удаления	src/certificates/research/conflict/cube.rs	src/certificates/research/conflict/tests.rs#boolean_families_are_actual_conflicts	Нижняя оценка, не общий максимум
+T017-pebble	paths	algorithm	partial	Покрытие заданной системы путей	src/certificates/research/paths.rs	tests/lab/paths.rs#exact_chord_and_single_record_are_different_questions	Не синтез исходных строк
+T018-palette	palette	algorithm	lab	Пустая палитра и условие непустоты	src/certificates/research/separator/moments.rs	src/certificates/research/separator/tests.rs#empty_palette_relaxes_each_fiber_only_for_nonempty_cores	Локальный контроль
+T018-trace	layer	construction	partial	Контроль длины на шести битах	src/certificates/research/conflict/cube.rs	src/certificates/research/conflict/tests.rs#boolean_families_are_actual_conflicts	Не глобальный верх
+T019-fibers	binary	algorithm	partial	Частная антицепь на слоях	src/certificates/research/conflict/cube.rs	src/certificates/research/conflict/tests.rs#boolean_families_are_actual_conflicts	Только характеристика два
+T019-spine	tent	lemma	lab	Обращение оценки ширины	src/certificates/research/structure/mod.rs	tests/lab/structure.rs#tent_inverts_the_separator_bound_strictly	Только модель шатра
+T020-transfer	orbits	algorithm	partial	Орбиты с фиксированными метками	src/certificates/research/conflict/orbits.rs	tests/lab/structure.rs#burnside_preserves_translations_and_both_label_sets	Не полный отсев
+T021-dual	dual	construction	lab	Двойственное свидетельство отказа	src/certificates/research/separator/moments.rs	src/certificates/research/separator/tests.rs#moments_require_joint_constraints_and_count_types	Двоичная палитра
+T021-shadow	reflection	algorithm	lab	Тени отражённого покрытия	src/certificates/research/conflict/cube.rs	src/certificates/research/conflict/tests.rs#reflected_graph_has_the_predicted_rank_increments	До семи битов
+T022-relay	threshold	algorithm	lab	Порог при заданном наклоне	src/certificates/research/structure/mod.rs	tests/lab/structure.rs#tent_inverts_the_separator_bound_strictly	Не синтез семейства
+T022-width	pair	algorithm	partial	Парный режим для удалений	src/certificates/research/conflict/cube.rs	src/certificates/research/conflict/tests.rs#boolean_families_are_actual_conflicts	Контроль конкретного слоя
+T023-repeat	projection	algorithm	partial	Сравнение конечных пространств	src/certificates/research/separator/projection.rs	src/certificates/research/separator/tests.rs#es03_separates_but_rejected_target_does_not	Не общий закон повторений
+T024-blocks	exclusion	theorem	open	Повтор глобального исключения	-	-	Локальный подсчёт не закрывает доказательство
+T024-blocks	orbit	algorithm	partial	Подсчёт орбит	src/certificates/research/conflict/orbits.rs	tests/lab/structure.rs#burnside_preserves_translations_and_both_label_sets	Не повтор полного исключения
+T024-gap	block	algorithm	lab	Минимальный уровень блока	src/certificates/research/structure/block.rs	tests/lab/structure.rs#local_literals_charge_before_reduction	Булев куб, малые простые
+T025-eleven	maximum	theorem	open	Точный максимум на шести битах	-	-	Не следует из фильтра
+T025-eleven	signatures	algorithm	partial	Фильтр необходимых условий	src/certificates/research/conflict/signatures.rs	tests/lab/structure.rs#dual_signature_screen_matches_direct_enumeration	Не достаточность
+T026-peak	peak	algorithm	partial	Проверка принадлежности внешней проекции	src/certificates/research/separator/projection.rs	src/certificates/research/separator/tests.rs#es03_separates_but_rejected_target_does_not	Малый фиксированный бюджет
+W+	copies	construction	lab	Циклические записи и покрытие	src/certificates/research/portfolio/mod.rs	tests/lab/portfolio.rs#common_optima_can_fail_only_as_a_group	Фиксированная модель

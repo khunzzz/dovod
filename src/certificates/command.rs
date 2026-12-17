@@ -1,6 +1,7 @@
 use super::{Proof, SCHEMA, replay, scan_import, statement::Problem, synthesis};
 use crate::{
     cli::CliFixedMode,
+    report::POSITIVE_SCHEMA_VERSION,
     weighted::{MAX_BYTES, schema::Profile},
 };
 use clap::{Args, Subcommand};
@@ -41,6 +42,9 @@ enum Action {
         claim: Claim,
         /// Bound certificate file, or - for stdin.
         certificate: PathBuf,
+        /// Extract only positive_proof from schema 8. Report metadata is not certified.
+        #[arg(long)]
+        from_scan: bool,
         /// Emit an unbound proof-check v2 bundle instead of a receipt (single step only).
         #[arg(long)]
         bundle: bool,
@@ -170,6 +174,36 @@ pub(crate) fn scan_proof(args: &crate::cli::ScanArgs, witness: u32) -> Result<(V
     Ok((bytes, create(&problem, None)?))
 }
 
+fn read_proof(path: &Path, from_scan: bool) -> Result<Proof> {
+    if !from_scan {
+        return serde_json::from_slice(&read(path, MAX_BYTES, true)?)
+            .wrap_err("invalid certificate JSON");
+    }
+    // Deserialize directly: duplicates of either field (or nested proof keys)
+    // must not be silently overwritten by a generic JSON value parser.
+    #[derive(serde::Deserialize)]
+    struct Envelope {
+        schema_version: u32,
+        positive_proof: Proof,
+    }
+    let bytes = read(path, 4 * MAX_BYTES, true)?;
+    // Serde also accepts a positional array for a derived struct.
+    ensure!(
+        bytes.trim_ascii_start().starts_with(b"{"),
+        "invalid scan evidence: expected a JSON object"
+    );
+    let report: Envelope = serde_json::from_slice(&bytes).wrap_err("invalid scan evidence")?;
+    ensure!(
+        report.schema_version == POSITIVE_SCHEMA_VERSION,
+        "expected scan schema {POSITIVE_SCHEMA_VERSION}"
+    );
+    ensure!(
+        serde_json::to_vec(&report.positive_proof)?.len() <= MAX_BYTES,
+        "certificate exceeds input limit"
+    );
+    Ok(report.positive_proof)
+}
+
 pub(crate) fn run(args: ProofArgs) -> Result<()> {
     let output = match args.command {
         Action::Optimize { claim, cost_index } => {
@@ -184,9 +218,9 @@ pub(crate) fn run(args: ProofArgs) -> Result<()> {
             claim,
             certificate,
             bundle,
+            from_scan,
         } => {
-            let proof: Proof = serde_json::from_slice(&read(&certificate, MAX_BYTES, true)?)
-                .wrap_err("invalid certificate JSON")?;
+            let proof = read_proof(&certificate, from_scan)?;
             let problem = load(claim, Some(&proof))?;
             let receipt = replay::verify(&problem, &proof)?;
             if bundle {
