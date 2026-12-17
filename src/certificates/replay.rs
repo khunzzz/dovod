@@ -12,7 +12,7 @@ pub(super) struct Receipt<'a> {
     status: &'static str,
     scope: &'static str,
     statement: &'a Statement,
-    costs: Vec<Vec<u64>>,
+    pub(super) costs: Vec<Vec<u64>>,
 }
 
 impl Problem {

@@ -27,6 +27,14 @@ enum Action {
         #[arg(long, conflicts_with_all = ["via", "compose"])]
         from_scan: Option<PathBuf>,
     },
+    /// Exact local minimum: selected cost, total degree, row count, pathwidth.
+    Optimize {
+        #[command(flatten)]
+        claim: Claim,
+        /// 0 = total degree; 1.. = index of an additional cost profile.
+        #[arg(long, default_value_t = 0)]
+        cost_index: usize,
+    },
     /// Rebuild the statement and check every identity. Does not run search.
     Verify {
         #[command(flatten)]
@@ -91,16 +99,20 @@ pub(super) fn read(path: &Path, limit: usize, stdin: bool) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
-fn load(mut claim: Claim, supplied: Option<&Proof>) -> Result<Problem> {
+fn load(claim: Claim, supplied: Option<&Proof>) -> Result<Problem> {
     let bytes = read(&claim.artifact, 8 * MAX_BYTES, false)?;
-    let program = super::statement::decode(&bytes, claim.program)?;
+    bind(&bytes, claim, supplied)
+}
+
+fn bind(bytes: &[u8], mut claim: Claim, supplied: Option<&Proof>) -> Result<Problem> {
+    let program = super::statement::decode(bytes, claim.program)?;
     if claim.compose {
         // Only the lemma order is a hint. The verifier validates the layout
         // and every dependency; it never needs to run the producer's search.
         claim.via = match supplied {
             Some(proof) => proof.statement.via.clone(),
             None => {
-                let flat = Problem::bind(&bytes, &program, &claim)?;
+                let flat = Problem::bind(bytes, &program, &claim)?;
                 let order = synthesis::composition::order(&flat);
                 if order.is_empty() {
                     return Ok(flat);
@@ -109,30 +121,64 @@ fn load(mut claim: Claim, supplied: Option<&Proof>) -> Result<Problem> {
             }
         };
     }
-    Problem::bind(&bytes, &program, &claim)
+    Problem::bind(bytes, &program, &claim)
+}
+
+fn create(problem: &Problem, from_scan: Option<PathBuf>) -> Result<Proof> {
+    let steps = if let Some(path) = from_scan {
+        vec![scan_import::convert(
+            problem,
+            &read(&path, 4 * MAX_BYTES, true)?,
+        )?]
+    } else {
+        synthesis::prove(problem)?
+    };
+    let proof = Proof {
+        schema: SCHEMA.into(),
+        statement: problem.statement.clone(),
+        steps,
+    };
+    let json = serde_json::to_string(&proof)?;
+    ensure!(json.len() < MAX_BYTES, "certificate exceeds output limit");
+    replay::verify(problem, &proof)?;
+    Ok(proof)
+}
+
+pub(crate) fn scan_proof(args: &crate::cli::ScanArgs, witness: u32) -> Result<(Vec<u8>, Proof)> {
+    use crate::cli::{CliOutputFormat, CliTargetMode};
+    ensure!(
+        matches!(args.format, CliOutputFormat::Json),
+        "positive proof requires --format json"
+    );
+    ensure!(
+        matches!(args.targets, CliTargetMode::All | CliTargetMode::Returns),
+        "positive proof requires return targets"
+    );
+    let claim = Claim {
+        artifact: args.artifact.clone(),
+        program: args.proof_program.unwrap_or_default(),
+        circuit: args.proof_circuit.unwrap_or_default(),
+        fixed: args.fixed,
+        witness,
+        via: Vec::new(),
+        compose: true,
+        degree: args.proof_degree.unwrap_or(2),
+        profile: Vec::new(),
+    };
+    let bytes = read(&claim.artifact, 8 * MAX_BYTES, false)?;
+    let problem = bind(&bytes, claim, None)?;
+    Ok((bytes, create(&problem, None)?))
 }
 
 pub(crate) fn run(args: ProofArgs) -> Result<()> {
     let output = match args.command {
+        Action::Optimize { claim, cost_index } => {
+            let problem = load(claim, None)?;
+            synthesis::optimize::run(&problem, cost_index)?
+        }
         Action::Create { claim, from_scan } => {
             let problem = load(claim, None)?;
-            let steps = if let Some(path) = from_scan {
-                vec![scan_import::convert(
-                    &problem,
-                    &read(&path, 4 * MAX_BYTES, true)?,
-                )?]
-            } else {
-                synthesis::prove(&problem)?
-            };
-            let proof = Proof {
-                schema: SCHEMA.into(),
-                statement: problem.statement.clone(),
-                steps,
-            };
-            let json = serde_json::to_string(&proof)?;
-            ensure!(json.len() < MAX_BYTES, "certificate exceeds output limit");
-            replay::verify(&problem, &proof)?;
-            json
+            serde_json::to_string(&create(&problem, from_scan)?)?
         }
         Action::Verify {
             claim,

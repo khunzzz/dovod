@@ -197,6 +197,19 @@ pub(crate) struct ScanArgs {
     #[arg(long)]
     pub(crate) no_solve: bool,
 
+    /// Attach a checked positive ACIR certificate for one return witness (JSON 8).
+    #[arg(long, value_name="WITNESS", conflicts_with_all=["quadratic_proof","replay_composition","word_proof","carry_proof"],requires_all=["no_solve","no_refine"])]
+    pub(crate) positive_proof: Option<u32>,
+    /// Select the program for --positive-proof (default 0).
+    #[arg(long, requires = "positive_proof")]
+    pub(crate) proof_program: Option<usize>,
+    /// Select the circuit for --positive-proof (default 0).
+    #[arg(long, requires = "positive_proof")]
+    pub(crate) proof_circuit: Option<usize>,
+    /// Maximum local total degree (default 2).
+    #[arg(long, requires="positive_proof",value_parser=clap::value_parser!(u8).range(1..=4))]
+    pub(crate) proof_degree: Option<u8>,
+
     /// Try a bounded degree-two identity proof for small arithmetic outputs.
     /// Opt-in: JSON schema 4 adds quadratic_proof evidence.
     #[arg(long)]

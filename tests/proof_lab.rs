@@ -29,6 +29,42 @@ fn report(out: Output) -> Value {
     );
     serde_json::from_slice(&out.stdout).unwrap()
 }
+#[path = "lab/observations.rs"]
+mod observations;
+#[path = "lab/paths.rs"]
+mod paths;
+#[path = "lab/structure.rs"]
+mod structure;
+#[test]
+fn research_examples_execute_through_cli() {
+    for (mode, files) in [
+        ("separator", "block cost cubic es03 moments visits"),
+        (
+            "conflict",
+            "chain cube plane rectangle shadow six transfer width window",
+        ),
+    ] {
+        for name in files.split_whitespace() {
+            let path = format!("examples/certificates/{mode}/{name}.json");
+            let out = report(lab(&[mode, &path], &Value::Null));
+            assert!(out.is_object());
+            match name {
+                "es03" => assert_eq!(out["dimensions"], json!({"core":38,"long":40,"peak":41})),
+                "visits" => assert_eq!(out["matches"], true),
+                "window" => assert_eq!(out["n"], 51),
+                "six" => {
+                    assert_eq!(out["minimal_conflict"], true);
+                    assert_eq!(out["weights"].as_array().unwrap().len(), 10);
+                }
+                _ => (),
+            }
+        }
+        let bad = lab(&[mode, "-"], &json!({"mode":"invalid","kind":"invalid"}));
+        assert!(!bad.status.success() && bad.stdout.is_empty());
+    }
+}
+#[path = "lab/portfolio.rs"]
+mod portfolio;
 fn binary() -> Value {
     json!({"prime":2,"goal":[[1,[1,1,1]]],"generator":[[1,[0,0,0]],[1,[1,0,0]],[1,[0,1,0]],[1,[0,0,1]],[1,[1,1,0]],[1,[1,0,1]],[1,[0,1,1]]],"weights":[[2,1,1],[1,2,1],[1,1,2]]})
 }

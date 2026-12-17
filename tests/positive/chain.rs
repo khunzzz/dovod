@@ -59,6 +59,76 @@ fn cube() -> Value {
     json!({"bytecode":STANDARD.encode(Program::serialize_program(&p))})
 }
 #[test]
+fn chosen_cost_precedes_total_degree_and_replay_checks_both() {
+    let (x, b, y) = (Witness(1), Witness(2), Witness(3));
+    let mut linear = Expression::default();
+    linear.push_addition_term(F::one(), y);
+    linear.push_addition_term(-F::one(), x);
+    let mut square = Expression::default();
+    square.push_addition_term(F::one(), y);
+    square.push_multiplication_term(-F::one(), b, b);
+    let circuit = Circuit {
+        private_parameters: [x, b].into(),
+        return_values: PublicInputs([y].into()),
+        opcodes: vec![Opcode::AssertZero(linear), Opcode::AssertZero(square)],
+        ..Default::default()
+    };
+    let program = Program {
+        functions: vec![circuit],
+        unconstrained_functions: vec![],
+    };
+    let file =
+        Input::new(json!({"bytecode":STANDARD.encode(Program::serialize_program(&program))}));
+    let opts = ["--profile", "10:10,1,1"];
+    let call = ["proof", "optimize", file.path(), "--witness", "3"];
+    for (index, opcode, costs) in [("0", 0, json!([[1, 10]])), ("1", 1, json!([[2, 2]]))] {
+        let out = ok(invoke(
+            &[&call[..], &opts, &["--cost-index", index]].concat(),
+            &[],
+        ));
+        assert_eq!(out["steps"][0]["opcodes"], json!([opcode]));
+        assert_eq!(
+            ok(verify(file.path(), &out["proof"], &opts))["costs"],
+            costs
+        );
+    }
+    reject(
+        invoke(&[&call[..], &["--cost-index", "1"]].concat(), &[]),
+        "valid cost index",
+    );
+}
+
+#[test]
+fn minimum_degree_support_width_and_profile_cover() {
+    let input = Input::new(cube());
+    let opts = [
+        "--degree",
+        "4",
+        "--profile",
+        "3:1,1,1",
+        "--profile",
+        "6:2,2,2",
+        "--profile",
+        "40:1,1,1",
+    ];
+    let call = ["proof", "optimize", input.path(), "--witness", "3"];
+    let result = ok(invoke(&[&call[..], &opts].concat(), &[]));
+    assert_eq!(result["active_profiles"], json!([1]));
+    assert_eq!(result["steps"][0]["opcodes"], json!([0, 2]));
+    assert_eq!(result["steps"][0]["pathwidth"], 2);
+    assert_eq!(result["steps"][0]["degree"], 3);
+    assert_eq!(
+        ok(verify(input.path(), &result["proof"], &opts))["costs"],
+        json!([[3, 3, 6, 3]])
+    );
+    let via = ok(invoke(&[&call[..], &["--via", "4"]].concat(), &[]));
+    assert_eq!(via["steps"][0]["opcodes"], json!([2]));
+    assert_eq!(via["steps"][0]["pathwidth"], 1);
+    assert_eq!(via["steps"][1]["opcodes"], json!([0]));
+    reject(invoke(&call, &[]), "no certificate");
+}
+
+#[test]
 fn cubic_and_composed_quadratic_proofs_agree() {
     let input = Input::new(cube());
     let f = input.path();

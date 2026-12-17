@@ -9,7 +9,49 @@ mod chain;
 #[path = "positive/fixtures.rs"]
 mod fixtures;
 const A: &str = "experiments/positive_quadratic/results/inputs/A_1.json";
+
 const B: &str = "experiments/positive_quadratic/results/inputs/B_1.json";
+
+#[test]
+fn scan_embeds_only_replayable_positive_evidence() {
+    let file = "examples/certificates/cubic.json";
+    let scan = [
+        "scan",
+        file,
+        "--no-solve",
+        "--no-refine",
+        "--format",
+        "json",
+    ];
+    let baseline = ok(invoke(&scan, &[]));
+    let args = [&scan[..], &["--positive-proof", "2"]].concat();
+    let mut report = ok(invoke(&args, &[]));
+    assert_eq!(report["schema_version"], 8);
+    let proof = report
+        .as_object_mut()
+        .unwrap()
+        .remove("positive_proof")
+        .unwrap();
+    assert_eq!(proof["statement"]["via"], json!([3]));
+    report["schema_version"] = json!(3);
+    assert_eq!(report, baseline);
+    let verify = ["proof", "verify", file, "-", "--witness", "2", "--compose"];
+    let receipt = ok(invoke(&verify, &serde_json::to_vec(&proof).unwrap()));
+    assert_eq!(receipt["costs"], json!([[2], [2]]));
+    reject(
+        invoke(&[&scan[..], &["--positive-proof", "3"]].concat(), &[]),
+        "return witness",
+    );
+    reject(
+        invoke(&[args.as_slice(), &["--quadratic-proof"]].concat(), &[]),
+        "cannot be used",
+    );
+    reject(
+        invoke(&[args.as_slice(), &["--proof-circuit", "8"]].concat(), &[]),
+        "circuit index",
+    );
+}
+
 fn invoke(args: &[&str], input: &[u8]) -> Output {
     let mut child = Command::new(env!("CARGO_BIN_EXE_dovod"))
         .args(args)

@@ -2,6 +2,7 @@
 //! No field equations or reductions modulo a Boolean grid are implicit.
 mod basis;
 pub(in crate::certificates) mod composition;
+pub(super) mod optimize;
 mod profiles;
 
 use super::{

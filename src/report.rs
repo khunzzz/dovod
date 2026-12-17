@@ -14,6 +14,7 @@ pub(crate) const QUADRATIC_SCHEMA_VERSION: u32 = 4;
 pub(crate) const REPLAY_SCHEMA_VERSION: u32 = 5;
 pub(crate) const WORD_SCHEMA_VERSION: u32 = 6;
 pub(crate) const CARRY_SCHEMA_VERSION: u32 = 7;
+pub(crate) const POSITIVE_SCHEMA_VERSION: u32 = 8;
 
 #[derive(Debug, Serialize)]
 pub(crate) struct ScanReport {
@@ -39,6 +40,8 @@ pub(crate) struct ScanReport {
     pub(crate) word_proof: Option<crate::positive_replay::words::WordProof>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) carry_proof: Option<crate::positive_replay::carry::Proof>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) positive_proof: Option<crate::certificates::Proof>,
 }
 
 /// Target counts across the whole scan. Without this every consumer has to

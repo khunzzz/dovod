@@ -69,8 +69,11 @@ enum Artifact {
 }
 
 pub(crate) fn load_programs(path: &Path) -> Result<LoadedArtifact> {
-    let (artifact, noir_version) = read_artifact(path)
-        .wrap_err_with(|| format!("failed to read Noir artifact {}", path.display()))?;
+    read_artifact(path).wrap_err_with(|| format!("failed to read Noir artifact {}", path.display()))
+}
+
+pub(crate) fn load_bytes(path: &Path, json: &[u8]) -> Result<LoadedArtifact> {
+    let (artifact, noir_version) = parse_artifact(json)?;
 
     let programs = match artifact {
         Artifact::Program(program) => {
@@ -144,7 +147,7 @@ fn parse_debug_data(
     }
 }
 
-fn read_artifact(path: &Path) -> Result<(Artifact, Option<String>)> {
+fn read_artifact(path: &Path) -> Result<LoadedArtifact> {
     // `with_extension` would rewrite the last dot-segment, so `case_v1.2`
     // would silently read `case_v1.json`. Only append when the file is missing.
     let file = if path.exists() {
@@ -156,15 +159,19 @@ fn read_artifact(path: &Path) -> Result<(Artifact, Option<String>)> {
     };
     let json = std::fs::read(&file)
         .wrap_err_with(|| format!("failed to read artifact file {}", file.display()))?;
-    let metadata = serde_json::from_slice::<ArtifactMetadata>(&json).ok();
+    load_bytes(path, &json)
+}
+
+fn parse_artifact(json: &[u8]) -> Result<(Artifact, Option<String>)> {
+    let metadata = serde_json::from_slice::<ArtifactMetadata>(json).ok();
     let noir_version = metadata
         .as_ref()
         .and_then(|metadata| metadata.noir_version.clone());
 
-    serde_json::from_slice::<ProgramArtifact>(&json)
+    serde_json::from_slice::<ProgramArtifact>(json)
         .map(Artifact::Program)
         .or_else(|program_error| {
-            serde_json::from_slice::<ContractArtifact>(&json)
+            serde_json::from_slice::<ContractArtifact>(json)
                 .map(Artifact::Contract)
                 .map_err(|contract_error| {
                     let noir_version =

@@ -57,6 +57,11 @@ f=examples/certificates/cubic.json
 Профили, импорт из `scan`, ограничения и [пример с двумя локальными тождествами](examples/certificates/README.md).
 [Устройство проверяющего и конечные математические модели](docs/POSITIVE_CERTIFICATES.md).
 
+Для одновременного статического отчёта и проверяемого сертификата используйте
+`scan --no-solve --no-refine --format json --positive-proof 2 examples/certificates/cubic.json`.
+Команда `proof optimize` минимизирует стоимость шага по указанному профилю.
+[Примеры, критерии оптимальности и границы переноса исследований](docs/RESEARCH_PORT.md).
+
 ## Проверить готовое полиномиальное доказательство
 
 ```bash
