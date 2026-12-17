@@ -1,7 +1,0 @@
-group,rows,avg_constraints,max_constraints,report_avg_ms,pdf_avg_ms,max_ms
-medium_1,12,187,291,109.9,110,199
-medium_2,12,188,292,84.6,85,145
-large_1,6,387,387,225.8,226,267
-large_2,6,388,388,164.7,165,210
-stress_1,2,2051,2051,725.5,726,746
-stress_2,2,2052,2052,608.0,608,689

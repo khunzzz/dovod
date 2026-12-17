@@ -1,8 +1,0 @@
-{
-  "proof-batch --jobs 1": "b24edb1450de1831fe252d62c5ee527c99faf4a487329438369196a9ba8d6ce5",
-  "proof-batch --jobs 2": "b24edb1450de1831fe252d62c5ee527c99faf4a487329438369196a9ba8d6ce5",
-  "proof-dag --jobs 1": "59c205bd18d33c18205c2dcf4cdea60fc6c34ba6f2593b6a3748502ccad06413",
-  "proof-dag --jobs 2": "59c205bd18d33c18205c2dcf4cdea60fc6c34ba6f2593b6a3748502ccad06413",
-  "proof-dag --templates --jobs 1": "75415cb4d0dae688076f4b6d18b2040e6f75cfb5c7c7f8700366a2598aefb74a",
-  "proof-dag --templates --jobs 2": "75415cb4d0dae688076f4b6d18b2040e6f75cfb5c7c7f8700366a2598aefb74a"
-}

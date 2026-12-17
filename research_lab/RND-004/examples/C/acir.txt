@@ -1,9 +1,0 @@
-Compiled ACIR for main:
-func 0
-private parameters: []
-public parameters: [w0]
-return values: [w1]
-ASSERT w2 = w0*w0
-ASSERT w0 = w2*w2
-ASSERT w3 = 56*w0*w0 + 140*w0 + 58
-ASSERT w1 = w0*w3 + 2

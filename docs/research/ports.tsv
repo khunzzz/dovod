@@ -21,58 +21,58 @@ P16	nodes	construction	open	Явная реализация узлов и инт
 P16	price	algorithm	lab	Точные цены одного удаления на всех профилях	src/certificates/research/conflict/p16/mod.rs	tests/lab/p16.rs#odd_extension_last_deletion_and_residual_size	Не перебирает всю матрицу пар
 P16	schedule	construction	lab	Разбиение префиксов на блоки	src/certificates/research/conflict/p16/parameters.rs	tests/lab/p16.rs#odd_extension_last_deletion_and_residual_size	Не строит полевые узлы
 P17	visits	algorithm	lab	Два посещения и граф сдвигов	src/certificates/research/separator/visits.rs	src/certificates/research/separator/tests.rs#two_visits_against_full_shift_graph	Не оптимизация семейства
-RND-001	basis	lemma	theory	Постановка однозначности и политика фиксации	research_lab/RND-001/FINAL_REPORT.md	-	Определение не устанавливает корректность результата
-RND-002	basis	theorem	theory	Постоянство наблюдения на слое	research_lab/RND-002/FINAL_REPORT.md	-	Общий критерий не равен алгоритму для всех программ
+RND-001	basis	lemma	theory	Постановка однозначности и политика фиксации	research_lab/RND.md	-	Определение не устанавливает корректность результата
+RND-002	basis	theorem	theory	Постоянство наблюдения на слое	research_lab/RND.md	-	Общий критерий не равен алгоритму для всех программ
 RND-002	sum	algorithm	lab	Линейные наблюдения на слоях	src/certificates/research/observe/relation.rs	tests/lab/observations.rs#all_two_bit_relations_including_partial_ones	Частный контроль на малых таблицах
-RND-003	basis	theorem	theory	Алгебраическое доказательство без перебора	research_lab/RND-003/FINAL_REPORT.md	-	Достаточные условия не дают полного синтеза
+RND-003	basis	theorem	theory	Алгебраическое доказательство без перебора	research_lab/RND.md	-	Достаточные условия не дают полного синтеза
 RND-003	identity	algorithm	integrated	Повтор тождества для выхода	src/certificates/replay.rs	tests/positive.rs#create_and_verify_bound_output	Требуется привязанный сертификат
 RND-004	attachment	algorithm	integrated	Вложение сертификата без изменения статического отчёта	src/scan/mod.rs	tests/positive.rs#scan_embeds_only_replayable_positive_evidence	Один выход
 RND-004	envelope	algorithm	integrated	Извлечение и проверка положительного доказательства	src/certificates/command.rs	tests/positive.rs#schema_eight_replay_binds_the_proof_not_the_report	Схема 8, не подтверждает отчёт целиком
 RND-004	import	algorithm	integrated	Импорт квадратичных множителей	src/certificates/scan_import.rs	tests/positive.rs#scan_evidence_replays_on_both_families	Две серии, схема 4
-RND-004	series	experiment	archive	Серия сертификатов на скомпилированных цепях	research_lab/RND-004/FINAL_REPORT.md	-	Исторический протокол не равен новому запуску
+RND-004	series	experiment	archive	Серия сертификатов на скомпилированных цепях	research_lab/RND.md	-	Исторический протокол не равен новому запуску
 RND-005	batch	algorithm	partial	Разные режимы проверки партии	src/positive_replay/batch.rs	src/positive_replay/batch.rs#equal_order_and_scopes	Каталог, а не общий планировщик
-RND-005	series	experiment	archive	Параллельная проверка сертификатов	research_lab/RND-005/FINAL_REPORT.md	-	Зависит от задач и оборудования
-RND-006	series	experiment	archive	Пакет независимых запросов	research_lab/RND-006/FINAL_REPORT.md	-	Измерение стенда, не всей команды
-RND-007	series	experiment	archive	Цена независимого повтора	research_lab/RND-007/FINAL_REPORT.md	-	Результат для зафиксированной выборки
-RND-008	series	experiment	archive	Выбор целей и влияние повторов	research_lab/RND-008/FINAL_REPORT.md	-	Зависит от определения единицы наблюдения
-RND-009	series	experiment	archive	Сравнение вариантов границы вызова	research_lab/RND-009/FINAL_REPORT.md	-	Парный эксперимент на авторских программах
+RND-005	series	experiment	archive	Параллельная проверка сертификатов	research_lab/RND.md	-	Зависит от задач и оборудования
+RND-006	series	experiment	archive	Пакет независимых запросов	research_lab/RND.md	-	Измерение стенда, не всей команды
+RND-007	series	experiment	archive	Цена независимого повтора	research_lab/RND.md	-	Результат для зафиксированной выборки
+RND-008	series	experiment	archive	Выбор целей и влияние повторов	research_lab/RND.md	-	Зависит от определения единицы наблюдения
+RND-009	series	experiment	archive	Сравнение вариантов границы вызова	research_lab/RND.md	-	Парный эксперимент на авторских программах
 RND-010	interpolation	counterexample	partial	Недостаточность четырёх точек для четвёртой степени	src/positive_replay/nodes.rs	src/positive_replay/node_tests.rs#quartic_needs_fifth_point	Контроль степени, не оценка времени
-RND-010	series	experiment	archive	Стоимость восстановления коэффициентов	research_lab/RND-010/FINAL_REPORT.md	-	Не переносить времена на новые реализации
-RND-011	series	experiment	archive	Сверка текста, байткода и ответов	research_lab/RND-011/FINAL_REPORT.md	-	Сравнение двух исторических выпусков
-RND-012	series	experiment	archive	Представление арифметических выражений	research_lab/RND-012/FINAL_REPORT.md	-	Равенство представлений не доказывается для всех программ
-RND-013	series	experiment	archive	Согласование данных этапов	research_lab/RND-013/FINAL_REPORT.md	-	Историческая база, не новая функция
+RND-010	series	experiment	archive	Стоимость восстановления коэффициентов	research_lab/RND.md	-	Не переносить времена на новые реализации
+RND-011	series	experiment	archive	Сверка текста, байткода и ответов	research_lab/RND.md	-	Сравнение двух исторических выпусков
+RND-012	series	experiment	archive	Представление арифметических выражений	research_lab/RND.md	-	Равенство представлений не доказывается для всех программ
+RND-013	series	experiment	archive	Согласование данных этапов	research_lab/RND.md	-	Историческая база, не новая функция
 RND-014	composition	algorithm	partial	Порядок и полнота лемм композиции	src/positive_replay.rs	src/positive_replay/tests.rs#wrong_order_or_missing_proof	Каталожный повтор
-RND-014	series	experiment	archive	Вложенные вызовы на авторских примерах	research_lab/RND-014/FINAL_REPORT.md	-	Не общий механизм для любого графа
-RND-015	series	experiment	archive	Обратимость двух координат	research_lab/RND-015/FINAL_REPORT.md	-	Не следует только из однозначности
-RND-016	series	experiment	archive	Корпус синтаксического генератора	research_lab/RND-016/FINAL_REPORT.md	-	Генерация не подтверждает свойств цепи
-RND-017	series	experiment	archive	Этапы сборки штатных примеров	research_lab/RND-017/FINAL_REPORT.md	-	Результат конкретной версии компилятора
-RND-018	series	experiment	archive	Дедупликация по функции	research_lab/RND-018/FINAL_REPORT.md	-	Только сравнимые области определения
-RND-019	series	experiment	archive	Зависимость оценки от реализации	research_lab/RND-019/FINAL_REPORT.md	-	Частота зависит от выборки
+RND-014	series	experiment	archive	Вложенные вызовы на авторских примерах	research_lab/RND.md	-	Не общий механизм для любого графа
+RND-015	series	experiment	archive	Обратимость двух координат	research_lab/RND.md	-	Не следует только из однозначности
+RND-016	series	experiment	archive	Корпус синтаксического генератора	research_lab/RND.md	-	Генерация не подтверждает свойств цепи
+RND-017	series	experiment	archive	Этапы сборки штатных примеров	research_lab/RND.md	-	Результат конкретной версии компилятора
+RND-018	series	experiment	archive	Дедупликация по функции	research_lab/RND.md	-	Только сравнимые области определения
+RND-019	series	experiment	archive	Зависимость оценки от реализации	research_lab/RND.md	-	Частота зависит от выборки
 RND-020	replay	algorithm	integrated	Повтор заранее заданных композиций	src/positive_replay.rs	src/positive_replay/tests.rs#every_fixed_certificate	Ограничен каталогом
 RND-021	bases	construction	partial	Разделение исходных данных и ответов	src/positive_replay/packing.rs	src/positive_replay/packing_tests.rs#no_answers_in_catalog	Старая упаковка только в регрессионных тестах
-RND-022	series	experiment	archive	Повторная компиляция сгенерированных текстов	research_lab/RND-022/FINAL_REPORT.md	-	Отдельно от проверки доказательств
-RND-023	series	experiment	archive	Различие однозначности и постоянства	research_lab/RND-023/FINAL_REPORT.md	-	Данные положительной выборки
+RND-022	series	experiment	archive	Повторная компиляция сгенерированных текстов	research_lab/RND.md	-	Отдельно от проверки доказательств
+RND-023	series	experiment	archive	Различие однозначности и постоянства	research_lab/RND.md	-	Данные положительной выборки
 RND-024	nodes	algorithm	integrated	Построение коэффициентов из узлов и повтор	src/positive_replay/nodes.rs	src/positive_replay/node_tests.rs#fixed_projection_and_cost	Только встроенные программы
 RND-025	parallel	optimization	integrated	Контроль неверного коэффициента при разных политиках	src/positive_replay/batch.rs	src/positive_replay/batch.rs#both_policies_reject_a_wrong_coefficient	Не подтверждает ускорение
-RND-025	series	experiment	archive	Измерение параллельной проверки	research_lab/RND-025/FINAL_REPORT.md	-	Не гарантия ускорения команды
+RND-025	series	experiment	archive	Измерение параллельной проверки	research_lab/RND.md	-	Не гарантия ускорения команды
 RND-026	word	algorithm	integrated	Проверка образов битов слов	src/positive_replay/words.rs	src/positive_replay/words.rs#small_images	Малые контрольные таблицы
 RND-027	carry	algorithm	integrated	Сохранение последнего бита	src/positive_replay/carry.rs	src/positive_replay/carry.rs#preserves_final_bit	Семейство сложений
 RND-028	argument	counterexample	integrated	Отказ при несовпадении аргумента	src/positive_replay/dag.rs	src/positive_replay/dag.rs#reject_wrong_argument	Не доказательство равенства всех вызовов
 RND-028	dag	algorithm	integrated	Проверка порядка зависимостей в общем графе	src/positive_replay/dag.rs	src/positive_replay/dag.rs#reject_forward	Фиксированный набор
 RND-029	templates	construction	integrated	Воспроизведение схем правил	src/positive_replay/dag/templates.rs	src/positive_replay/dag/templates/tests.rs#exact_replay	Граф каталога
 RND-030	triples	algorithm	integrated	Проверка вариантов троек	src/positive_replay/triples.rs	src/positive_replay/triples/tests.rs#all_candidates	Не все обратимые отображения
-RND-031	series	experiment	archive	Повторная генерация по номеру и режиму	research_lab/RND-031/FINAL_REPORT.md	-	Не все исходники Noir
-RND-032	series	experiment	archive	Сверка констант по выходным позициям	research_lab/RND-032/FINAL_REPORT.md	-	Предупреждение не заменяет проверку всех координат
-RND-033	series	experiment	archive	Пересчёт долей по разным единицам	research_lab/RND-033/FINAL_REPORT.md	-	Знаменатели нельзя смешивать
+RND-031	series	experiment	archive	Повторная генерация по номеру и режиму	research_lab/RND.md	-	Не все исходники Noir
+RND-032	series	experiment	archive	Сверка констант по выходным позициям	research_lab/RND.md	-	Предупреждение не заменяет проверку всех координат
+RND-033	series	experiment	archive	Пересчёт долей по разным единицам	research_lab/RND.md	-	Знаменатели нельзя смешивать
 RND-034	classes	algorithm	integrated	Разбиение по локальным функциям	src/positive_replay/dag/classes.rs	src/positive_replay/dag/classes/tests.rs#full_partition	Не равенство вызовов
-RND-035	series	experiment	archive	Проверка журналов сборки	research_lab/RND-035/FINAL_REPORT.md	-	Только изученные записи
-RND-036	series	experiment	archive	Сравнение с предупреждениями Noir	research_lab/RND-036/FINAL_REPORT.md	-	Не результат на новых версиях
+RND-035	series	experiment	archive	Проверка журналов сборки	research_lab/RND.md	-	Только изученные записи
+RND-036	series	experiment	archive	Сравнение с предупреждениями Noir	research_lab/RND.md	-	Не результат на новых версиях
 RND-037	arguments	counterexample	integrated	Разные аргументы не дают права переиспользовать значение	src/positive_replay/dag/classes.rs	src/positive_replay/dag/classes/tests.rs#distinct_arguments_do_not_reuse_a_value	В рамках графа
 RND-037	reuse	optimization	integrated	Повторное использование сохраняет пакет	src/positive_replay/dag/classes.rs	src/positive_replay/dag/classes/tests.rs#reuse_keeps_entire_packet	Не время выполнения
-RND-037	series	experiment	archive	Парное сравнение времени повторного использования	research_lab/RND-037/FINAL_REPORT.md	-	Не переносить на другой граф
-RND-038	series	experiment	archive	Учёт новых байткодов по режимам	research_lab/RND-038/FINAL_REPORT.md	-	Не число различных функций
-RND-039	series	experiment	archive	Сопоставление положительных свидетельств	research_lab/RND-039/FINAL_REPORT.md	-	Одна версия сборки
-RND-040	series	experiment	archive	Влияние вызова на пару выходов	research_lab/RND-040/FINAL_REPORT.md	-	Только исходные пары программ
+RND-037	series	experiment	archive	Парное сравнение времени повторного использования	research_lab/RND.md	-	Не переносить на другой граф
+RND-038	series	experiment	archive	Учёт новых байткодов по режимам	research_lab/RND.md	-	Не число различных функций
+RND-039	series	experiment	archive	Сопоставление положительных свидетельств	research_lab/RND.md	-	Одна версия сборки
+RND-040	series	experiment	archive	Влияние вызова на пару выходов	research_lab/RND.md	-	Только исходные пары программ
 RND-041	fold	algorithm	lab	Таблицы и существенные биты	src/certificates/research/observe/composition.rs	tests/lab/observations.rs#joint_observations_follow_the_archive	Не перекомпиляция
 RND-042	kernel	algorithm	lab	Базис и пустые слои	src/certificates/research/observe/relation.rs	tests/lab/observations.rs#all_two_bit_relations_including_partial_ones	Малые поля и таблицы
 RND-043	compose	algorithm	lab	Порядок композиции с общим аргументом	src/certificates/research/observe/composition.rs	tests/lab/observations.rs#composition_respects_shared_arguments_and_order	Конечные слои

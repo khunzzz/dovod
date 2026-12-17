@@ -1,9 +1,0 @@
-{
-  "sample": {
-    "empty": 10,
-    "nonempty": 22
-  },
-  "sample_comptime": {
-    "empty": 32
-  }
-}
