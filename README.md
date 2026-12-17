@@ -21,7 +21,7 @@
 | `30` и `31` | Результат неоднозначен. Именно это ищет анализатор. |
 | Только `31` | Результат однозначен, но неверен. Для такой проверки нужно знать, что программа должна считать сумму. |
 
-[Постановка и план НИР](docs/research/README.md) · [Отчёт](docs/research/ОТЧЁТ.md) · [Как устроен анализ](docs/ARCHITECTURE.md)
+[Что уже проверено и опровергнуто](research_lab/README.md) · [Постановка и план НИР](docs/research/README.md) · [Отчёт](docs/research/ОТЧЁТ.md) · [Как устроен анализ](docs/ARCHITECTURE.md)
 
 ## Первый запуск
 
@@ -130,8 +130,8 @@ SMT-провода; `classification` даёт общий вывод по выб�
 - [Основной механизм](docs/ARCHITECTURE.md) — `scan` и [учебные примеры](examples/README.md).
 - [Карта модулей Rust](docs/ARCHITECTURE.md#карта-модулей) · [Интерфейс решателей и схема адаптеров](docs/research/MERMAID.md).
 - [Эксперименты](experiments/) — [подготовка данных и оценка `scan`](docs/research/README.md#воспроизведение-эксперимента).
-- [Исследования RND-001–039](research_lab/README.md) — постановка задачи, доказательства и результаты экспериментов.
-- [Итоговый отчёт третьего этапа](research_lab/stage3/REPORT.md) · [Данные и воспроизведение](research_lab/stage3/README.md). Команды `proof-dag --jobs 2` и `proof-batch --jobs 2` проверяют встроенные положительные примеры. Это не новые режимы решателя.
+- [Результаты RND-001–045](research_lab/RND.md) · [Теория, поправки и открытые вопросы](research_lab/THEORY.md).
+- [Что реализовано](docs/RESEARCH_PORT.md). Команды `proof-dag --jobs 2` и `proof-batch --jobs 2` проверяют встроенные положительные примеры. Это не новые режимы решателя.
 - [Проверка выхода без SMT](experiments/positive_quadratic/README.md) — пример работы `scan --quadratic-proof`, ограничения и сравнение с базовой версией.
 - [Границы выводов](docs/SOUNDNESS.md) — что именно подтверждает сертификат.
 

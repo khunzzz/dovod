@@ -1,5 +1,0 @@
-unconstrained fn main(a: pub str<4>, mut b: str<4>) -> pub str<4> {
-    let mut ctx_limit: u32 = 25_u32;
-    a
-}
-

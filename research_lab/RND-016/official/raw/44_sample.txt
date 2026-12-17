@@ -1,6 +1,0 @@
-global G_A: [u32; 4] = [336228546_u32, 26505413_u32, 2301921306_u32, 2458727227_u32];
-unconstrained fn main(mut a: call_data(0) i32, b: ([i32; 3], bool, i32, ([u32; 4], bool, (Field, bool, i32)), bool)) -> pub bool {
-    let mut ctx_limit: u32 = 25_u32;
-    b.3.2.1
-}
-

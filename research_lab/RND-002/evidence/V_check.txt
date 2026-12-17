@@ -1,5 +1,0 @@
-associativity triples: 531441
-prefixes: 256 suffixes: 65536 pairs: 16777216
-summary keys: 38 distinct U,T,V response vectors: 38
-V false -> true after projecting only z: 32
-rectangle checks: 1048576 middle keys: 632 rectangle signatures with counts: 632 full partition keys: 656

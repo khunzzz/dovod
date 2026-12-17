@@ -1,9 +1,0 @@
-{
- "bytecode": "H4sIAAAAAAAA/53OLQ6DQBCG4dntRZCta9MTNE2TqqayaVLRBASCnywY5N5gh03QCBQHIOC5CA4HBr2Q4Flg9OR9vkOMSeb8bVfy/BYEFgu/FvMkytqA5SMAGNfG2Xyx5pKeyvej4PzzO17bZ1T5eG8G2U9vVBuCzTKla2TYIS81O6XULOv2EX1IICARYgSmvq2KfwEAAA==",
- "err": "",
- "id": "a_I_2_sym_1",
- "out": "Compiled ACIR for main:\nfunc 0\nprivate parameters: []\npublic parameters: [w0]\nreturn values: [w1]\nASSERT w2 = w0*w0\nASSERT w0 = w2*w2\nASSERT w1 = 2*w2*w2 + 2\n\n\n",
- "rc": 0,
- "source_sha": "2f6d8c1ee9b93d5280cfc6e147abdcdddd1ad17441163b090f1748349f6cbaff",
- "version": "1.0.0-rc.4+9cdc6086c58086e35cd2ff3ff3f18d42112277f3"
-}

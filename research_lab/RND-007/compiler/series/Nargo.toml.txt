@@ -1,6 +1,0 @@
-[package]
-name = "algebra"
-type = "bin"
-authors = []
-
-[dependencies]

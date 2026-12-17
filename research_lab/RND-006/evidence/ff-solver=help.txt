@@ -1,7 +1,0 @@
-
-  Which field solver
-Available modes for --ff-solver are:
-+ gb (default)
-  use a groebner basis for the whole system
-+ split
-  use multiple groebner bases for partitions of the system
