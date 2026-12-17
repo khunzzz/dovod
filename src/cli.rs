@@ -181,12 +181,13 @@ pub(crate) struct ScanArgs {
     ///
     /// cvc5's own `tlimit` is checked between search steps and a finite-field
     /// Groebner basis computation can run far past it, so an in-process
-    /// timeout cannot be relied on for batch runs.
+    /// timeout cannot be relied on for batch runs. For omitted opcodes with
+    /// cvc5 NIA the default hard limit is --timeout if nonzero.
     #[arg(long)]
     pub(crate) target_timeout: Option<u64>,
 
-    /// Skip the ACIR re-check of reported divergences. On by default: a
-    /// finding that survives it cannot be an artefact of a translation bug.
+    /// Skip ACIR re-checks. For targets with unsupported opcodes a SAT
+    /// candidate then stays unknown; uniqueness proofs are unaffected.
     #[arg(long)]
     pub(crate) no_certify: bool,
 

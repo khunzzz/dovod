@@ -1,6 +1,6 @@
 //! Shape-level unit tests: assert the kind, wires and coefficients of the IR
 //! emitted for each supported opcode, plus the fixed-known and
-//! unsupported-blocking model queries.
+//! unsupported-opcode scope queries.
 
 use crate::model::Constraint;
 use acir::{
@@ -16,7 +16,7 @@ use num_bigint::BigUint;
 use super::{FixedMode, ModelOptions, build_model, expr::expression_to_ir, signal_for};
 
 // A genuinely unsupported opcode (a call to a separate ACIR circuit), used
-// to exercise the unsupported-blocking path now that deterministic black
+// to exercise the unsupported-opcode tracking now that deterministic black
 // boxes are abstracted rather than blocked.
 fn unsupported_call_opcode(input: Witness) -> Opcode<FieldElement> {
     Opcode::Call {
@@ -757,11 +757,11 @@ fn unrelated_unsupported_opcode_does_not_block_target() {
     );
 
     assert_eq!(model.unsupported_reasons.len(), 1);
-    assert!(model.unsupported_reasons_for_target(Witness(1)).is_empty());
+    assert!(model.unsupported_for_target(Witness(1)).is_empty());
 }
 
 #[test]
-fn related_unsupported_opcode_blocks_target() {
+fn related_unsupported_opcode_is_tracked_for_relaxation() {
     let mut expression = Expression::default();
     expression.push_addition_term(FieldElement::one(), Witness(1));
     expression.push_addition_term(-FieldElement::one(), Witness(9));
@@ -782,7 +782,7 @@ fn related_unsupported_opcode_blocks_target() {
         },
     );
 
-    assert_eq!(model.unsupported_reasons_for_target(Witness(1)).len(), 1);
+    assert_eq!(model.unsupported_for_target(Witness(1)).len(), 1);
 }
 
 #[test]
@@ -808,7 +808,7 @@ fn unsupported_opcode_sharing_only_fixed_input_does_not_block_target() {
         },
     );
 
-    assert!(model.unsupported_reasons_for_target(Witness(1)).is_empty());
+    assert!(model.unsupported_for_target(Witness(1)).is_empty());
 }
 
 // The indexed local window must be exactly the window the original full
@@ -915,4 +915,48 @@ fn indexed_local_window_matches_the_full_rescan() {
         }
     }
     assert!(compared > 20, "compared only {compared} windows");
+}
+
+#[test]
+fn omission_scope_matches_connectivity_cut_at_fixed_inputs() {
+    let mut ops = vec![unsupported_call_opcode(Witness(7))];
+    for i in (1..9).rev() {
+        let mut e = Expression::default();
+        e.push_addition_term(FieldElement::one(), Witness(i - 1));
+        e.push_addition_term(-FieldElement::one(), Witness(i));
+        ops.push(Opcode::AssertZero(e));
+    }
+    ops.push(Opcode::BlackBoxFuncCall(BlackBoxFuncCall::RANGE {
+        input: FunctionInput::Constant(FieldElement::from(8u32)),
+        num_bits: 2,
+    }));
+    for cut in 0..9 {
+        let c = Circuit {
+            private_parameters: [Witness(cut)].into_iter().collect(),
+            opcodes: ops.clone(),
+            ..Default::default()
+        };
+        let m = build_model(
+            &c,
+            ModelOptions {
+                fixed_mode: FixedMode::AllParams,
+                ..Default::default()
+            },
+        );
+        for i in 0..=10 {
+            let expected = if i == cut {
+                vec![]
+            } else if (i < cut && 7 < cut) || (i > cut && 7 > cut && i <= 8) {
+                vec![0, 9]
+            } else {
+                vec![9]
+            };
+            let ids = m
+                .unsupported_for_target(Witness(i))
+                .into_iter()
+                .map(|issue| issue.index)
+                .collect::<Vec<_>>();
+            assert_eq!(ids, expected, "cut={cut} target={i}");
+        }
+    }
 }

@@ -29,6 +29,7 @@ pub(crate) fn solve_target(
     target: &Target,
     options: &SolverOptions,
     label: &str,
+    relaxed: bool,
 ) -> Result<TargetReport> {
     let target_signal = signal_for(target.witness);
     if model.input_indices.contains(&target_signal) {
@@ -72,7 +73,8 @@ pub(crate) fn solve_target(
     // pulls one more layer of defining constraints back in. Every level
     // over-approximates, so the first `UNSAT` already proves the target unique
     // and the loop stops there — which is what keeps large circuits tractable.
-    // A `SAT` is only reported once the slice is exact.
+    // A full translated slice may still omit opcodes. In that case only
+    // a certificate covering the original circuit can promote a SAT pair.
     let mut depth = 0;
     let outcome = loop {
         let run = run_query(model, target.witness, options, label, depth)?;
@@ -92,7 +94,7 @@ pub(crate) fn solve_target(
             Answer::Sat(model_values) if run.is_exact => {
                 let certificate = options
                     .certify
-                    .then(|| certificate(model, circuit, target.witness, &model_values));
+                    .then(|| certificate(model, circuit, target.witness, &model_values, relaxed));
                 // A divergence the ACIR opcodes themselves reject is not a
                 // finding. It means the translation admitted an assignment the
                 // circuit does not, which is exactly what a relaxation such as
@@ -108,6 +110,16 @@ pub(crate) fn solve_target(
                     (
                         TargetStatus::Unknown,
                         "the solver's counterexample is rejected by ACIR itself".to_owned(),
+                    )
+                } else if relaxed
+                    && !certificate
+                        .as_ref()
+                        .is_some_and(|c| c.status == CertificateStatus::Certified)
+                {
+                    (
+                        TargetStatus::Unknown,
+                        "candidate in a relaxed model; full ACIR validation missing or incomplete"
+                            .to_owned(),
                     )
                 } else {
                     (
@@ -192,8 +204,9 @@ fn certificate(
     circuit: &Circuit<FieldElement>,
     target: Witness,
     model_values: &HashMap<String, BigUint>,
+    full: bool,
 ) -> Certificate {
-    let component = model.exact_component(target);
+    let component = (!full).then(|| model.exact_component(target));
     let read = |alternative: bool| -> WitnessValues {
         let mut assignment = WitnessValues::new();
         for wire in 1..model.witness_wire_limit {
@@ -223,7 +236,7 @@ fn certificate(
 
     certify::certify(
         circuit,
-        &component,
+        component.as_ref(),
         &fixed_inputs,
         Some(target.witness_index()),
         &read(false),

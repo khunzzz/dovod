@@ -4,11 +4,13 @@ use std::path::Path;
 use acir::{FieldElement, circuit::Program};
 use color_eyre::eyre::{Context, Result, eyre};
 use serde::Deserialize;
+use sha2::{Digest, Sha256};
 
 use crate::debug_info::{Abi, ProgramDebugData, RawDebugFile};
 
 /// Everything a scan needs from one artifact file.
 pub(crate) struct LoadedArtifact {
+    pub(crate) digest: [u8; 32],
     pub(crate) noir_version: Option<String>,
     pub(crate) programs: Vec<LoadedProgram>,
 }
@@ -114,6 +116,7 @@ pub(crate) fn load_bytes(path: &Path, json: &[u8]) -> Result<LoadedArtifact> {
     };
 
     Ok(LoadedArtifact {
+        digest: Sha256::digest(json).into(),
         noir_version,
         programs,
     })

@@ -218,6 +218,18 @@ impl ModelDeterminism {
 }
 
 #[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum TargetModel {
+    Overapproximation,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum RelaxedProof {
+    UnsatUnderRelaxation,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
 pub(crate) struct TargetReport {
     pub(crate) witness: String,
     pub(crate) witness_index: u32,
@@ -231,6 +243,14 @@ pub(crate) struct TargetReport {
     /// `verified` from a propagation short-circuit are very different claims,
     /// and benchmarks must not mix them.
     pub(crate) decided_by: DecidedBy,
+    /// Optional metadata, independent of the verdict. Absence does not
+    /// guarantee an exact model (see also abstraction_notes).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) model: Option<TargetModel>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) unsupported_opcodes: Vec<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) proof: Option<RelaxedProof>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) quadratic_proof: Vec<crate::translate::quadratic::Factor>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -334,6 +354,17 @@ pub(crate) enum OutputFormat {
 }
 
 impl TargetReport {
+    pub(crate) fn record_omissions(&mut self, issues: &[&crate::translate::UnsupportedIssue]) {
+        if issues.is_empty() {
+            return;
+        }
+        self.model = Some(TargetModel::Overapproximation);
+        self.unsupported_opcodes = issues.iter().map(|issue| issue.index).collect();
+        if self.status == TargetStatus::Verified && matches!(self.decided_by, DecidedBy::Solver) {
+            self.proof = Some(RelaxedProof::UnsatUnderRelaxation);
+        }
+    }
+
     pub(crate) fn from_solver(target: Target, outcome: SolverOutcome) -> Self {
         let target_signal = crate::translate::signal_for(target.witness);
         Self {
@@ -346,6 +377,9 @@ impl TargetReport {
             category: target.category,
             status: outcome.status,
             decided_by: outcome.decided_by,
+            model: None,
+            unsupported_opcodes: Vec::new(),
+            proof: None,
             quadratic_proof: Vec::new(),
             query_orig_constraint_count: outcome.query_orig_constraint_count,
             query_alt_constraint_count: outcome.query_alt_constraint_count,
@@ -396,6 +430,9 @@ impl TargetReport {
             category: target.category,
             status: TargetStatus::Unsupported,
             decided_by: DecidedBy::NotDecided,
+            model: None,
+            unsupported_opcodes: Vec::new(),
+            proof: None,
             quadratic_proof: Vec::new(),
             query_orig_constraint_count: None,
             query_alt_constraint_count: None,
@@ -541,6 +578,15 @@ impl ScanReport {
                         target.status.as_str(),
                         reason
                     );
+                    if !target.unsupported_opcodes.is_empty() {
+                        println!(
+                            "      model: overapproximation; omitted ACIR opcode(s): {:?}",
+                            target.unsupported_opcodes
+                        );
+                        if target.proof.is_some() {
+                            println!("      proof: unsat_under_relaxation");
+                        }
+                    }
                     for source_location in &target.source_locations {
                         println!(
                             "      {}: {}",
@@ -549,8 +595,13 @@ impl ScanReport {
                         );
                     }
                     if let Some(counterexample) = &target.counterexample {
+                        let label = if target.status == TargetStatus::Unknown {
+                            "unconfirmed candidate"
+                        } else {
+                            "counterexample"
+                        };
                         println!(
-                            "      counterexample: original={}, alternative={}",
+                            "      {label}: original={}, alternative={}",
                             counterexample.original.as_deref().unwrap_or("<missing>"),
                             counterexample.alternative.as_deref().unwrap_or("<missing>")
                         );

@@ -19,13 +19,12 @@ use super::ir::{neg_mod_coeff, signal_for, var_name};
 /// point), and `MultiScalarMul` carries the analogous backend requirement. For
 /// inputs violating those preconditions the gate is genuinely
 /// under-constrained — which is the bug class this tool exists to find — so
-/// they are routed to `unsupported` instead of being abstracted away.
+/// their relation can be dropped, but output equality cannot be assumed.
 /// `RecursiveAggregation` is excluded for the same reason: its meaning is
 /// enforced by the proving backend, not by ACIR.
 ///
 /// The list is an allow-list rather than a deny-list on purpose: a black box
-/// added by a future Noir revision blocks the target until it has been reviewed
-/// here, instead of silently inheriting a functionality claim.
+/// added by a future Noir revision must not inherit a functionality claim.
 pub(super) fn is_functional_black_box(black_box: &BlackBoxFuncCall<FieldElement>) -> bool {
     matches!(
         black_box,
@@ -47,7 +46,7 @@ pub(super) fn is_functional_black_box(black_box: &BlackBoxFuncCall<FieldElement>
 // `outputs = F(inputs)` we do not translate exactly. Returns the wire set and
 // one cross-copy constraint per output. `None` when there is nothing to
 // abstract (no outputs, or the opcode is not functional), leaving the caller to
-// fall back to `unsupported`.
+// record an omission.
 pub(super) fn determinism_constraint_group(
     black_box: &BlackBoxFuncCall<FieldElement>,
     input_indices: &BTreeSet<usize>,

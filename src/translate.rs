@@ -130,9 +130,21 @@ impl Default for ModelOptions {
 }
 
 #[derive(Clone, Debug)]
-struct UnsupportedIssue {
-    reason: String,
+pub(crate) struct UnsupportedIssue {
+    pub(crate) index: usize,
+    pub(crate) reason: String,
     wires: Vec<usize>,
+}
+
+impl UnsupportedIssue {
+    /// Omission is safe for a relation with no state transition. A malformed
+    /// memory access has no valid block state; don't certify through it.
+    pub(crate) fn blocks(&self, circuit: &Circuit<FieldElement>) -> bool {
+        !matches!(
+            circuit.opcodes[self.index],
+            Opcode::Call { .. } | Opcode::BlackBoxFuncCall(_)
+        )
+    }
 }
 
 // A deterministic black box that we do not translate exactly, but model with a
@@ -154,6 +166,7 @@ struct ConstraintGroup {
     alt_range: Range<usize>,
 }
 
+#[cfg(test)]
 pub(crate) fn build_model(circuit: &Circuit<FieldElement>, options: ModelOptions) -> AcirModel {
     build_model_with_calls(circuit, options, &BTreeSet::new())
 }
@@ -349,7 +362,7 @@ pub(crate) fn build_model_with_calls(
                 // forget the function, keep only that equal inputs force equal
                 // outputs. Curve opcodes are deliberately not on that list —
                 // ACIR does not enforce their preconditions, so they are not
-                // functions and must block the target instead.
+                // functions. Omit the relation rather than asserting equality.
                 _ => match determinism_constraint_group(black_box, &input_indices) {
                     Some((wires, orig)) => {
                         push_dependency_edge(&mut dependency_edges, wires.clone());
@@ -404,13 +417,18 @@ pub(crate) fn build_model_with_calls(
                         alt,
                     );
                 }
-                Err(reason) => push_unsupported_issue(
-                    &mut unsupported_issues,
-                    &mut dependency_edges,
-                    opcode_index,
-                    reason,
-                    opcode_wires(opcode),
-                ),
+                Err(reason) => {
+                    // Never let a later access read a pre-failure snapshot. Only
+                    // a new MemoryInit can establish the state of this block.
+                    memory_blocks.remove(block_id);
+                    push_unsupported_issue(
+                        &mut unsupported_issues,
+                        &mut dependency_edges,
+                        opcode_index,
+                        reason,
+                        opcode_wires(opcode),
+                    );
+                }
             },
             Opcode::MemoryInit { block_id, init, .. } => {
                 memory_blocks.insert(
@@ -550,6 +568,7 @@ fn push_unsupported_issue(
 ) {
     push_dependency_edge(dependency_edges, wires.clone());
     unsupported_issues.push(UnsupportedIssue {
+        index: opcode_index,
         reason: format!("opcode {opcode_index}: {reason}"),
         wires,
     });
