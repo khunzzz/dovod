@@ -1,6 +1,7 @@
 //! Positive evidence only. Search is untrusted: even newly built proofs must
 //! pass the same replay path as externally supplied proofs before any output.
 mod command;
+mod finite;
 mod polynomial;
 mod replay;
 pub(crate) mod research;
@@ -8,7 +9,7 @@ mod scan_import;
 mod statement;
 mod synthesis;
 
-pub(crate) use command::{ProofArgs, run};
+pub(crate) use command::{ProofArgs, run, scan_proof};
 
 use crate::weighted::schema::{Certificate, Profile};
 use serde::{Deserialize, Serialize};
@@ -31,9 +32,9 @@ struct Statement {
     profiles: Vec<Profile>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-struct Proof {
+pub(crate) struct Proof {
     schema: String,
     statement: Statement,
     steps: Vec<Certificate>,

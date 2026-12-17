@@ -1,10 +1,17 @@
 //! Small, explicit models. None of these types can certify a BN254 artifact.
 mod binary;
+mod conflict;
+mod dictionary;
 mod grid;
 mod leaf;
+mod observe;
+mod paths;
+mod portfolio;
 mod prime;
 mod projection;
 mod rank;
+mod separator;
+mod structure;
 mod uniform;
 
 use clap::{Args, Subcommand};
@@ -20,6 +27,20 @@ pub(crate) struct LabArgs {
 
 #[derive(Subcommand, Debug)]
 enum Action {
+    /// Simultaneous weighted optima in explicit families and small formal systems.
+    Portfolio { file: PathBuf },
+    /// Product widths, grid transfers, profile conflicts and symbolic windows.
+    Conflict { file: PathBuf },
+    /// Finite F2 separator tests, projection costs and two-visit controls.
+    Separator { file: PathBuf },
+    /// Minimum subset preserving query spans at every budget for supplied weights.
+    Dictionary { file: PathBuf },
+    /// Monomial cut trees, literal-block degree and width lower bounds.
+    Structure { file: PathBuf },
+    /// Exact path envelopes, minimum covers, lower hulls and chord witnesses.
+    Paths { file: PathBuf },
+    /// Observable spaces, degree spectra and small joint functions (finite tables only).
+    Observe { file: PathBuf },
     /// Exact joint filters and single deletions on a full three-dimensional prime grid.
     Grid { file: PathBuf },
     /// Compare two external polynomial spaces on a small F2 cube at one budget.
@@ -41,6 +62,23 @@ struct Leaf {
 
 pub(crate) fn run(args: LabArgs) -> Result<()> {
     let report = match args.action {
+        Action::Portfolio { file } => {
+            portfolio::evaluate(&super::command::read(&file, 65_536, true)?)?
+        }
+        Action::Conflict { file } => {
+            conflict::evaluate(&super::command::read(&file, 65_536, true)?)?
+        }
+        Action::Separator { file } => {
+            separator::evaluate(&super::command::read(&file, 65_536, true)?)?
+        }
+        Action::Dictionary { file } => {
+            dictionary::evaluate(&super::command::read(&file, 65_536, true)?)?
+        }
+        Action::Structure { file } => {
+            structure::evaluate(&super::command::read(&file, 65_536, true)?)?
+        }
+        Action::Paths { file } => paths::evaluate(&super::command::read(&file, 65_536, true)?)?,
+        Action::Observe { file } => observe::evaluate(&super::command::read(&file, 65_536, true)?)?,
         Action::Grid { file } => grid::evaluate(&super::command::read(&file, 65_536, true)?)?,
         Action::Project { file } => {
             projection::evaluate(&super::command::read(&file, 65_536, true)?)?

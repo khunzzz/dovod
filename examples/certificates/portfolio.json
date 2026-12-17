@@ -1,0 +1,10 @@
+{
+  "kind": "formal",
+  "prime": 3,
+  "inputs": 1,
+  "rows": [[[1, [0, 1]], [1, [2, 1]]]],
+  "goal": [[1, [0, 1]]],
+  "field_equations": true,
+  "weights": [[1, 1]],
+  "budgets": [5]
+}

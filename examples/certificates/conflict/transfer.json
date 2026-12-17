@@ -1,0 +1,6 @@
+{
+  "kind": "transfer",
+  "sides": [1, 1, 1],
+  "growth": [0, 0, 1],
+  "profiles": [{"weight": [1, 1, 1], "budget": 2}]
+}

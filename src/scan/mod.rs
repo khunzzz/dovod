@@ -46,7 +46,14 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
         std::fs::create_dir_all(dump_smt)?;
     }
 
-    let loaded = artifact::load_programs(&args.artifact)?;
+    // Load once. Evidence and the static report must refer to the same bytes.
+    let (loaded, positive_proof) = match args.positive_proof {
+        Some(witness) => {
+            let (bytes, proof) = crate::certificates::scan_proof(&args, witness)?;
+            (artifact::load_bytes(&args.artifact, &bytes)?, Some(proof))
+        }
+        None => (artifact::load_programs(&args.artifact)?, None),
+    };
     let carry_proof = args
         .carry_proof
         .then(|| crate::positive_replay::carry::proof(&loaded))
@@ -307,7 +314,9 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
         proof.bind(&program_reports)?;
     }
     let report = ScanReport {
-        schema_version: if carry_proof.is_some() {
+        schema_version: if positive_proof.is_some() {
+            report::POSITIVE_SCHEMA_VERSION
+        } else if carry_proof.is_some() {
             report::CARRY_SCHEMA_VERSION
         } else if word_proof.is_some() {
             report::WORD_SCHEMA_VERSION
@@ -335,6 +344,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
         composition_replay: replay,
         word_proof,
         carry_proof,
+        positive_proof,
     };
     match args.format {
         CliOutputFormat::Human => report.print_human(args.verbose),

@@ -59,6 +59,26 @@ fn replay_positive_inputs_with_and_without_composition() {
             &chain.stdout,
         ));
         assert_eq!(r["status"], "verified");
+        let attached = ok(invoke(
+            &[
+                "scan",
+                f,
+                "--no-solve",
+                "--no-refine",
+                "--format",
+                "json",
+                "--targets",
+                "returns",
+                "--positive-proof",
+                &w,
+            ],
+            &[],
+        ));
+        assert_eq!(
+            attached["positive_proof"],
+            serde_json::from_slice::<Value>(&chain.stdout).unwrap()
+        );
+        assert_eq!(attached["programs"], scan["programs"]);
         composed += 1;
     }
     assert_eq!((files.len(), direct, composed), (72, 33, 72));
