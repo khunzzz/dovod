@@ -29,6 +29,9 @@ pub(crate) enum Command {
         /// Minimize the uniform budget increase over affine combinations of verified entries.
         #[arg(long)]
         combine: bool,
+        /// Allow 2 MiB and 2^21 term products for v2 in two variables with exponents <=127.
+        #[arg(long)]
+        dense: bool,
     },
 
     /// Certify constant positions of 30 embedded univariate or nullary triples only.

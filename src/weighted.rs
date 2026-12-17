@@ -1,8 +1,10 @@
 //! Verify a supplied f - h = sum A_i G_i in the formal BN254 polynomial ring.
 //! The equations are part of the input, not inferred from a circuit or solver.
 
+use crate::field::field_modulus;
 use acir::{AcirField, FieldElement as F};
 use color_eyre::eyre::{Result, WrapErr, ensure};
+use num_bigint::BigUint;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
@@ -13,11 +15,21 @@ use std::{
 
 mod affine;
 
-const SCHEMA: &str = "dovod-weighted-bn254-v1";
+const V1: &str = "dovod-weighted-bn254-v1";
+const V2: &str = "dovod-weighted-bn254-v2";
 const MAX_BYTES: usize = 1 << 20;
 const MAX_PRODUCTS: usize = 65_536;
+const DENSE_BYTES: usize = 2 << 20;
+const DENSE_PRODUCTS: usize = 1 << 21;
 
-type Terms = Vec<(i64, Vec<u16>)>;
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum Coefficient {
+    Signed(i64),
+    Residue(String),
+}
+
+type Terms = Vec<(Coefficient, Vec<u16>)>;
 type Polynomial = BTreeMap<Vec<u32>, F>;
 
 #[derive(Deserialize)]
@@ -61,15 +73,46 @@ fn accumulate(poly: &mut Polynomial, powers: Vec<u32>, coefficient: F) {
     *value += coefficient;
 }
 
-fn canonical(terms: Terms, width: usize) -> Result<Polynomial> {
+fn residue(text: &str, modulus: &BigUint) -> Result<F> {
+    ensure!(
+        (1..=77).contains(&text.len())
+            && (text == "0" || !text.starts_with('0'))
+            && text.bytes().all(|c| c.is_ascii_digit()),
+        "expected canonical decimal residue"
+    );
+    let value = text.parse::<BigUint>()?;
+    ensure!(&value < modulus, "coefficient outside BN254 scalar field");
+    // The range check above rules out reduction of noncanonical encodings.
+    Ok(F::from_be_bytes_reduce(&value.to_bytes_be()))
+}
+
+fn canonical(
+    terms: Terms,
+    width: usize,
+    modulus: Option<&BigUint>,
+    dense: bool,
+) -> Result<Polynomial> {
     let mut poly = Polynomial::new();
     for (coefficient, powers) in terms {
         ensure!(powers.len() == width, "expected {width} exponents per term");
-        let value = F::from(coefficient.unsigned_abs());
+        // Includes zero terms. Dense products have at most 255^2 distinct powers.
+        ensure!(
+            !dense || powers.iter().all(|&e| e <= 127),
+            "dense exponent exceeds 127"
+        );
+        let value = match (modulus, coefficient) {
+            (None, Coefficient::Signed(n)) => {
+                let value = F::from(n.unsigned_abs());
+                if n < 0 { -value } else { value }
+            }
+            (Some(p), Coefficient::Residue(s)) => residue(&s, p)?,
+            (None, _) => color_eyre::eyre::bail!("v1 requires i64 coefficients"),
+            (Some(_), _) => color_eyre::eyre::bail!("v2 requires decimal strings"),
+        };
         accumulate(
             &mut poly,
             powers.into_iter().map(u32::from).collect(),
-            if coefficient < 0 { -value } else { value },
+            value,
         );
     }
     poly.retain(|_, value| !value.is_zero());
@@ -96,7 +139,7 @@ fn degrees(poly: &Polynomial, profiles: &[Profile]) -> Vec<u64> {
         .collect()
 }
 
-fn verify(bundle: Bundle, combine: bool) -> Result<Report> {
+fn verify(bundle: Bundle, combine: bool, dense: bool) -> Result<Report> {
     let Bundle {
         schema,
         variables,
@@ -106,7 +149,13 @@ fn verify(bundle: Bundle, combine: bool) -> Result<Report> {
         certificates,
         profiles,
     } = bundle;
-    ensure!(schema == SCHEMA, "expected schema {SCHEMA}");
+    ensure!(schema == V1 || schema == V2, "expected schema {V1} or {V2}");
+    let modulus = (schema == V2).then(field_modulus);
+    ensure!(
+        !dense || (schema == V2 && variables == 2),
+        "--dense requires {V2} and two variables"
+    );
+    let decode = |terms| canonical(terms, variables, modulus.as_ref(), dense);
     ensure!(
         (1..=64).contains(&variables) && inputs <= variables,
         "invalid variable counts"
@@ -127,11 +176,11 @@ fn verify(bundle: Bundle, combine: bool) -> Result<Report> {
         profiles.iter().all(|p| p.weights.len() == variables),
         "invalid weights length"
     );
-    let observation = canonical(observation, variables)?;
+    let observation = decode(observation)?;
     let generators = generators
         .into_iter()
         .map(|terms| {
-            let g = canonical(terms, variables)?;
+            let g = decode(terms)?;
             ensure!(!g.is_empty(), "zero generator");
             let scores = degrees(&g, &profiles);
             Ok((g, scores))
@@ -140,13 +189,14 @@ fn verify(bundle: Bundle, combine: bool) -> Result<Report> {
     let mut costs = Vec::new();
     let mut joint_indices = Vec::new();
     let mut labels = combine.then(affine::Labels::new);
-    let mut remaining = MAX_PRODUCTS;
+    let limit = if dense { DENSE_PRODUCTS } else { MAX_PRODUCTS };
+    let mut remaining = limit;
     for (index, certificate) in certificates.into_iter().enumerate() {
         ensure!(
             certificate.multipliers.len() == generators.len(),
             "certificate {index}: wrong number of multipliers"
         );
-        let h = canonical(certificate.h, variables)?;
+        let h = decode(certificate.h)?;
         ensure!(
             h.keys().all(|a| a[inputs..].iter().all(|&e| e == 0)),
             "certificate {index}: h must depend only on inputs"
@@ -162,13 +212,13 @@ fn verify(bundle: Bundle, combine: bool) -> Result<Report> {
             .zip(&generators)
             .enumerate()
         {
-            let a = canonical(terms, variables)?;
+            let a = decode(terms)?;
             if a.is_empty() {
                 continue;
             }
             ensure!(
                 a.len() <= remaining / g.len(),
-                "bundle exceeds {MAX_PRODUCTS} term products"
+                "bundle exceeds {limit} term products"
             );
             remaining -= a.len() * g.len();
             // Over a field the leading weighted parts multiply without vanishing.
@@ -202,7 +252,7 @@ fn verify(bundle: Bundle, combine: bool) -> Result<Report> {
         .map(|terms| affine::solve(terms, costs.len(), &generators, &profiles))
         .transpose()?;
     Ok(Report {
-        schema: SCHEMA,
+        schema: if modulus.is_some() { V2 } else { V1 },
         verified_identities: costs.len(),
         costs,
         joint_indices,
@@ -210,20 +260,18 @@ fn verify(bundle: Bundle, combine: bool) -> Result<Report> {
     })
 }
 
-pub(crate) fn run(path: &Path, combine: bool) -> Result<()> {
+pub(crate) fn run(path: &Path, combine: bool, dense: bool) -> Result<()> {
     let input: Box<dyn Read> = if path == Path::new("-") {
         Box::new(io::stdin().lock())
     } else {
         Box::new(File::open(path).wrap_err_with(|| format!("cannot open {}", path.display()))?)
     };
     let mut bytes = Vec::new();
-    input.take((MAX_BYTES + 1) as u64).read_to_end(&mut bytes)?;
-    ensure!(
-        bytes.len() <= MAX_BYTES,
-        "proof bundle exceeds {MAX_BYTES} bytes"
-    );
+    let limit = if dense { DENSE_BYTES } else { MAX_BYTES };
+    input.take((limit + 1) as u64).read_to_end(&mut bytes)?;
+    ensure!(bytes.len() <= limit, "proof bundle exceeds {limit} bytes");
     let bundle = serde_json::from_slice(&bytes).wrap_err("invalid proof bundle JSON")?;
-    let report = verify(bundle, combine)?;
+    let report = verify(bundle, combine, dense)?;
     println!("{}", serde_json::to_string(&report)?);
     Ok(())
 }
