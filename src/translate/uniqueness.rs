@@ -47,6 +47,8 @@
 //! genuinely free wire as determined would hide a real bug, so each lemma has
 //! to carry its own uniqueness argument — recorded in the comment above it.
 
+mod linear;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use acir::{
@@ -59,6 +61,7 @@ use num_traits::{One, Zero};
 
 use super::determinism::is_functional_black_box;
 use super::ir::{field_modulus, signal_for, to_biguint};
+use super::wires::{OpcodeIndex, Worklist};
 
 /// What propagation learned about the circuit.
 pub(super) struct Uniqueness {
@@ -78,21 +81,39 @@ pub(super) struct Uniqueness {
     /// quotient, the Euclidean lemma cannot fire on any `Field`-to-integer
     /// cast — which is one of the most common shapes in compiled Noir.
     bounds: BTreeMap<usize, BigUint>,
+    #[cfg(test)]
+    visits: usize,
+    changed: Vec<usize>,
 }
 
-pub(super) fn infer_uniqueness(
+#[cfg(test)]
+fn infer_uniqueness(
     circuit: &Circuit<FieldElement>,
     input_indices: &BTreeSet<usize>,
+) -> Uniqueness {
+    propagate(circuit, input_indices, &OpcodeIndex::new(circuit))
+}
+
+fn propagate(
+    circuit: &Circuit<FieldElement>,
+    input_indices: &BTreeSet<usize>,
+    index: &OpcodeIndex,
 ) -> Uniqueness {
     let mut state = Uniqueness {
         determined: input_indices.clone(),
         nonzero: BTreeSet::new(),
         range_bits: BTreeMap::new(),
         bounds: BTreeMap::new(),
+        #[cfg(test)]
+        visits: 0,
+        changed: Vec::new(),
     };
 
     // Ranges are structural, not derived, so collect them once up front.
     for opcode in &circuit.opcodes {
+        if let Opcode::AssertZero(e) = opcode {
+            state.learn_nonzero(e);
+        }
         if let Opcode::BlackBoxFuncCall(BlackBoxFuncCall::RANGE {
             input: FunctionInput::Witness(witness),
             num_bits,
@@ -108,30 +129,59 @@ pub(super) fn infer_uniqueness(
         }
     }
 
-    // Bounds feed the Euclidean lemma, so they are settled first.
-    let mut changed = true;
-    while changed {
-        changed = false;
-        for opcode in &circuit.opcodes {
-            if let Opcode::AssertZero(expression) = opcode {
-                changed |= state.propagate_bounds(expression);
+    // Both integer bounds and nonzero facts are independent of uniqueness.
+    state.changed.clear();
+    if !state.bounds.is_empty() {
+        let mut work = Worklist::new(index, circuit.opcodes.len());
+        while let Some(id) = work.pop() {
+            if let Opcode::AssertZero(e) = &circuit.opcodes[id] {
+                state.propagate_bounds(e);
+                for wire in state.changed.drain(..) {
+                    work.notify(wire);
+                }
             }
         }
     }
 
-    let mut changed = true;
-    while changed {
-        changed = false;
-        for opcode in &circuit.opcodes {
-            changed |= state.apply(opcode);
+    let mut work = Worklist::new(index, circuit.opcodes.len());
+    let mut guards = BTreeMap::new();
+    let mut registered = vec![false; circuit.opcodes.len()];
+    let mut dirty = BTreeSet::new();
+    let mut fuel = 4_000_000usize;
+    loop {
+        while let Some(id) = work.pop() {
+            let opcode = &circuit.opcodes[id];
+            state.apply(opcode);
+            if fuel > 0
+                && LemmaSet::from_env().linear
+                && let Opcode::AssertZero(e) = opcode
+                && e.mul_terms.is_empty()
+                && e.linear_combinations
+                    .iter()
+                    .any(|&(_, w)| !state.is_determined(signal_for(w)))
+            {
+                dirty.insert(id);
+            }
+            if LemmaSet::from_env().condzero
+                && let Opcode::AssertZero(e) = opcode
+            {
+                state.conditional_zero(e, &mut guards, &mut registered[id]);
+            }
+            for wire in state.changed.drain(..) {
+                work.notify(wire);
+            }
         }
-        // The conditional-zero lemma relates *pairs* of constraints, so it runs
-        // over the whole circuit rather than per opcode.
-        if LemmaSet::from_env().condzero {
-            changed |= state.solve_conditional_zero(circuit);
+        if dirty.is_empty() || fuel == 0 {
+            break;
+        }
+        linear::solve(&mut state, circuit, index, &mut dirty, &mut fuel);
+        if state.changed.is_empty() {
+            break;
+        }
+        for wire in state.changed.drain(..) {
+            work.notify(wire);
         }
     }
-
     state
 }
 
@@ -219,12 +269,13 @@ impl Form {
 /// `DOVOD_LEMMAS` takes a comma-separated subset of `single` (one unknown
 /// with an invertible coefficient, including symbolic non-zero ones),
 /// `euclid` (division with remainder), `condzero` (the `IsZero` case split)
-/// and `blackbox` (a black box with determined inputs), or `all` / `none`.
+/// `linear` (joint affine systems), and `blackbox` (a black box with determined inputs), or `all` / `none`.
 /// Unset means `all`. Turning a lemma off can only shrink the determined set,
 /// so every setting is as sound as the default; it exists to measure what each
 /// lemma contributes.
 #[derive(Clone, Copy)]
 struct LemmaSet {
+    linear: bool,
     single: bool,
     euclid: bool,
     condzero: bool,
@@ -244,6 +295,7 @@ impl LemmaSet {
             }
             let has = |name: &str| spec.split(',').any(|part| part.trim() == name);
             Self {
+                linear: has("linear"),
                 single: has("single"),
                 euclid: has("euclid"),
                 condzero: has("condzero"),
@@ -253,6 +305,7 @@ impl LemmaSet {
     }
 
     const ALL: Self = Self {
+        linear: true,
         single: true,
         euclid: true,
         condzero: true,
@@ -262,10 +315,14 @@ impl LemmaSet {
 
 impl Uniqueness {
     fn apply(&mut self, opcode: &Opcode<FieldElement>) -> bool {
+        #[cfg(test)]
+        {
+            self.visits += 1;
+        }
         let lemmas = LemmaSet::from_env();
         match opcode {
             Opcode::AssertZero(expression) => {
-                let mut changed = self.learn_nonzero(expression);
+                let mut changed = false;
                 if lemmas.single {
                     changed |= self.solve_single_unknown(expression);
                 }
@@ -287,10 +344,12 @@ impl Uniqueness {
         match self.bounds.get_mut(&wire) {
             Some(existing) if *existing <= bound => false,
             Some(existing) => {
+                self.changed.push(wire);
                 *existing = bound;
                 true
             }
             None => {
+                self.changed.push(wire);
                 self.bounds.insert(wire, bound);
                 true
             }
@@ -389,7 +448,11 @@ impl Uniqueness {
     }
 
     fn determine(&mut self, wire: usize) -> bool {
-        self.determined.insert(wire)
+        if !self.determined.insert(wire) {
+            return false;
+        }
+        self.changed.push(wire);
+        true
     }
 
     /// A black box on the functional allow-list is a pure function of its
@@ -686,60 +749,41 @@ impl Uniqueness {
     /// determined wires. Both branches give a single value, so `u` is
     /// determined — with no assumption about which branch is taken, and no
     /// claim about the inverse hint `v`, which really is free when `A = 0`.
-    fn solve_conditional_zero(&mut self, circuit: &Circuit<FieldElement>) -> bool {
-        let modulus = field_modulus();
-
-        // Candidates `u` with the witnessing form `A`.
-        let mut conditional_zeros: Vec<(usize, Form)> = Vec::new();
-        for opcode in &circuit.opcodes {
-            let Opcode::AssertZero(expression) = opcode else {
+    fn conditional_zero(
+        &mut self,
+        e: &Expression<FieldElement>,
+        guards: &mut BTreeMap<usize, Vec<Form>>,
+        registered: &mut bool,
+    ) {
+        let Some((unknowns, constant)) = self.decompose(e) else {
+            return;
+        };
+        // A guard remains valid: its coefficients depend only on determined
+        // wires. Wake earlier partners even if no wire became determined yet.
+        if !*registered
+            && let [(wire, form)] = unknowns.as_slice()
+            && constant.is_zero()
+        {
+            guards.entry(*wire).or_default().push(form.clone());
+            *registered = true;
+            self.changed.push(*wire);
+        }
+        for (wire, coeff) in &unknowns {
+            if coeff.as_nonzero_constant().is_none() {
                 continue;
-            };
-            let Some((unknowns, constant_form)) = self.decompose(expression) else {
-                continue;
-            };
-            if unknowns.len() == 1 && constant_form.is_zero() {
-                let (wire, form) = &unknowns[0];
-                if !self.is_determined(*wire) {
-                    conditional_zeros.push((*wire, form.clone()));
-                }
             }
-        }
-        if conditional_zeros.is_empty() {
-            return false;
-        }
-
-        let mut changed = false;
-        for opcode in &circuit.opcodes {
-            let Opcode::AssertZero(expression) = opcode else {
+            let Some(forms) = guards.get(wire) else {
                 continue;
             };
-            let Some((unknowns, _)) = self.decompose(expression) else {
-                continue;
-            };
-            for (candidate, witnessing_form) in &conditional_zeros {
-                if self.is_determined(*candidate) {
-                    continue;
-                }
-                let Some((_, candidate_form)) = unknowns.iter().find(|(wire, _)| wire == candidate)
-                else {
-                    continue;
-                };
-                if candidate_form.as_nonzero_constant().is_none() {
-                    continue;
-                }
-                // Every other unknown must disappear when `A` does.
-                let others_vanish = unknowns
+            let modulus = field_modulus();
+            if forms.iter().any(|guard| {
+                unknowns
                     .iter()
-                    .filter(|(wire, _)| wire != candidate)
-                    .all(|(_, form)| form.is_multiple_of(witnessing_form, &modulus));
-                if others_vanish {
-                    changed |= self.determine(*candidate);
-                }
+                    .all(|(other, form)| other == wire || form.is_multiple_of(guard, &modulus))
+            }) {
+                self.determine(*wire);
             }
         }
-
-        changed
     }
 }
 
@@ -760,8 +804,9 @@ fn signed_magnitude(value: &BigUint, modulus: &BigUint) -> Option<BigUint> {
 pub(super) fn infer_fixed_known_signals(
     circuit: &Circuit<FieldElement>,
     input_indices: &BTreeSet<usize>,
+    index: &OpcodeIndex,
 ) -> BTreeSet<usize> {
-    infer_uniqueness(circuit, input_indices).determined
+    propagate(circuit, input_indices, index).determined
 }
 
 #[cfg(test)]

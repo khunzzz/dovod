@@ -3,6 +3,27 @@ use acir::native_types::Witness;
 
 use super::*;
 
+#[test]
+fn reverse_chain_only_revisits_neighbors() {
+    let mut circuit = Circuit::<FieldElement>::default();
+    for i in (1..=128).rev() {
+        let mut e = Expression::default();
+        e.push_multiplication_term(FieldElement::one(), Witness(i - 1), Witness(i - 1));
+        e.push_addition_term(-FieldElement::one(), Witness(i));
+        circuit.opcodes.push(Opcode::AssertZero(e));
+    }
+    for _ in 0..2 {
+        let result = infer_uniqueness(&circuit, &BTreeSet::from([0, 1]));
+        assert_eq!(result.determined.len(), 130);
+        assert!(
+            result.visits <= 3 * circuit.opcodes.len(),
+            "{} visits",
+            result.visits
+        );
+        circuit.opcodes.reverse();
+    }
+}
+
 fn range(witness: u32, num_bits: u32) -> Opcode<FieldElement> {
     Opcode::BlackBoxFuncCall(BlackBoxFuncCall::RANGE {
         input: FunctionInput::Witness(Witness(witness)),
@@ -198,4 +219,84 @@ fn inverse_constraint_proves_both_factors_nonzero() {
     let uniqueness = infer_uniqueness(&circuit, &inputs(&circuit));
     assert!(uniqueness.determined.contains(&signal_for(Witness(1))));
     assert!(uniqueness.determined.contains(&signal_for(Witness(2))));
+}
+
+fn row(terms: &[(i32, u32)]) -> Opcode<FieldElement> {
+    let mut e = Expression::default();
+    for &(k, w) in terms {
+        let a = FieldElement::from(k.unsigned_abs());
+        e.push_addition_term(if k < 0 { -a } else { a }, Witness(w));
+    }
+    Opcode::AssertZero(e)
+}
+
+#[test]
+fn coupled_chain_then_square_is_determined_in_both_orders() {
+    let mut circuit = Circuit::<FieldElement>::default();
+    for i in 1..=5000 {
+        circuit
+            .opcodes
+            .push(row(&[(1, 2 * i), (1, 2 * i - 1), (-1, 2 * i - 2)]));
+        circuit.opcodes.push(row(&[(1, 2 * i), (-1, 2 * i - 1)]));
+    }
+    let mut e = Expression::default();
+    e.push_multiplication_term(FieldElement::one(), Witness(10000), Witness(10000));
+    e.push_addition_term(-FieldElement::one(), Witness(10001));
+    circuit.opcodes.push(Opcode::AssertZero(e));
+    for _ in 0..2 {
+        let result = infer_uniqueness(&circuit, &BTreeSet::from([0, 1]));
+        assert_eq!(result.determined.len(), 10003);
+        circuit.opcodes.reverse();
+    }
+}
+
+#[test]
+fn singular_component_pins_only_a_coordinate_and_cancellation_is_exact() {
+    let circuit = Circuit {
+        opcodes: vec![
+            row(&[(1, 1), (1, 2), (1, 3)]),
+            row(&[(2, 1), (2, 2)]),
+            row(&[(1, 4), (1, 5)]),
+            row(&[(2, 4), (2, 5)]),
+            row(&[(1, 6), (-1, 6), (0, 7)]),
+        ],
+        ..Circuit::default()
+    };
+    let result = infer_uniqueness(&circuit, &BTreeSet::from([0]));
+    assert_eq!(
+        result.determined,
+        BTreeSet::from([0, signal_for(Witness(3))])
+    );
+}
+#[test]
+fn sparse_sites_are_unique_and_in_opcode_order() {
+    let mut square = Expression::default();
+    let w = Witness(900_000_000);
+    square.push_multiplication_term(FieldElement::one(), w, w);
+    let circuit = Circuit {
+        opcodes: vec![Opcode::AssertZero(square), range(2, 4), range(w.0, 8)],
+        ..Circuit::default()
+    };
+    let index = OpcodeIndex::new(&circuit);
+    assert_eq!(index.sites(signal_for(w)), &[0, 2]);
+    assert!(index.sites(0).is_empty());
+}
+
+#[test]
+fn linear_budget_exhaustion_never_promotes_a_partial_pivot() {
+    let circuit = Circuit {
+        opcodes: vec![row(&[(1, 1), (1, 2)]), row(&[(1, 1), (-1, 2)])],
+        ..Circuit::default()
+    };
+    let mut state = infer_uniqueness(&Circuit::default(), &BTreeSet::from([0]));
+    let mut fuel = 10;
+    linear::solve(
+        &mut state,
+        &circuit,
+        &OpcodeIndex::new(&circuit),
+        &mut BTreeSet::from([0, 1]),
+        &mut fuel,
+    );
+    assert_eq!(fuel, 0);
+    assert_eq!(state.determined, BTreeSet::from([0]));
 }

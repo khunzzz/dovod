@@ -36,6 +36,10 @@ struct Function {
 }
 
 pub(super) fn decode(bytes: &[u8], index: usize) -> Result<Program<F>> {
+    decode_bounded(bytes, index, MAX_EXPANDED)
+}
+
+pub(super) fn decode_bounded(bytes: &[u8], index: usize, limit: u64) -> Result<Program<F>> {
     let artifact: Artifact = serde_json::from_slice(bytes).wrap_err("invalid artifact")?;
     let data = match (&artifact.bytecode, &artifact.functions) {
         (Some(s), None) if index == 0 => s,
@@ -52,8 +56,8 @@ pub(super) fn decode(bytes: &[u8], index: usize) -> Result<Program<F>> {
     // The pinned ACIR parser inflates gzip to a Vec internally. Bound the
     // expanded payload before delegating decoding to that same parser.
     let gz = flate2::read::GzDecoder::new(compressed.as_slice());
-    let size = std::io::copy(&mut gz.take(MAX_EXPANDED + 1), &mut std::io::sink())?;
-    ensure!(size <= MAX_EXPANDED, "expanded bytecode exceeds limit");
+    let size = std::io::copy(&mut gz.take(limit + 1), &mut std::io::sink())?;
+    ensure!(size <= limit, "expanded bytecode exceeds limit");
     Program::deserialize_program(&compressed).wrap_err("invalid ACIR bytecode")
 }
 

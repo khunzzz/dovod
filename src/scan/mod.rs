@@ -150,7 +150,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                 let witness = target.witness;
                 let annotations = annotate_target(
                     &target,
-                    circuit,
+                    &model.opcode_index,
                     circuit_index,
                     abi_naming.as_ref(),
                     loaded.debug.as_ref(),

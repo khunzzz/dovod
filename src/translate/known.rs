@@ -18,6 +18,7 @@ use num_bigint::BigUint;
 use num_traits::{One, Zero};
 
 use super::ir::{field_modulus, signal_for, to_biguint};
+use super::wires::{OpcodeIndex, Worklist};
 
 /// Wires whose value is a concrete field element, derived by exact constant
 /// folding over `AssertZero`. Wire 0 (the constant-one wire) seeds the fixpoint.
@@ -27,23 +28,21 @@ use super::ir::{field_modulus, signal_for, to_biguint};
 /// remaining wire is then solved for by multiplying with the modular inverse of
 /// its coefficient. The result is exact, so pinning these wires with `VarEq`
 /// and slicing their defining constraints away preserves the solution set.
-pub(super) fn infer_constant_signals(circuit: &Circuit<FieldElement>) -> BTreeMap<usize, BigUint> {
+pub(super) fn infer_constant_signals(
+    circuit: &Circuit<FieldElement>,
+    index: &OpcodeIndex,
+) -> BTreeMap<usize, BigUint> {
     let modulus = field_modulus();
     let mut constants = BTreeMap::new();
     constants.insert(0usize, BigUint::one());
 
-    let mut changed = true;
-    while changed {
-        changed = false;
-        for opcode in &circuit.opcodes {
-            let Opcode::AssertZero(expression) = opcode else {
-                continue;
-            };
-            if let Some((wire, value)) = solve_single_unknown(expression, &constants, &modulus)
-                && constants.insert(wire, value).is_none()
-            {
-                changed = true;
-            }
+    let mut work = Worklist::new(index, circuit.opcodes.len());
+    while let Some(id) = work.pop() {
+        if let Opcode::AssertZero(expression) = &circuit.opcodes[id]
+            && let Some((wire, value)) = solve_single_unknown(expression, &constants, &modulus)
+            && constants.insert(wire, value).is_none()
+        {
+            work.notify(wire);
         }
     }
 
