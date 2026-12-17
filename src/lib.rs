@@ -22,6 +22,7 @@ mod report;
 mod scan;
 mod targets;
 mod translate;
+mod weighted;
 
 use clap::Parser;
 use color_eyre::eyre::Result;
@@ -34,6 +35,11 @@ pub fn run() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Command::Scan(args) => scan::scan(args),
+        Command::ProofCheck {
+            bundle,
+            combine,
+            dense,
+        } => weighted::run(&bundle, combine, dense),
         Command::ProofMasks { jobs } => positive_replay::masks::run(jobs),
         Command::ProofTriples { jobs } => positive_replay::triples::run(jobs),
         Command::ProofDag {
