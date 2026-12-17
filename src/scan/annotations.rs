@@ -1,8 +1,4 @@
 //! Attach ABI names, source locations and bounded witness lists to reports.
-use acir::{
-    FieldElement,
-    circuit::{Circuit, Opcode},
-};
 use std::collections::{BTreeSet, HashSet};
 
 use crate::debug_info::{AbiNaming, ProgramDebugData};
@@ -21,7 +17,7 @@ pub(super) struct TargetAnnotations {
 /// degrades to nothing on sanitized artifacts.
 pub(super) fn annotate_target(
     target: &Target,
-    circuit: &Circuit<FieldElement>,
+    index: &translate::OpcodeIndex,
     circuit_index: usize,
     abi_naming: Option<&AbiNaming>,
     debug: Option<&ProgramDebugData>,
@@ -91,13 +87,7 @@ pub(super) fn annotate_target(
     // constrained. Brillig calls are skipped: they never constrain anything.
     let wire = translate::signal_for(target.witness);
     let mut constraint_sites = 0;
-    for (opcode_index, opcode) in circuit.opcodes.iter().enumerate() {
-        if matches!(opcode, Opcode::BrilligCall { .. }) {
-            continue;
-        }
-        if !translate::opcode_wires(opcode).contains(&wire) {
-            continue;
-        }
+    for &opcode_index in index.sites(wire) {
         if let Some(location) = debug.opcode_location(circuit_index, opcode_index)
             && seen.insert((location.file.clone(), location.line, location.column))
         {

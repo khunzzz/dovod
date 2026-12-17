@@ -265,3 +265,99 @@ fn bind_program_and_exact_file_bytes() {
         "statement mismatch",
     );
 }
+#[test]
+fn local_chain_reuses_only_identical_full_rank_blocks() {
+    let make = |singular: bool| {
+        let mut ops = Vec::new();
+        for i in 1..=160 {
+            for first in [true, false] {
+                let mut e = Expression::default();
+                e.push_addition_term(F::one(), Witness(2 * i));
+                let sign = if first || (singular && i == 160) {
+                    F::one()
+                } else {
+                    -F::one()
+                };
+                e.push_addition_term(sign, Witness(2 * i - 1));
+                if first {
+                    e.push_addition_term(-F::one(), Witness(2 * i - 2));
+                }
+                ops.push(Opcode::AssertZero(e));
+            }
+        }
+        ops.reverse();
+        let c = Circuit {
+            private_parameters: [Witness(0)].into(),
+            return_values: PublicInputs([Witness(320)].into()),
+            opcodes: ops,
+            ..Default::default()
+        };
+        let p = Program {
+            functions: vec![c],
+            unconstrained_functions: vec![],
+        };
+        Input::new(json!({"bytecode":STANDARD.encode(Program::serialize_program(&p))}))
+    };
+    let file = make(false);
+    let create = |f: &str| invoke(&["proof", "create", f, "--local", "--witness", "320"], &[]);
+    let verify = |f: &str, p: &Value| {
+        invoke(
+            &["proof", "verify", f, "-", "--local", "--witness", "320"],
+            &serde_json::to_vec(p).unwrap(),
+        )
+    };
+    let p = ok(create(file.path()));
+    let receipt = ok(verify(file.path(), &p));
+    assert_eq!(receipt["steps"], 160);
+    assert_eq!(receipt["reused"], 159);
+    let mut swapped = p.clone();
+    swapped["steps"].as_array_mut().unwrap().reverse();
+    reject(verify(file.path(), &swapped), "invalid local block");
+    let mut short = p.clone();
+    short["steps"].as_array_mut().unwrap().pop();
+    reject(verify(file.path(), &short), "not established");
+    let bad = make(true);
+    reject(create(bad.path()), "no local certificate");
+    reject(verify(bad.path(), &p), "statement mismatch");
+    // Rebind the digest so the singular final matrix must be checked itself.
+    use sha2::{Digest, Sha256};
+    let mut forged = p;
+    forged["artifact_sha256"] = json!(format!(
+        "{:064x}",
+        num_bigint::BigUint::from_bytes_be(&Sha256::digest(fs::read(bad.path()).unwrap()))
+    ));
+    reject(verify(bad.path(), &forged), "singular local block");
+}
+
+#[test]
+fn local_single_steps_require_proved_factors_and_bind_inputs() {
+    let file = Input::new(cube());
+    let args = ["proof", "create", file.path(), "--local", "--witness", "3"];
+    let p = ok(invoke(&args, &[]));
+    assert_eq!(p["steps"], json!([[2], [0]]));
+    let verify = |v: &Value, mode: &str| {
+        invoke(
+            &[
+                "proof",
+                "verify",
+                file.path(),
+                "-",
+                "--local",
+                "--witness",
+                "3",
+                "--fixed",
+                mode,
+            ],
+            &serde_json::to_vec(v).unwrap(),
+        )
+    };
+    assert_eq!(ok(verify(&p, "all-params"))["status"], "verified");
+    reject(verify(&p, "public"), "statement mismatch");
+    let mut wrong = p;
+    wrong["steps"] = json!([[0]]);
+    reject(verify(&wrong, "all-params"), "invalid local block");
+    reject(
+        invoke(&[args.as_slice(), &["--compose"]].concat(), &[]),
+        "cannot be used",
+    );
+}

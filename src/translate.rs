@@ -48,7 +48,7 @@ mod soundness_tests;
 mod tests;
 
 pub(crate) use ir::signal_for;
-pub(crate) use wires::{circuit_witnesses, opcode_wires};
+pub(crate) use wires::{OpcodeIndex, Worklist, circuit_witnesses, opcode_wires};
 
 use bitwise::{BitwiseCall, BitwiseOp, bitwise_constraint_group};
 use determinism::{call_determinism_group, determinism_constraint_group};
@@ -88,6 +88,7 @@ pub(crate) struct AcirModel {
     unsupported_issues: Vec<UnsupportedIssue>,
     abstracted_issues: Vec<AbstractionIssue>,
     dependency_edges: Vec<Vec<usize>>,
+    pub(crate) opcode_index: OpcodeIndex,
     /// Wire -> the dependency edges and constraint groups that mention it,
     /// built on first use. Without it every local window rescanned every edge
     /// and every group, and refinement spent its whole budget building
@@ -499,8 +500,9 @@ pub(crate) fn build_model_with_calls(
         .iter()
         .map(|issue| issue.reason.clone())
         .collect();
-    let fixed_known_signals = infer_fixed_known_signals(circuit, &input_indices);
-    let constant_signals = infer_constant_signals(circuit);
+    let opcode_index = OpcodeIndex::new(circuit);
+    let fixed_known_signals = infer_fixed_known_signals(circuit, &input_indices, &opcode_index);
+    let constant_signals = infer_constant_signals(circuit, &opcode_index);
 
     AcirModel {
         n_wires: next_aux_wire,
@@ -517,6 +519,7 @@ pub(crate) fn build_model_with_calls(
         unsupported_issues,
         abstracted_issues,
         dependency_edges,
+        opcode_index,
         wire_index: std::sync::OnceLock::new(),
     }
 }

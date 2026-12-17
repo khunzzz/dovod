@@ -2,6 +2,7 @@
 //! pass the same replay path as externally supplied proofs before any output.
 mod command;
 mod finite;
+mod local;
 mod polynomial;
 mod replay;
 pub(crate) mod research;

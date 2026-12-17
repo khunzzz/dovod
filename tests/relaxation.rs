@@ -13,6 +13,20 @@ use std::{
 };
 
 fn scan(functions: Vec<Circuit<F>>, options: &[&str]) -> Value {
+    scan_with_lemmas(functions, options, "all")
+}
+
+// Preserve coverage of solver, refinement, child timeout and --no-solve:
+// the default joint linear rule now proves this identity before SMT.
+fn scan_without_linear(options: &[&str]) -> Value {
+    scan_with_lemmas(
+        cancellation(true),
+        options,
+        "single,euclid,condzero,blackbox",
+    )
+}
+
+fn scan_with_lemmas(functions: Vec<Circuit<F>>, options: &[&str], lemmas: &str) -> Value {
     static ID: AtomicUsize = AtomicUsize::new(0);
     let file = std::env::temp_dir().join(format!(
         "dovod-relax-{}-{}.json",
@@ -27,6 +41,7 @@ fn scan(functions: Vec<Circuit<F>>, options: &[&str]) -> Value {
     let handle = fs::File::create_new(&file).unwrap();
     serde_json::to_writer(handle, &artifact).unwrap();
     let out = Command::new(env!("CARGO_BIN_EXE_dovod"))
+        .env("DOVOD_LEMMAS", lemmas)
         .arg("scan")
         .arg(&file)
         .args(["--targets", "returns", "--format", "json"])
@@ -96,8 +111,31 @@ fn output(report: &Value) -> &Value {
 }
 
 #[test]
+fn joint_linear_cancellation_is_static_only_with_shared_x() {
+    for (fixed, cancel, status) in [
+        ("all-params", true, "verified"),
+        ("public", true, "unknown"),
+        ("all-params", false, "unknown"),
+    ] {
+        let r = scan(
+            cancellation(cancel),
+            &["--fixed", fixed, "--no-solve", "--no-refine"],
+        );
+        let t = output(&r);
+        assert_eq!(t["status"], status, "{t}");
+        assert_eq!(t["unsupported_opcodes"], json!([0]));
+        assert_eq!(t["model"], "overapproximation");
+        assert!(t["proof"].is_null());
+        if status == "verified" {
+            assert_eq!(t["decided_by"], "linear_propagation");
+            assert_eq!(t["query_orig_constraint_count"], 0);
+        }
+    }
+}
+
+#[test]
 fn cancellation_proved_without_assuming_call_is_a_function() {
-    let report = scan(cancellation(true), &["--no-refine"]);
+    let report = scan_without_linear(&["--no-refine"]);
     let target = output(&report);
     assert_eq!(target["status"], "verified", "{target}");
     assert_eq!(target["decided_by"], "solver");
@@ -135,7 +173,11 @@ fn relaxed_pair_without_full_validation_is_unknown() {
 #[test]
 fn static_skip_and_public_mode_do_not_claim_a_proof() {
     for flags in [vec!["--no-solve"], vec!["--fixed", "public", "--no-refine"]] {
-        let r = scan(cancellation(true), &flags);
+        let r = if flags.contains(&"--no-solve") {
+            scan_without_linear(&flags)
+        } else {
+            scan(cancellation(true), &flags)
+        };
         let t = output(&r);
         assert_eq!(t["status"], "unknown", "{t}");
         assert_eq!(t["unsupported_opcodes"], json!([0]));
@@ -159,7 +201,7 @@ fn relaxed_proof_survives_refinement_and_isolation() {
             "5000",
         ],
     ] {
-        let report = scan(cancellation(true), &flags);
+        let report = scan_without_linear(&flags);
         let t = output(&report);
         assert_eq!(t["status"], "verified", "{flags:?} {t}");
         assert_eq!(t["proof"], "unsat_under_relaxation");
@@ -270,18 +312,15 @@ fn isolated_solver_keeps_an_already_proved_callee() {
 
 #[test]
 fn timeout_never_becomes_proof_or_finding() {
-    let r = scan(
-        cancellation(true),
-        &[
-            "--no-refine",
-            "--target-timeout",
-            "0",
-            "--solver",
-            "cvc5",
-            "--theory",
-            "nia",
-        ],
-    );
+    let r = scan_without_linear(&[
+        "--no-refine",
+        "--target-timeout",
+        "0",
+        "--solver",
+        "cvc5",
+        "--theory",
+        "nia",
+    ]);
     let t = output(&r);
     assert_eq!(t["status"], "unknown");
     assert_eq!(t["unsupported_opcodes"], json!([0]));

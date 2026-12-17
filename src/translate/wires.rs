@@ -8,6 +8,60 @@ use acir::{
 };
 
 use super::ir::signal_for;
+use std::collections::{HashMap, VecDeque};
+
+/// Original opcode numbers, not translated group numbers. Sparse even for
+/// widely spaced witness ids. Repeated factors never duplicate a site.
+#[derive(Clone, Debug)]
+pub(crate) struct OpcodeIndex(HashMap<usize, Vec<usize>>);
+
+impl OpcodeIndex {
+    pub(crate) fn new(circuit: &Circuit<FieldElement>) -> Self {
+        let mut sites = HashMap::<usize, Vec<usize>>::new();
+        for (id, op) in circuit.opcodes.iter().enumerate() {
+            for wire in opcode_wires(op) {
+                let list = sites.entry(wire).or_default();
+                if list.last() != Some(&id) {
+                    list.push(id);
+                }
+            }
+        }
+        Self(sites)
+    }
+
+    pub(crate) fn sites(&self, wire: usize) -> &[usize] {
+        self.0.get(&wire).map_or(&[], Vec::as_slice)
+    }
+}
+
+pub(crate) struct Worklist<'a> {
+    index: &'a OpcodeIndex,
+    queue: VecDeque<usize>,
+    pending: Vec<bool>,
+}
+
+impl<'a> Worklist<'a> {
+    pub(crate) fn new(index: &'a OpcodeIndex, len: usize) -> Self {
+        Self {
+            index,
+            queue: (0..len).collect(),
+            pending: vec![true; len],
+        }
+    }
+    pub(crate) fn pop(&mut self) -> Option<usize> {
+        let id = self.queue.pop_front()?;
+        self.pending[id] = false;
+        Some(id)
+    }
+    pub(crate) fn notify(&mut self, wire: usize) {
+        for &id in self.index.sites(wire) {
+            if !self.pending[id] {
+                self.pending[id] = true;
+                self.queue.push_back(id);
+            }
+        }
+    }
+}
 
 pub(crate) fn opcode_wires(opcode: &Opcode<FieldElement>) -> Vec<usize> {
     let mut wires = Vec::new();
