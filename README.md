@@ -42,6 +42,21 @@ cargo run -- scan examples/artifacts/verified_division_hint.json \
 после `nargo compile`. Версия ACIR должна быть совместима с зависимостью
 `acir` из [Cargo.toml](Cargo.toml).
 
+## Построить сертификат по самому ACIR
+
+Для арифметической функции можно обойтись без SMT и без заранее известного доказательства.
+В примере выход `w2` равен `x³ + bx + 7`, где `x` и `b` — фиксированные параметры.
+
+```bash
+f=examples/certificates/cubic.json
+./target/release/dovod proof create "$f" --witness 2 --compose > cubic.proof.json
+./target/release/dovod proof verify "$f" cubic.proof.json --witness 2 --compose
+```
+
+`verify` заново читает уравнения из ACIR. Он проверяет один выход, а не всю программу.
+Профили, импорт из `scan`, ограничения и [пример с двумя локальными тождествами](examples/certificates/README.md).
+[Устройство проверяющего и конечные математические модели](docs/POSITIVE_CERTIFICATES.md).
+
 ## Проверить готовое полиномиальное доказательство
 
 ```bash

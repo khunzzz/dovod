@@ -6,11 +6,13 @@
 //! - `analysis`: target and refinement policy, independent of solver libraries.
 //! - `backend`: adapters for Picus and isolated cvc5 windows.
 //! - `certify` + `concrete`: independent validation against ACIR.
+//! - `certificates`: positive arithmetic proofs bound to the original artifact.
 //! - `scan`: CLI orchestration and isolated workers.
 
 mod analysis;
 mod artifact;
 mod backend;
+mod certificates;
 mod certify;
 mod cli;
 mod concrete;
@@ -35,6 +37,8 @@ pub fn run() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Command::Scan(args) => scan::scan(args),
+        Command::Proof(args) => certificates::run(args),
+        Command::ProofLab(args) => certificates::research::run(args),
         Command::ProofCheck {
             bundle,
             combine,

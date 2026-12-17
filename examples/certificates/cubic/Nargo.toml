@@ -1,0 +1,4 @@
+[package]
+name = "dovod_positive_example"
+type = "bin"
+authors = [""]

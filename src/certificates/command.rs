@@ -1,0 +1,161 @@
+use super::{Proof, SCHEMA, replay, scan_import, statement::Problem, synthesis};
+use crate::{
+    cli::CliFixedMode,
+    weighted::{MAX_BYTES, schema::Profile},
+};
+use clap::{Args, Subcommand};
+use color_eyre::eyre::{Result, WrapErr, ensure};
+use std::{
+    fs::File,
+    io::{self, Read},
+    path::{Path, PathBuf},
+};
+
+#[derive(Debug, Args)]
+pub(crate) struct ProofArgs {
+    #[command(subcommand)]
+    command: Action,
+}
+
+#[derive(Debug, Subcommand)]
+enum Action {
+    /// Produce a checked proof, or fail without a verdict. No SMT or witness values.
+    Create {
+        #[command(flatten)]
+        claim: Claim,
+        /// Use quadratic factors from an existing schema-4 scan (JSON or -) instead of search.
+        #[arg(long, conflicts_with_all = ["via", "compose"])]
+        from_scan: Option<PathBuf>,
+    },
+    /// Rebuild the statement and check every identity. Does not run search.
+    Verify {
+        #[command(flatten)]
+        claim: Claim,
+        /// Bound certificate file, or - for stdin.
+        certificate: PathBuf,
+        /// Emit an unbound proof-check v2 bundle instead of a receipt (single step only).
+        #[arg(long)]
+        bundle: bool,
+    },
+}
+
+#[derive(Debug, Args)]
+pub(super) struct Claim {
+    /// Original compiled Noir artifact; SHA-256 binds its exact bytes.
+    artifact: PathBuf,
+    /// Zero-based program number in a contract artifact.
+    #[arg(long, default_value_t = 0)]
+    pub program: usize,
+    /// Zero-based ACIR function number in the selected program.
+    #[arg(long, default_value_t = 0)]
+    pub circuit: usize,
+    /// Required ACIR return witness number, not the SMT signal number.
+    #[arg(long)]
+    pub witness: u32,
+    #[arg(long, value_enum, default_value = "all-params")]
+    pub fixed: CliFixedMode,
+    /// Intermediate witness to certify first (repeat in dependency order).
+    #[arg(long)]
+    pub via: Vec<u32>,
+    /// Build or accept a checked chain of intermediate lemmas (total degree only).
+    #[arg(long, conflicts_with_all = ["via", "profile"])]
+    pub compose: bool,
+    /// Maximum total degree per product in each local identity.
+    #[arg(long,default_value_t=2,value_parser=clap::value_parser!(u8).range(1..=4))]
+    pub degree: u8,
+    /// Additional joint budget in statement witness order, e.g. 5:1,2,1 (repeatable).
+    #[arg(long,value_parser=parse_profile,value_name="BUDGET:WEIGHTS")]
+    pub profile: Vec<Profile>,
+}
+
+fn parse_profile(spec: &str) -> Result<Profile, String> {
+    let (budget, weights) = spec.split_once(':').ok_or("expected BUDGET:WEIGHTS")?;
+    let budget = budget.parse().map_err(|_| "expected a u64 budget")?;
+    let weights = weights
+        .split(',')
+        .map(str::parse::<u32>)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|_| "expected comma-separated u32 weights")?;
+    Ok(Profile { budget, weights })
+}
+
+pub(super) fn read(path: &Path, limit: usize, stdin: bool) -> Result<Vec<u8>> {
+    let reader: Box<dyn Read> = if stdin && path == Path::new("-") {
+        Box::new(io::stdin().lock())
+    } else {
+        Box::new(File::open(path).wrap_err_with(|| format!("cannot open {}", path.display()))?)
+    };
+    let mut bytes = Vec::new();
+    reader.take((limit + 1) as u64).read_to_end(&mut bytes)?;
+    ensure!(bytes.len() <= limit, "input exceeds {limit} bytes");
+    Ok(bytes)
+}
+
+fn load(mut claim: Claim, supplied: Option<&Proof>) -> Result<Problem> {
+    let bytes = read(&claim.artifact, 8 * MAX_BYTES, false)?;
+    let program = super::statement::decode(&bytes, claim.program)?;
+    if claim.compose {
+        // Only the lemma order is a hint. The verifier validates the layout
+        // and every dependency; it never needs to run the producer's search.
+        claim.via = match supplied {
+            Some(proof) => proof.statement.via.clone(),
+            None => {
+                let flat = Problem::bind(&bytes, &program, &claim)?;
+                let order = synthesis::composition::order(&flat);
+                if order.is_empty() {
+                    return Ok(flat);
+                }
+                order
+            }
+        };
+    }
+    Problem::bind(&bytes, &program, &claim)
+}
+
+pub(crate) fn run(args: ProofArgs) -> Result<()> {
+    let output = match args.command {
+        Action::Create { claim, from_scan } => {
+            let problem = load(claim, None)?;
+            let steps = if let Some(path) = from_scan {
+                vec![scan_import::convert(
+                    &problem,
+                    &read(&path, 4 * MAX_BYTES, true)?,
+                )?]
+            } else {
+                synthesis::prove(&problem)?
+            };
+            let proof = Proof {
+                schema: SCHEMA.into(),
+                statement: problem.statement.clone(),
+                steps,
+            };
+            let json = serde_json::to_string(&proof)?;
+            ensure!(json.len() < MAX_BYTES, "certificate exceeds output limit");
+            replay::verify(&problem, &proof)?;
+            json
+        }
+        Action::Verify {
+            claim,
+            certificate,
+            bundle,
+        } => {
+            let proof: Proof = serde_json::from_slice(&read(&certificate, MAX_BYTES, true)?)
+                .wrap_err("invalid certificate JSON")?;
+            let problem = load(claim, Some(&proof))?;
+            let receipt = replay::verify(&problem, &proof)?;
+            if bundle {
+                ensure!(
+                    proof.steps.len() == 1,
+                    "bundle export requires a single step"
+                );
+                let json = serde_json::to_string(&problem.bundle(0, &proof.steps[0]))?;
+                ensure!(json.len() < MAX_BYTES, "bundle exceeds proof-check limit");
+                json
+            } else {
+                serde_json::to_string(&receipt)?
+            }
+        }
+    };
+    println!("{output}");
+    Ok(())
+}

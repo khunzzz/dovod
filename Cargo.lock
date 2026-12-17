@@ -755,6 +755,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "dovod"
+version = "0.1.0"
+dependencies = [
+ "acir",
+ "acvm",
+ "base64 0.22.1",
+ "bn254_blackbox_solver",
+ "clap",
+ "color-eyre",
+ "cvc5-ff",
+ "flate2",
+ "num-bigint 0.4.6",
+ "num-traits",
+ "picus-smt",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "ecdsa"
 version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1122,25 +1142,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.3",
-]
-
-[[package]]
-name = "dovod"
-version = "0.1.0"
-dependencies = [
- "acir",
- "acvm",
- "base64 0.22.1",
- "bn254_blackbox_solver",
- "clap",
- "color-eyre",
- "cvc5-ff",
- "flate2",
- "num-bigint 0.4.6",
- "num-traits",
- "picus-smt",
- "serde",
- "serde_json",
 ]
 
 [[package]]
