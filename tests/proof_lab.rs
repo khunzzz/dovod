@@ -31,6 +31,8 @@ fn report(out: Output) -> Value {
 }
 #[path = "lab/observations.rs"]
 mod observations;
+#[path = "lab/p16.rs"]
+mod p16;
 #[path = "lab/paths.rs"]
 mod paths;
 #[path = "lab/structure.rs"]

@@ -1,6 +1,7 @@
 //! Small exact conflict models. No implicit field equations outside the cube model.
 mod cube;
 mod orbits;
+mod p16;
 mod plane;
 mod rectangle;
 mod signatures;
@@ -16,6 +17,7 @@ use serde_json::{Value, json};
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Request {
+    P16(p16::Request),
     Signatures(signatures::Input),
     Orbits(orbits::Input),
     Rectangle(rectangle::Input),
@@ -63,6 +65,7 @@ enum Request {
 pub(super) fn evaluate(bytes: &[u8]) -> Result<Value> {
     ensure!(bytes.len() <= 65_536, "conflict: input exceeds 65536 bytes");
     match serde_json::from_slice(bytes)? {
+        Request::P16(x) => x.evaluate(),
         Request::Signatures(x) => x.evaluate(),
         Request::Orbits(x) => x.evaluate(),
         Request::Rectangle(x) => x.evaluate(),
