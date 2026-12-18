@@ -50,6 +50,19 @@ pub(super) fn decode_bounded(bytes: &[u8], index: usize, limit: u64) -> Result<P
         }
         _ => bail!("expected one artifact type and a valid program index"),
     };
+    decode_data(data, limit).map(|(p, _)| p)
+}
+
+pub(super) fn programs(bytes: &[u8]) -> Result<Vec<String>> {
+    let artifact: Artifact = serde_json::from_slice(bytes).wrap_err("invalid artifact")?;
+    match (artifact.bytecode, artifact.functions) {
+        (Some(s), None) => Ok(vec![s]),
+        (None, Some(fs)) if !fs.is_empty() => Ok(fs.into_iter().map(|f| f.bytecode).collect()),
+        _ => bail!("expected a Noir program or non-empty contract"),
+    }
+}
+
+pub(super) fn decode_data(data: &str, limit: u64) -> Result<(Program<F>, bool)> {
     let compressed = STANDARD
         .decode(data)
         .wrap_err("invalid bytecode encoding")?;
@@ -58,7 +71,8 @@ pub(super) fn decode_bounded(bytes: &[u8], index: usize, limit: u64) -> Result<P
     let gz = flate2::read::GzDecoder::new(compressed.as_slice());
     let size = std::io::copy(&mut gz.take(limit + 1), &mut std::io::sink())?;
     ensure!(size <= limit, "expanded bytecode exceeds limit");
-    Program::deserialize_program(&compressed).wrap_err("invalid ACIR bytecode")
+    let program = Program::deserialize_program(&compressed).wrap_err("invalid ACIR bytecode")?;
+    Ok((program, size <= MAX_EXPANDED))
 }
 
 pub(super) struct Problem {

@@ -143,6 +143,13 @@ fn create(problem: &Problem, from_scan: Option<PathBuf>) -> Result<Proof> {
     } else {
         synthesis::prove(problem)?
     };
+    checked(problem, steps)
+}
+
+pub(super) fn checked(
+    problem: &Problem,
+    steps: Vec<crate::weighted::schema::Certificate>,
+) -> Result<Proof> {
     let proof = Proof {
         schema: SCHEMA.into(),
         statement: problem.statement.clone(),

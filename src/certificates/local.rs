@@ -206,6 +206,15 @@ pub(super) fn run(claim: &Claim, certificate: Option<&Path>) -> Result<String> {
     let bytes = read(&claim.artifact, 8 * MAX_BYTES, false)?;
     // The local format stores sparse opcode IDs, never global exponent vectors.
     let program = decode_bounded(&bytes, claim.program, 48 * MAX_BYTES as u64)?;
+    checked(claim, &bytes, &program, certificate)
+}
+
+pub(super) fn checked(
+    claim: &Claim,
+    bytes: &[u8],
+    program: &acir::circuit::Program<F>,
+    certificate: Option<&Path>,
+) -> Result<String> {
     let c = program
         .functions
         .get(claim.circuit)
@@ -251,7 +260,7 @@ pub(super) fn run(claim: &Claim, certificate: Option<&Path>) -> Result<String> {
         .into(),
         artifact_sha256: format!(
             "{:064x}",
-            num_bigint::BigUint::from_bytes_be(&Sha256::digest(&bytes))
+            num_bigint::BigUint::from_bytes_be(&Sha256::digest(bytes))
         ),
         program: claim.program,
         circuit: claim.circuit,

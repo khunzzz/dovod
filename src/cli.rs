@@ -18,6 +18,9 @@ pub(crate) struct Cli {
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum Command {
+    /// Prove return uniqueness at equal inputs, selecting proof methods automatically.
+    Prove(ProveArgs),
+
     /// Prove targets uniquely determined, or find two witnesses that differ
     /// (SMT self-composition after propagation and local refinement).
     Scan(ScanArgs),
@@ -119,6 +122,18 @@ pub(crate) struct ScanTargetArgs {
     /// ACIR witness index of the target.
     #[arg(long)]
     pub(crate) witness: u32,
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct ProveArgs {
+    /// Compiled Noir JSON, not a .nr source file.
+    pub(crate) artifact: PathBuf,
+    /// Stages (-v), per-output decisions (-vv), attempts and timings (-vvv) on stderr.
+    #[arg(short, long, action = clap::ArgAction::Count)]
+    pub(crate) verbose: u8,
+    /// JSON includes available replayable certificates.
+    #[arg(long, value_enum, default_value = "human")]
+    pub(crate) format: CliOutputFormat,
 }
 
 #[derive(Debug, Args)]
