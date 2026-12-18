@@ -6,12 +6,16 @@ use super::{
 };
 use crate::{
     cli::CliFixedMode,
-    translate::{OpcodeIndex, Worklist, signal_for},
+    translate::{
+        OpcodeIndex, Worklist,
+        guarded::{Facts, pair},
+        signal_for,
+    },
     weighted::MAX_BYTES,
 };
 use acir::{
     AcirField, FieldElement as F,
-    circuit::{Circuit, Opcode},
+    circuit::{Circuit, Opcode, opcodes::BlackBoxFuncCall},
     native_types::Witness,
 };
 use color_eyre::eyre::{Result, bail, ensure, eyre};
@@ -34,7 +38,44 @@ struct LocalProof {
     steps: Vec<Vec<usize>>,
 }
 
-type Known = BTreeSet<Witness>;
+#[derive(Clone, Default)]
+struct Known {
+    wires: BTreeSet<Witness>,
+    products: BTreeSet<(Witness, Witness)>,
+}
+
+// The producer chooses opcode IDs, not premises or conclusions. Replay
+// re-derives structural facts from the artifact and checks each supplied ID
+// against its own prefix. No Brillig result is a proof of a value.
+fn mixed_step(c: &Circuit<F>, id: usize, facts: &Facts, known: &mut Known) -> Option<Vec<Witness>> {
+    let Opcode::AssertZero(e) = c.opcodes.get(id)? else {
+        return None;
+    };
+    let has = |w| known.wires.contains(&w);
+    if let Some(z) = facts.zero_output(id, has) {
+        known.wires.insert(z);
+        return Some(vec![z]);
+    }
+    if let Some((b, q, r)) = facts.gated(e, has) {
+        let mut wake = vec![];
+        for w in [q, r] {
+            if known.products.insert(pair(b, w)) {
+                wake.push(w);
+            }
+        }
+        if !wake.is_empty() {
+            return Some(wake);
+        }
+    }
+    if let Some(row) = residual(c, id, known)
+        && let &[(q, k), (r, l)] = row.as_slice()
+        && (facts.split(q, k, r, l, None) || facts.split(r, l, q, k, None))
+    {
+        known.wires.extend([q, r]);
+        return Some(vec![q, r]);
+    }
+    None
+}
 
 /// In the difference of two solutions constants, determined summands and
 /// products of determined factors vanish. An unknown factor is never divided
@@ -43,30 +84,50 @@ fn residual(c: &Circuit<F>, id: usize, known: &Known) -> Option<Vec<(Witness, F)
     let Opcode::AssertZero(e) = c.opcodes.get(id)? else {
         return None;
     };
-    if e.mul_terms
-        .iter()
-        .any(|(k, x, y)| !(k.is_zero() || known.contains(x) && known.contains(y)))
-    {
+    if e.mul_terms.iter().any(|(k, x, y)| {
+        !(k.is_zero()
+            || known.wires.contains(x) && known.wires.contains(y)
+            || known.products.contains(&pair(*x, *y)))
+    }) {
         return None;
     }
     let mut terms = BTreeMap::new();
     for &(k, w) in &e.linear_combinations {
-        if !known.contains(&w) {
+        if !known.wires.contains(&w) {
             *terms.entry(w).or_insert(F::zero()) += k;
         }
     }
     Some(terms.into_iter().filter(|(_, k)| !k.is_zero()).collect())
 }
 
-fn schedule(c: &Circuit<F>, mut known: Known, target: Witness) -> Result<Vec<Vec<usize>>> {
-    let index = OpcodeIndex::new(c);
-    let mut work = Worklist::new(&index, c.opcodes.len());
+fn schedule(
+    c: &Circuit<F>,
+    mut known: Known,
+    target: Witness,
+    index: &OpcodeIndex,
+    facts: Option<&Facts>,
+) -> Result<Vec<Vec<usize>>> {
+    let mut work = Worklist::new(index, c.opcodes.len());
+    let mut used = vec![false; c.opcodes.len()];
     let mut pairs = BTreeMap::new();
     let mut steps = Vec::new();
-    while !known.contains(&target) {
+    while !known.wires.contains(&target) {
         let Some(id) = work.pop() else {
             bail!("no local certificate for requested target")
         };
+        if used[id] {
+            continue;
+        }
+        if let Some(facts) = facts
+            && let Some(wake) = mixed_step(c, id, facts, &mut known)
+        {
+            steps.push(vec![id]);
+            used[id] = true;
+            for w in wake {
+                work.notify(signal_for(w));
+            }
+            continue;
+        }
         let Some(row) = residual(c, id, &known) else {
             continue;
         };
@@ -77,12 +138,14 @@ fn schedule(c: &Circuit<F>, mut known: Known, target: Witness) -> Result<Vec<Vec
                 if a * v == b * u {
                     continue;
                 }
+                used[other] = true;
                 steps.push(vec![other, id]);
             }
             _ => continue,
         }
+        used[id] = true;
         for (w, _) in row {
-            known.insert(w);
+            known.wires.insert(w);
             work.notify(signal_for(w));
         }
     }
@@ -96,13 +159,20 @@ fn replay(
     mut known: Known,
     target: Witness,
     steps: &[Vec<usize>],
+    facts: Option<&Facts>,
 ) -> Result<usize> {
     let mut used = BTreeSet::new();
     let mut matrices = HashSet::new();
     let mut reused = 0;
     for block in steps {
-        ensure!(!known.contains(&target), "extra local step");
+        ensure!(!known.wires.contains(&target), "extra local step");
         ensure!(matches!(block.len(), 1 | 2), "invalid local block size");
+        if let ([id], Some(facts)) = (block.as_slice(), facts)
+            && mixed_step(c, *id, facts, &mut known).is_some()
+        {
+            ensure!(used.insert(*id), "repeated local opcode");
+            continue;
+        }
         let mut rows = Vec::new();
         for &id in block {
             ensure!(used.insert(id), "repeated local opcode");
@@ -126,16 +196,16 @@ fn replay(
                 reused += 1;
             }
         }
-        known.extend(rows[0].iter().map(|&(w, _)| w));
+        known.wires.extend(rows[0].iter().map(|&(w, _)| w));
     }
-    ensure!(known.contains(&target), "target not established");
+    ensure!(known.wires.contains(&target), "target not established");
     Ok(reused)
 }
 
 pub(super) fn run(claim: &Claim, certificate: Option<&Path>) -> Result<String> {
     let bytes = read(&claim.artifact, 8 * MAX_BYTES, false)?;
     // The local format stores sparse opcode IDs, never global exponent vectors.
-    let program = decode_bounded(&bytes, claim.program, 16 * 1024 * 1024)?;
+    let program = decode_bounded(&bytes, claim.program, 48 * MAX_BYTES as u64)?;
     let c = program
         .functions
         .get(claim.circuit)
@@ -149,22 +219,36 @@ pub(super) fn run(claim: &Claim, certificate: Option<&Path>) -> Result<String> {
         c.public_parameters.0.is_disjoint(&c.private_parameters),
         "overlapping parameter sets"
     );
-    ensure!(c.opcodes.len() <= 100_000, "too many local opcodes");
+    ensure!(c.opcodes.len() <= 300_000, "too many local opcodes");
+    let mut mixed = false;
     for opcode in &c.opcodes {
-        let Opcode::AssertZero(e) = opcode else {
-            bail!("only AssertZero is supported")
-        };
-        ensure!(
-            e.mul_terms.len() + e.linear_combinations.len() <= 64,
-            "local row too wide"
-        );
+        match opcode {
+            Opcode::AssertZero(e) => ensure!(
+                e.mul_terms.len() + e.linear_combinations.len() <= 64,
+                "local row too wide"
+            ),
+            Opcode::BlackBoxFuncCall(BlackBoxFuncCall::RANGE { .. })
+            | Opcode::BrilligCall { .. } => mixed = true,
+            _ => bail!("unsupported local opcode"),
+        }
     }
-    let known = match claim.fixed {
-        CliFixedMode::Public => c.public_parameters.0.clone(),
-        CliFixedMode::AllParams => c.circuit_arguments(),
+    let known = Known {
+        wires: match claim.fixed {
+            CliFixedMode::Public => c.public_parameters.0.clone(),
+            CliFixedMode::AllParams => c.circuit_arguments(),
+        },
+        ..Default::default()
     };
+    let index = OpcodeIndex::new(c);
+    let facts = mixed.then(|| Facts::new(c, &index));
+    let limit = if mixed { 4 * MAX_BYTES } else { MAX_BYTES };
     let mut proof = LocalProof {
-        schema: "dovod-local-bn254-v1".into(),
+        schema: if mixed {
+            "dovod-local-bn254-v2"
+        } else {
+            "dovod-local-bn254-v1"
+        }
+        .into(),
         artifact_sha256: format!(
             "{:064x}",
             num_bigint::BigUint::from_bytes_be(&Sha256::digest(&bytes))
@@ -176,7 +260,7 @@ pub(super) fn run(claim: &Claim, certificate: Option<&Path>) -> Result<String> {
         steps: vec![],
     };
     if let Some(path) = certificate {
-        let raw = read(path, MAX_BYTES, true)?;
+        let raw = read(path, limit, true)?;
         ensure!(
             raw.trim_ascii_start().starts_with(b"{"),
             "expected local proof object"
@@ -193,9 +277,9 @@ pub(super) fn run(claim: &Claim, certificate: Option<&Path>) -> Result<String> {
         );
         proof.steps = supplied.steps;
     } else {
-        proof.steps = schedule(c, known.clone(), target)?;
+        proof.steps = schedule(c, known.clone(), target, &index, facts.as_ref())?;
     }
-    let reused = replay(c, known, target, &proof.steps)?;
+    let reused = replay(c, known, target, &proof.steps, facts.as_ref())?;
     if certificate.is_some() {
         return Ok(serde_json::json!({
             "status": "verified", "schema": proof.schema,
@@ -207,9 +291,6 @@ pub(super) fn run(claim: &Claim, certificate: Option<&Path>) -> Result<String> {
         .to_string());
     }
     let out = serde_json::to_string(&proof)?;
-    ensure!(
-        out.len() < MAX_BYTES,
-        "local certificate exceeds output limit"
-    );
+    ensure!(out.len() < limit, "local certificate exceeds output limit");
     Ok(out)
 }

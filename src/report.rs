@@ -94,6 +94,9 @@ pub(crate) struct CircuitReport {
     pub(crate) alt_constraint_count: usize,
     pub(crate) unsupported_reasons: Vec<String>,
     pub(crate) abstracted_reasons: Vec<String>,
+    /// Ordered indices into abstracted_reasons for each shared component.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) abstraction_groups: Vec<Vec<usize>>,
     pub(crate) variables: VariableReport,
     pub(crate) classification: ModelDeterminism,
     pub(crate) targets: Vec<TargetReport>,
@@ -272,6 +275,8 @@ pub(crate) struct TargetReport {
     // may be spurious. Empty for fully-translated targets.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) abstraction_notes: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) abstraction_group: Option<usize>,
     // ABI-derived name of this witness (parameter path or return slot), when
     // the artifact carries an ABI. Best-effort display sugar.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -387,6 +392,7 @@ impl TargetReport {
             counterexample: outcome.counterexample,
             certificate: outcome.certificate,
             abstraction_notes: Vec::new(),
+            abstraction_group: None,
             abi_name: None,
             source_locations: Vec::new(),
         }
@@ -440,6 +446,7 @@ impl TargetReport {
             counterexample: None,
             certificate: None,
             abstraction_notes: Vec::new(),
+            abstraction_group: None,
             abi_name: None,
             source_locations: Vec::new(),
         }
@@ -447,11 +454,59 @@ impl TargetReport {
 }
 
 impl ScanReport {
+    pub(crate) fn print_summary(&self, format: crate::cli::CliOutputFormat) -> Result<()> {
+        if matches!(format, crate::cli::CliOutputFormat::Human) {
+            println!(
+                "{} targets: {} verified, {} unsafe, {} unknown, {} unsupported, {} errors",
+                self.summary.targets,
+                self.summary.verified,
+                self.summary.unsafe_,
+                self.summary.unknown,
+                self.summary.unsupported,
+                self.summary.error
+            );
+            for p in &self.programs {
+                for c in &p.circuits {
+                    println!(
+                        "{}::{}: {:?} ({} abstractions, {} unsupported; see full report for evidence)",
+                        p.name,
+                        c.name,
+                        c.classification,
+                        c.abstracted_reasons.len(),
+                        c.unsupported_reasons.len()
+                    );
+                }
+            }
+            return Ok(());
+        }
+        let programs = self
+            .programs
+            .iter()
+            .map(|p| {
+                let circuits=p.circuits.iter().map(|c|serde_json::json!({
+                "index":c.index,"name":c.name,"classification":c.classification,
+                "variables":c.variables,"refined_wires":c.refined_wires,
+                "abstracted":c.abstracted_reasons.len(),"unsupported":c.unsupported_reasons.len()
+            })).collect::<Vec<_>>();
+                serde_json::json!({"name":p.name,"circuits":circuits})
+            })
+            .collect::<Vec<_>>();
+        println!(
+            "{}",
+            serde_json::json!({"schema_version":9,"summary_only":true,"artifact":self.artifact,
+            "fixed_mode":self.fixed_mode,"target_mode":self.target_mode,"summary":self.summary,"programs":programs})
+        );
+        Ok(())
+    }
+
     pub(crate) fn print(&self, format: OutputFormat) -> Result<()> {
         match format {
             OutputFormat::Json => {
-                serde_json::to_writer_pretty(std::io::stdout(), self)?;
-                println!();
+                use std::io::Write;
+                let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+                serde_json::to_writer_pretty(&mut out, self)?;
+                writeln!(out)?;
+                out.flush()?;
             }
         }
         Ok(())
@@ -680,6 +735,18 @@ impl ScanReport {
                     println!("    unsupported: {reason}");
                 }
 
+                if verbose {
+                    for (i, ids) in circuit
+                        .abstraction_groups
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, ids)| !ids.is_empty())
+                    {
+                        println!(
+                            "    abstraction_groups[{i}] -> abstracted_reasons indices: {ids:?}"
+                        );
+                    }
+                }
                 for reason in &circuit.abstracted_reasons {
                     println!("    abstracted: {reason}");
                 }

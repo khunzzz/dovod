@@ -24,7 +24,7 @@ enum Action {
     Create {
         #[command(flatten)]
         claim: Claim,
-        /// Compose local one- and two-equation rank proofs instead of polynomial search.
+        /// Compose local rank, range and guarded arithmetic steps instead of polynomial search.
         #[arg(long, conflicts_with_all = ["from_scan", "compose", "via", "profile", "degree"])]
         local: bool,
         /// Use quadratic factors from an existing schema-4 scan (JSON or -) instead of search.
@@ -43,7 +43,7 @@ enum Action {
     Verify {
         #[command(flatten)]
         claim: Claim,
-        /// Replay a local rank proof on the original ACIR, without search.
+        /// Replay a local proof on the original ACIR, without schedule search.
         #[arg(long, conflicts_with_all = ["from_scan", "compose", "via", "profile", "degree", "bundle"])]
         local: bool,
         /// Bound certificate file, or - for stdin.
