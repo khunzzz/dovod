@@ -4,6 +4,7 @@ pub(crate) mod auto;
 mod command;
 mod finite;
 mod local;
+mod math;
 mod polynomial;
 mod replay;
 pub(crate) mod research;

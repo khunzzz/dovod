@@ -16,12 +16,12 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{fmt::Arguments, time::Instant};
 
-struct Trace {
+pub(super) struct Trace {
     level: u8,
     start: Instant,
 }
 impl Trace {
-    fn log(&self, level: u8, stage: &str, detail: Arguments<'_>) {
+    pub(super) fn log(&self, level: u8, stage: &str, detail: Arguments<'_>) {
         if self.level >= level {
             if self.level >= 3 {
                 eprint!("+{:>7.2}ms ", self.start.elapsed().as_secs_f64() * 1000.0);
@@ -125,10 +125,16 @@ fn prove_smt(model: &AcirModel, target: Witness, trace: &Trace) -> Result<bool> 
                     target.0
                 ),
             );
-            if matches!(
-                backend.solve(model.query(target, slice), timeout)?,
-                crate::model::Answer::Unsat
-            ) {
+            let query = model.query(target, slice);
+            trace.log(
+                4,
+                "query",
+                format_args!(
+                    "w{}: x{} != y{} under {phase} constraints (equal inputs)",
+                    target.0, query.target, query.target
+                ),
+            );
+            if matches!(backend.solve(query, timeout)?, crate::model::Answer::Unsat) {
                 trace.log(3, "smt", format_args!("w{} {phase} UNSAT", target.0));
                 return Ok(true);
             }
@@ -194,6 +200,9 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                     degree: 2,
                     profile: Vec::new(),
                 };
+                if trace.level >= 4 {
+                    super::math::goal(&trace, &claim, c);
+                }
                 trace.log(2, "local", format_args!("w{witness}"));
                 let mut out = Output {
                     program,
@@ -203,7 +212,13 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                     method: "none",
                     proof: None,
                 };
-                match local::checked(&claim, &bytes, &acir, None) {
+                match local::checked(
+                    &claim,
+                    &bytes,
+                    &acir,
+                    None,
+                    (trace.level >= 4).then_some(&trace),
+                ) {
                     Ok(json) => {
                         let proof: Value = serde_json::from_str(&json)?;
                         trace.log(
@@ -237,6 +252,9 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                         "replay",
                         format_args!("w{witness} steps={}", proof.steps.len()),
                     );
+                    if trace.level >= 4 {
+                        super::math::identity(&trace, c, &proof);
+                    }
                     out.method = method;
                     out.proof = Some(serde_json::to_value(proof)?);
                     out.status = "verified";
@@ -280,6 +298,21 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                         out.status = "verified";
                         out.method = "smt";
                     }
+                }
+                if out.status == "verified" {
+                    let source = if out.proof.is_some() {
+                        "checked certificate"
+                    } else {
+                        "no portable certificate"
+                    };
+                    trace.log(
+                        4,
+                        "conclusion",
+                        format_args!(
+                            "w{witness}(left) = w{witness}(right) for equal inputs ({}; {source})",
+                            out.method
+                        ),
+                    );
                 }
                 if out.proof.is_some() {
                     trace.log(

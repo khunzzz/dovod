@@ -128,7 +128,7 @@ pub(crate) struct ScanTargetArgs {
 pub(crate) struct ProveArgs {
     /// Compiled Noir JSON, not a .nr source file.
     pub(crate) artifact: PathBuf,
-    /// Stages (-v), per-output decisions (-vv), attempts and timings (-vvv) on stderr.
+    /// Stages (-v), per-output decisions (-vv), timings (-vvv), proof equations (-vvvv) on stderr.
     #[arg(short, long, action = clap::ArgAction::Count)]
     pub(crate) verbose: u8,
     /// JSON includes available replayable certificates.
