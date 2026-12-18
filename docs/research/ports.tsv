@@ -42,6 +42,7 @@ RND-011	series	experiment	archive	Сверка текста, байткода и
 RND-012	series	experiment	archive	Представление арифметических выражений	research_lab/RND.md	-	Равенство представлений не доказывается для всех программ
 RND-013	series	experiment	archive	Согласование данных этапов	research_lab/RND.md	-	Историческая база, не новая функция
 RND-014	composition	algorithm	partial	Порядок и полнота лемм композиции	src/positive_replay.rs	src/positive_replay/tests.rs#wrong_order_or_missing_proof	Каталожный повтор
+RND-014	local-calls	algorithm	integrated	Вложенные локальные выводы по ACIR в prove	src/certificates/local/graph.rs	tests/prove/composition.rs#compose_nested_calls	Только уже проверенные зависимости, без рекурсивных предпосылок
 RND-014	series	experiment	archive	Вложенные вызовы на авторских примерах	research_lab/RND.md	-	Не общий механизм для любого графа
 RND-015	series	experiment	archive	Обратимость двух координат	research_lab/RND.md	-	Не следует только из однозначности
 RND-016	series	experiment	archive	Корпус синтаксического генератора	research_lab/RND.md	-	Генерация не подтверждает свойств цепи
@@ -58,6 +59,7 @@ RND-025	series	experiment	archive	Измерение параллельной п
 RND-026	word	algorithm	integrated	Проверка образов битов слов	src/positive_replay/words.rs	src/positive_replay/words.rs#small_images	Малые контрольные таблицы
 RND-027	carry	algorithm	integrated	Сохранение последнего бита	src/positive_replay/carry.rs	src/positive_replay/carry.rs#preserves_final_bit	Семейство сложений
 RND-028	argument	counterexample	integrated	Отказ при несовпадении аргумента	src/positive_replay/dag.rs	src/positive_replay/dag.rs#reject_wrong_argument	Не доказательство равенства всех вызовов
+RND-028	call-lanes	algorithm	integrated	Перенос доказанных позиций через Call при совпадающих аргументах	src/certificates/local/graph.rs	tests/prove/composition.rs#only_proved_return_lanes_at_equal_arguments	Требует равенства всех аргументов и предиката
 RND-028	dag	algorithm	integrated	Проверка порядка зависимостей в общем графе	src/positive_replay/dag.rs	src/positive_replay/dag.rs#reject_forward	Фиксированный набор
 RND-029	templates	construction	integrated	Воспроизведение схем правил	src/positive_replay/dag/templates.rs	src/positive_replay/dag/templates/tests.rs#exact_replay	Граф каталога
 RND-030	triples	algorithm	integrated	Проверка вариантов троек	src/positive_replay/triples.rs	src/positive_replay/triples/tests.rs#all_candidates	Не все обратимые отображения
@@ -69,6 +71,7 @@ RND-035	series	experiment	archive	Проверка журналов сборки
 RND-036	series	experiment	archive	Сравнение с предупреждениями Noir	research_lab/RND.md	-	Не результат на новых версиях
 RND-037	arguments	counterexample	integrated	Разные аргументы не дают права переиспользовать значение	src/positive_replay/dag/classes.rs	src/positive_replay/dag/classes/tests.rs#distinct_arguments_do_not_reuse_a_value	В рамках графа
 RND-037	reuse	optimization	integrated	Повторное использование сохраняет пакет	src/positive_replay/dag/classes.rs	src/positive_replay/dag/classes/tests.rs#reuse_keeps_entire_packet	Не время выполнения
+RND-037	shared-prefix	optimization	integrated	Общий локальный префикс для выходов одной функции	src/certificates/local.rs	tests/prove/composition.rs#shared_prefix_once	Проверка числа шагов, не ускорения произвольной программы
 RND-037	series	experiment	archive	Парное сравнение времени повторного использования	research_lab/RND.md	-	Не переносить на другой граф
 RND-038	series	experiment	archive	Учёт новых байткодов по режимам	research_lab/RND.md	-	Не число различных функций
 RND-039	series	experiment	archive	Сопоставление положительных свидетельств	research_lab/RND.md	-	Одна версия сборки

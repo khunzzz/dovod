@@ -46,6 +46,9 @@ enum Action {
         /// Replay a local proof on the original ACIR, without schedule search.
         #[arg(long, conflicts_with_all = ["from_scan", "compose", "via", "profile", "degree", "bundle"])]
         local: bool,
+        /// Extract one local proof from a compact `prove --shared` report.
+        #[arg(long, requires = "local")]
+        from_prove: bool,
         /// Bound certificate file, or - for stdin.
         certificate: PathBuf,
         /// Extract only positive_proof from schema 8. Report metadata is not certified.
@@ -225,13 +228,14 @@ pub(crate) fn run(args: ProofArgs) -> Result<()> {
         }
         Action::Create {
             claim, local: true, ..
-        } => super::local::run(&claim, None)?,
+        } => super::local::run(&claim, None, false)?,
         Action::Verify {
             claim,
             local: true,
+            from_prove,
             certificate,
             ..
-        } => super::local::run(&claim, Some(&certificate))?,
+        } => super::local::run(&claim, Some(&certificate), from_prove)?,
         Action::Create {
             claim,
             from_scan,
@@ -245,6 +249,7 @@ pub(crate) fn run(args: ProofArgs) -> Result<()> {
             certificate,
             bundle,
             local: false,
+            from_prove: _,
             from_scan,
         } => {
             let proof = read_proof(&certificate, from_scan)?;

@@ -1,3 +1,5 @@
+#[path = "prove/composition.rs"]
+mod composition;
 use serde_json::Value;
 use std::{
     io::Write,
@@ -273,27 +275,14 @@ fn escalates_degree_for_a_cubic_identity() {
 }
 
 #[test]
-fn propagation_can_verify_without_a_portable_proof() {
-    let result = prove(
-        "examples/artifacts/verified_division_hint.json",
-        &["--format", "json", "-vvvv"],
-    );
-    let log = String::from_utf8_lossy(&result.stderr);
-    assert!(
-        log.contains("[conclusion] w2(left) = w2(right)")
-            && log.contains("no portable certificate")
-    );
-    assert!(!log.contains("[identity]"));
-    let report: Value = serde_json::from_slice(&result.stdout).unwrap();
-    let target = &report["outputs"][0];
-    assert_eq!(target["method"], "propagation");
-    assert_eq!(target["status"], "verified");
-    assert!(target.get("proof").is_none());
-    assert!(
-        String::from_utf8(result.stderr)
-            .unwrap()
-            .contains("[propagation]")
-    );
+fn nonzero_divisor_gets_a_replayable_proof() {
+    let file = "examples/artifacts/verified_division_hint.json";
+    let result = prove(file, &["--format", "json", "-vvvv"]);
+    let v: Value = serde_json::from_slice(&result.stdout).unwrap();
+    let t = &v["outputs"][0];
+    assert_eq!(t["method"], "local");
+    assert!(String::from_utf8_lossy(&result.stderr).contains("[divide]"));
+    assert!(replay(file, &t["proof"], &["--local", "--witness", "2"]));
 }
 
 #[test]
