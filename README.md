@@ -144,6 +144,7 @@ f=examples/certificates/cubic.json
 | Продолжить исследование | [Опровергнутые гипотезы и открытые вопросы](research_lab/README.md) · [Эксперименты RND](research_lab/RND.md) · [Теория и поправки](research_lab/THEORY.md) |
 | Узнать, что дошло до CLI | [Команды и ограничения](docs/RESEARCH_PORT.md) · [Реестр «результат → код → тест»](docs/research/ports.tsv) |
 | Воспроизвести измерения | [Арифметика поля](experiments/field_arithmetic/README.md) · [Квадратичные доказательства](experiments/positive_quadratic/README.md) |
+| Проверить реальные проекты Noir | [Результаты](docs/research/REAL_PROJECTS.md) · [Источники и массовый запуск](experiments/real_projects/README.md) |
 | Подключить агента к работе | [Общие правила](AGENTS.md) · [Claude Code](CLAUDE.md) |
 
 ## Как ускорить первую сборку

@@ -16,6 +16,7 @@
 * [Однозначность `x*x+10`](../experiments/positive_compare/README.md) — стенд DOVOD, Picus и NAVe. Учитывает разные форматы и отсутствие анализаторов отдельно от ответов.
 * [Арифметика поля](../experiments/field_arithmetic/README.md) — сравнение на уровне решателя, не время всего `scan`.
 * [Квадратичные тождества](../experiments/positive_quadratic/README.md) и [контроль инициализации](../experiments/positive_quadratic/ABLATION.md) — разные измерения.
+* [Реальные проекты Noir](research/REAL_PROJECTS.md) — результаты 84 выбранных цепей; [полный обход бинарных пакетов](../experiments/real_projects/README.md), двойная компиляция и `scan --fixed all-params --targets all` с отдельным учётом ошибок и таймаутов.
 * Журнал парных сборок: `python3 experiments/build_pairs/pairs.py zkpassport/circuits worldfnd/provekit < pairs.csv`. Файл предоставляет пользователь, данные проектов не входят в поставку. Заголовок и порядок столбцов заданы в [pairs.py](../experiments/build_pairs/pairs.py). Выбор идёт по точному имени и `selected=1`. Ключ пакета — репозиторий, ревизия и SHA-256 пакета. Для `repeated` нужны два успешных кода возврата и совпадение обеих пар хешей ACIR и ABI. `unique_acir` считается только среди повторов. `failed` и `different` разделяют отказ сборки и несовпадение результатов. Проверка журнала не проверяет реальные байты артефактов и не запускает анализатор. Тесты: `python3 experiments/build_pairs/test_pairs.py`.
 
 ## Как получить сертификат из `scan`
