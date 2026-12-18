@@ -1,7 +1,9 @@
 //! Small composable uniqueness proofs. The untrusted schedule names only
 //! ACIR rows. Replay reconstructs both the variables and the coefficients.
 use super::{
+    auto::Trace,
     command::{Claim, read},
+    math,
     statement::decode_bounded,
 };
 use crate::{
@@ -47,13 +49,27 @@ struct Known {
 // The producer chooses opcode IDs, not premises or conclusions. Replay
 // re-derives structural facts from the artifact and checks each supplied ID
 // against its own prefix. No Brillig result is a proof of a value.
-fn mixed_step(c: &Circuit<F>, id: usize, facts: &Facts, known: &mut Known) -> Option<Vec<Witness>> {
+fn mixed_step(
+    c: &Circuit<F>,
+    id: usize,
+    facts: &Facts,
+    known: &mut Known,
+    trace: Option<&Trace>,
+) -> Option<Vec<Witness>> {
     let Opcode::AssertZero(e) = c.opcodes.get(id)? else {
         return None;
     };
     let has = |w| known.wires.contains(&w);
     if let Some(z) = facts.zero_output(id, has) {
         known.wires.insert(z);
+        if let Some(t) = trace {
+            math::equation(t, c, id);
+            t.log(
+                4,
+                "zero-test",
+                format_args!("E{id} + zero-product rule => Δw{} = 0", z.0),
+            );
+        }
         return Some(vec![z]);
     }
     if let Some((b, q, r)) = facts.gated(e, has) {
@@ -64,6 +80,17 @@ fn mixed_step(c: &Circuit<F>, id: usize, facts: &Facts, known: &mut Known) -> Op
             }
         }
         if !wake.is_empty() {
+            if let Some(t) = trace {
+                math::equation(t, c, id);
+                t.log(
+                    4,
+                    "gated",
+                    format_args!(
+                        "E{id} + bit/range bounds => Δ(w{}*w{}) = Δ(w{}*w{}) = 0",
+                        b.0, q.0, b.0, r.0
+                    ),
+                );
+            }
             return Some(wake);
         }
     }
@@ -72,6 +99,14 @@ fn mixed_step(c: &Circuit<F>, id: usize, facts: &Facts, known: &mut Known) -> Op
         && (facts.split(q, k, r, l, None) || facts.split(r, l, q, k, None))
     {
         known.wires.extend([q, r]);
+        if let Some(t) = trace {
+            math::equation(t, c, id);
+            t.log(
+                4,
+                "split",
+                format_args!("E{id} + range bounds => Δw{} = Δw{} = 0", q.0, r.0),
+            );
+        }
         return Some(vec![q, r]);
     }
     None
@@ -119,7 +154,7 @@ fn schedule(
             continue;
         }
         if let Some(facts) = facts
-            && let Some(wake) = mixed_step(c, id, facts, &mut known)
+            && let Some(wake) = mixed_step(c, id, facts, &mut known, None)
         {
             steps.push(vec![id]);
             used[id] = true;
@@ -160,6 +195,7 @@ fn replay(
     target: Witness,
     steps: &[Vec<usize>],
     facts: Option<&Facts>,
+    trace: Option<&Trace>,
 ) -> Result<usize> {
     let mut used = BTreeSet::new();
     let mut matrices = HashSet::new();
@@ -168,7 +204,7 @@ fn replay(
         ensure!(!known.wires.contains(&target), "extra local step");
         ensure!(matches!(block.len(), 1 | 2), "invalid local block size");
         if let ([id], Some(facts)) = (block.as_slice(), facts)
-            && mixed_step(c, *id, facts, &mut known).is_some()
+            && mixed_step(c, *id, facts, &mut known, trace).is_some()
         {
             ensure!(used.insert(*id), "repeated local opcode");
             continue;
@@ -196,6 +232,9 @@ fn replay(
                 reused += 1;
             }
         }
+        if let Some(t) = trace {
+            math::rank(t, c, block, &rows);
+        }
         known.wires.extend(rows[0].iter().map(|&(w, _)| w));
     }
     ensure!(known.wires.contains(&target), "target not established");
@@ -206,7 +245,7 @@ pub(super) fn run(claim: &Claim, certificate: Option<&Path>) -> Result<String> {
     let bytes = read(&claim.artifact, 8 * MAX_BYTES, false)?;
     // The local format stores sparse opcode IDs, never global exponent vectors.
     let program = decode_bounded(&bytes, claim.program, 48 * MAX_BYTES as u64)?;
-    checked(claim, &bytes, &program, certificate)
+    checked(claim, &bytes, &program, certificate, None)
 }
 
 pub(super) fn checked(
@@ -214,6 +253,7 @@ pub(super) fn checked(
     bytes: &[u8],
     program: &acir::circuit::Program<F>,
     certificate: Option<&Path>,
+    trace: Option<&Trace>,
 ) -> Result<String> {
     let c = program
         .functions
@@ -288,7 +328,7 @@ pub(super) fn checked(
     } else {
         proof.steps = schedule(c, known.clone(), target, &index, facts.as_ref())?;
     }
-    let reused = replay(c, known, target, &proof.steps, facts.as_ref())?;
+    let reused = replay(c, known, target, &proof.steps, facts.as_ref(), trace)?;
     if certificate.is_some() {
         return Ok(serde_json::json!({
             "status": "verified", "schema": proof.schema,

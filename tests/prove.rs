@@ -8,6 +8,86 @@ const BIN: &str = env!("CARGO_BIN_EXE_dovod");
 const CUBIC: &str = "examples/certificates/cubic.json";
 
 #[test]
+fn math_trace_shows_the_checked_identity_only_at_level_four() {
+    let file = "experiments/positive_quadratic/results/inputs/A_1.json";
+    let old = prove(file, &["-vvv", "--format", "json"]);
+    let new = prove(file, &["-vvvv", "--format", "json"]);
+    assert!(new.status.success());
+    assert_eq!(old.stdout, new.stdout);
+    assert!(
+        !String::from_utf8(old.stderr)
+            .unwrap()
+            .contains("[equation]")
+    );
+    let log = String::from_utf8(new.stderr).unwrap();
+    for line in [
+        "[goal] p0/c0/w3 BN254 fixed=[w0]",
+        "[equation] E0: w1^2 - w1 = 0",
+        "[equation] E1: w2 - w0 - w1 = 0",
+        "[equation] E2: -w2^2 + 2*w0*w1 + w3 + w1 = 0",
+        "[identity] w3 - (w0^2) = E0 + (w0 + w1 + w2)*E1 + E2",
+        "[substitute] E0 = E1 = E2 = 0 => w3 = w0^2",
+    ] {
+        assert!(log.contains(line), "missing {line}: {log}");
+    }
+}
+
+#[test]
+fn math_trace_follows_local_dependencies_without_changing_stdout() {
+    let a = prove(CUBIC, &["-vvv"]);
+    let b = prove(CUBIC, &["-vvvv"]);
+    assert!(b.status.success());
+    assert_eq!(a.stdout, b.stdout);
+    let log = String::from_utf8(b.stderr).unwrap();
+    assert!(log.contains("[substitute] E0 => w3 = w0^2 + w1"), "{log}");
+    assert!(
+        log.contains("[substitute] E1 => w2 = ") && log.contains("+ 7"),
+        "{log}"
+    );
+    assert!(log.contains("[conclusion] w2(left) = w2(right)"));
+    let mixed = prove("examples/artifacts/verified_unconstrained.json", &["-vvvv"]);
+    let log = String::from_utf8(mixed.stderr).unwrap();
+    assert!(log.contains("[equation] E1:") && log.contains("[equation] E2:"));
+    assert!(!log.contains("[equation] E0:"));
+}
+
+#[test]
+fn math_trace_pair_displays_checked_determinant() {
+    use acir::{
+        AcirField, FieldElement as F,
+        circuit::{Circuit, Opcode, Program, PublicInputs},
+        native_types::{Expression, Witness},
+    };
+    use base64::{Engine, engine::general_purpose::STANDARD};
+    let mut c = Circuit {
+        private_parameters: [Witness(7)].into(),
+        return_values: PublicInputs([Witness(9)].into()),
+        ..Default::default()
+    };
+    for k in [F::one(), -F::one()] {
+        let mut e = Expression::default();
+        e.push_addition_term(F::one(), Witness(4));
+        e.push_addition_term(k, Witness(9));
+        e.push_addition_term(-F::one(), Witness(7));
+        c.opcodes.push(Opcode::AssertZero(e));
+    }
+    let p = Program {
+        functions: vec![c],
+        unconstrained_functions: vec![],
+    };
+    with_input(
+        serde_json::json!({"bytecode":STANDARD.encode(Program::serialize_program(&p))}),
+        |file| {
+            let r = prove(file, &["-vvvv"]);
+            assert!(r.status.success());
+            let log = String::from_utf8(r.stderr).unwrap();
+            assert!(log.contains("[rank] E0,E1 det=-2 != 0"), "{log}");
+            assert!(log.contains("[substitute] w9 = "));
+        },
+    );
+}
+
+#[test]
 fn trace_is_incremental_and_does_not_change_the_report() {
     let quiet = prove(CUBIC, &["--format", "json"]);
     for (level, flag) in ["-v", "-vv", "-vvv"].iter().enumerate() {
@@ -169,7 +249,12 @@ fn escalates_degree_for_a_cubic_identity() {
     with_input(
         serde_json::json!({"bytecode": STANDARD.encode(Program::serialize_program(&p))}),
         |file| {
-            let result = prove(file, &["-vvv", "--format", "json"]);
+            let result = prove(file, &["-vvvv", "--format", "json"]);
+            let log = String::from_utf8_lossy(&result.stderr);
+            assert!(
+                log.contains("[identity] w4 - (w0^3)") && log.contains("=> w4 = w0^3"),
+                "{log}"
+            );
             let report: Value = serde_json::from_slice(&result.stdout).unwrap();
             let target = &report["outputs"][0];
             assert_eq!(target["method"], "polynomial");
@@ -191,8 +276,14 @@ fn escalates_degree_for_a_cubic_identity() {
 fn propagation_can_verify_without_a_portable_proof() {
     let result = prove(
         "examples/artifacts/verified_division_hint.json",
-        &["--format", "json", "-vvv"],
+        &["--format", "json", "-vvvv"],
     );
+    let log = String::from_utf8_lossy(&result.stderr);
+    assert!(
+        log.contains("[conclusion] w2(left) = w2(right)")
+            && log.contains("no portable certificate")
+    );
+    assert!(!log.contains("[identity]"));
     let report: Value = serde_json::from_slice(&result.stdout).unwrap();
     let target = &report["outputs"][0];
     assert_eq!(target["method"], "propagation");
@@ -228,7 +319,12 @@ fn isolated_smt_only_accepts_unsat_and_does_not_skip_other_returns() {
     with_input(
         serde_json::json!({"bytecode":STANDARD.encode(Program::serialize_program(&p))}),
         |file| {
-            let result = prove(file, &["--format", "json", "-vvv"]);
+            let result = prove(file, &["--format", "json", "-vvvv"]);
+            let log = String::from_utf8_lossy(&result.stderr);
+            assert!(log.contains("[query] w1: x2 != y2"), "{log}");
+            assert!(log.contains("[conclusion] w1(left) = w1(right)"));
+            assert!(!log.contains("[conclusion] w2") && !log.contains("[identity]"));
+            assert_eq!(result.stdout, prove(file, &["--format", "json"]).stdout);
             let report: Value = serde_json::from_slice(&result.stdout).unwrap();
             assert_eq!(
                 report["outputs"][0]["method"],
