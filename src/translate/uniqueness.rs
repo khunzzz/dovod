@@ -60,8 +60,10 @@ use num_bigint::BigUint;
 use num_traits::{One, Zero};
 
 use super::determinism::is_functional_black_box;
+use super::guarded::{Facts, pair};
 use super::ir::{field_modulus, signal_for, to_biguint};
 use super::wires::{OpcodeIndex, Worklist};
+use acir::native_types::Witness;
 
 /// What propagation learned about the circuit.
 pub(super) struct Uniqueness {
@@ -84,6 +86,7 @@ pub(super) struct Uniqueness {
     #[cfg(test)]
     visits: usize,
     changed: Vec<usize>,
+    products: BTreeSet<(Witness, Witness)>,
 }
 
 #[cfg(test)]
@@ -107,6 +110,7 @@ fn propagate(
         #[cfg(test)]
         visits: 0,
         changed: Vec::new(),
+        products: BTreeSet::new(),
     };
 
     // Ranges are structural, not derived, so collect them once up front.
@@ -144,6 +148,10 @@ fn propagate(
     }
 
     let mut work = Worklist::new(index, circuit.opcodes.len());
+    let gated = (LemmaSet::from_env().guarded && !state.range_bits.is_empty()
+        && circuit.opcodes.iter().any(|op| {
+            matches!(op, Opcode::AssertZero(e) if e.mul_terms.len() == 3 && e.linear_combinations.is_empty())
+        })).then(|| Facts::new(circuit, index));
     let mut guards = BTreeMap::new();
     let mut registered = vec![false; circuit.opcodes.len()];
     let mut dirty = BTreeSet::new();
@@ -151,6 +159,17 @@ fn propagate(
     loop {
         while let Some(id) = work.pop() {
             let opcode = &circuit.opcodes[id];
+            if let Some(facts) = &gated
+                && let Opcode::AssertZero(e) = opcode
+                && let Some((b, q, r)) = facts.gated(e, |w| state.is_determined(signal_for(w)))
+            {
+                // This is a fact about a product, never about a raw hint.
+                for w in [q, r] {
+                    if state.products.insert(pair(b, w)) {
+                        work.notify(signal_for(w));
+                    }
+                }
+            }
             state.apply(opcode);
             if fuel > 0
                 && LemmaSet::from_env().linear
@@ -269,12 +288,14 @@ impl Form {
 /// `DOVOD_LEMMAS` takes a comma-separated subset of `single` (one unknown
 /// with an invertible coefficient, including symbolic non-zero ones),
 /// `euclid` (division with remainder), `condzero` (the `IsZero` case split)
+/// `guarded` (gated products, consumed by `single`),
 /// `linear` (joint affine systems), and `blackbox` (a black box with determined inputs), or `all` / `none`.
 /// Unset means `all`. Turning a lemma off can only shrink the determined set,
 /// so every setting is as sound as the default; it exists to measure what each
 /// lemma contributes.
 #[derive(Clone, Copy)]
 struct LemmaSet {
+    guarded: bool,
     linear: bool,
     single: bool,
     euclid: bool,
@@ -295,6 +316,7 @@ impl LemmaSet {
             }
             let has = |name: &str| spec.split(',').any(|part| part.trim() == name);
             Self {
+                guarded: has("guarded"),
                 linear: has("linear"),
                 single: has("single"),
                 euclid: has("euclid"),
@@ -305,6 +327,7 @@ impl LemmaSet {
     }
 
     const ALL: Self = Self {
+        guarded: true,
         linear: true,
         single: true,
         euclid: true,
@@ -530,6 +553,9 @@ impl Uniqueness {
         for (coefficient, lhs, rhs) in &expression.mul_terms {
             let coeff = to_biguint(*coefficient);
             if coeff.is_zero() {
+                continue;
+            }
+            if self.products.contains(&pair(*lhs, *rhs)) {
                 continue;
             }
             let (lhs_wire, rhs_wire) = (signal_for(*lhs), signal_for(*rhs));

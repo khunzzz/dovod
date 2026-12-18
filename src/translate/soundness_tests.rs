@@ -637,7 +637,10 @@ fn deterministic_blackbox_annotates_but_does_not_block_target() {
     );
 
     assert!(model.unsupported_for_target(Witness(1)).is_empty());
-    assert_eq!(model.abstraction_reasons_for_target(Witness(1)).len(), 1);
+    assert_eq!(
+        model.abstraction_groups(&[super::signal_for(Witness(1))]).0[0].len(),
+        1
+    );
 }
 
 #[test]
@@ -656,7 +659,10 @@ fn unrelated_deterministic_blackbox_does_not_annotate_target() {
         },
     );
 
-    assert!(model.abstraction_reasons_for_target(Witness(1)).is_empty());
+    assert_eq!(
+        model.abstraction_groups(&[super::signal_for(Witness(1))]).1,
+        vec![None]
+    );
 }
 
 #[test]

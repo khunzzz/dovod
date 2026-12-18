@@ -198,6 +198,10 @@ pub(crate) struct ScanArgs {
     #[arg(long)]
     pub(crate) no_solve: bool,
 
+    /// Counts and classifications only; no per-target report or evidence.
+    #[arg(long, conflicts_with_all=["positive_proof","quadratic_proof","replay_composition","word_proof","carry_proof","verbose"])]
+    pub(crate) summary_only: bool,
+
     /// Attach a checked positive ACIR certificate for one return witness (JSON 8).
     #[arg(long, value_name="WITNESS", conflicts_with_all=["quadratic_proof","replay_composition","word_proof","carry_proof"],requires_all=["no_solve","no_refine"])]
     pub(crate) positive_proof: Option<u32>,

@@ -148,13 +148,15 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
             let mut target_reports = Vec::new();
             for target in discovered_targets {
                 let witness = target.witness;
-                let annotations = annotate_target(
-                    &target,
-                    &model.opcode_index,
-                    circuit_index,
-                    abi_naming.as_ref(),
-                    loaded.debug.as_ref(),
-                );
+                let annotations = (!args.summary_only).then(|| {
+                    annotate_target(
+                        &target,
+                        &model.opcode_index,
+                        circuit_index,
+                        abi_naming.as_ref(),
+                        loaded.debug.as_ref(),
+                    )
+                });
                 let label = format!("{}_{}_{}", loaded.name, circuit_name, witness);
                 let trivially_determined = model.is_trivially_determined(witness);
                 let issues = model.unsupported_for_target(witness);
@@ -235,13 +237,10 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                     target_report.record_omissions(&issues);
                 }
                 summary.record(target_report.status);
-                target_report.abstraction_notes = if trivially_determined {
-                    Vec::new()
-                } else {
-                    model.abstraction_reasons_for_target(witness)
-                };
-                target_report.abi_name = annotations.abi_name;
-                target_report.source_locations = annotations.source_locations;
+                if let Some(a) = annotations {
+                    target_report.abi_name = a.abi_name;
+                    target_report.source_locations = a.source_locations;
+                }
                 target_reports.push(target_report);
             }
 
@@ -292,7 +291,14 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                 intermediates,
             };
 
+            let abstraction_groups = if args.summary_only {
+                target_reports.clear();
+                Vec::new()
+            } else {
+                attach_notes(&model, &mut target_reports)
+            };
             circuit_reports.push(CircuitReport {
+                abstraction_groups,
                 name: circuit_name,
                 index: circuit_index,
                 private_parameters: circuit
@@ -378,9 +384,13 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
         carry_proof,
         positive_proof,
     };
-    match args.format {
-        CliOutputFormat::Human => report.print_human(args.verbose),
-        CliOutputFormat::Json => report.print(OutputFormat::Json)?,
+    if args.summary_only {
+        report.print_summary(args.format)?;
+    } else {
+        match args.format {
+            CliOutputFormat::Human => report.print_human(args.verbose),
+            CliOutputFormat::Json => report.print(OutputFormat::Json)?,
+        }
     }
 
     let exit_code = report.exit_code();
@@ -389,4 +399,35 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
     }
 
     Ok(())
+}
+// Bound copies across the circuit. Retain a visible caveat for old readers.
+fn attach_notes(model: &translate::AcirModel, reports: &mut [TargetReport]) -> Vec<Vec<usize>> {
+    if model.abstracted_reasons.is_empty() {
+        return vec![];
+    }
+    let open = reports
+        .iter_mut()
+        .filter(|t| !model.is_trivially_determined(acir::native_types::Witness(t.witness_index)))
+        .collect::<Vec<_>>();
+    let signals = open.iter().map(|t| t.target_signal).collect::<Vec<_>>();
+    let (groups, ids) = model.abstraction_groups(&signals);
+    let refs = ids
+        .iter()
+        .flatten()
+        .fold(0usize, |n, &id| n.saturating_add(groups[id].len()));
+    for (t, id) in open.into_iter().zip(ids) {
+        if let Some(g) = id {
+            if refs > 4096 {
+                t.abstraction_group = Some(g);
+                t.abstraction_notes =
+                    vec![format!("see abstraction_groups[{g}] -> abstracted_reasons")];
+            } else {
+                t.abstraction_notes = groups[g]
+                    .iter()
+                    .map(|&i| model.abstracted_reasons[i].clone())
+                    .collect();
+            }
+        }
+    }
+    if refs > 4096 { groups } else { vec![] }
 }

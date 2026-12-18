@@ -33,6 +33,7 @@ use num_bigint::BigUint;
 mod bitwise;
 mod determinism;
 mod expr;
+pub(crate) mod guarded;
 mod ir;
 mod known;
 mod memory;

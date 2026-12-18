@@ -143,21 +143,53 @@ impl AcirModel {
             .collect()
     }
 
-    /// Determinism-abstraction issues that lie in this target's cone. A verdict
-    /// for such a target is computed under the abstraction: `verified` stays
-    /// sound, but `unsafe` may be spurious (see docs/SOUNDNESS.md). The caller
-    /// surfaces these as caveats rather than blocking the scan.
-    pub(crate) fn abstraction_reasons_for_target(&self, target: Witness) -> Vec<String> {
-        if self.abstracted_issues.is_empty() {
-            return Vec::new();
+    /// Fixed inputs are boundaries for report notes only, not for SMT.
+    pub(crate) fn abstraction_groups(
+        &self,
+        targets: &[usize],
+    ) -> (Vec<Vec<usize>>, Vec<Option<usize>>) {
+        if self.abstracted_issues.is_empty() || targets.is_empty() {
+            return (vec![], vec![None; targets.len()]);
         }
-        let component = self.dependency_component(signal_for(target));
-
-        self.abstracted_issues
+        let index = self.wire_index();
+        let mut group_of = HashMap::new();
+        let mut seen = vec![false; self.dependency_edges.len()];
+        let mut groups = Vec::new();
+        for &seed in targets {
+            if self.input_indices.contains(&seed) || group_of.contains_key(&seed) {
+                continue;
+            }
+            let group = groups.len();
+            groups.push(Vec::new());
+            group_of.insert(seed, group);
+            let mut todo = vec![seed];
+            while let Some(w) = todo.pop() {
+                for &id in index.edges_of.get(&w).into_iter().flatten() {
+                    if std::mem::replace(&mut seen[id], true) {
+                        continue;
+                    }
+                    for &v in &self.dependency_edges[id] {
+                        if !self.input_indices.contains(&v) && group_of.insert(v, group).is_none() {
+                            todo.push(v);
+                        }
+                    }
+                }
+            }
+        }
+        for (id, issue) in self.abstracted_issues.iter().enumerate() {
+            for w in &issue.wires {
+                if let Some(&g) = group_of.get(w)
+                    && groups[g].last() != Some(&id)
+                {
+                    groups[g].push(id);
+                }
+            }
+        }
+        let ids = targets
             .iter()
-            .filter(|issue| issue.wires.iter().any(|wire| component.contains(wire)))
-            .map(|issue| issue.reason.clone())
-            .collect()
+            .map(|w| group_of.get(w).copied().filter(|&g| !groups[g].is_empty()))
+            .collect();
+        (groups, ids)
     }
 
     /// The exact query for a target, i.e. the fixpoint of `target_constraints_at`.
@@ -325,84 +357,134 @@ impl AcirModel {
     /// traversed. Also reports whether the result already equals the exact
     /// component, i.e. whether the abstraction has converged.
     fn layered_component(&self, signal: usize, depth: usize) -> (BTreeSet<usize>, bool) {
-        // Constant wires are cut at every level: they are re-pinned by value,
-        // so nothing is lost and nothing needs refining.
-        let mut hard_cut = BTreeSet::new();
-        hard_cut.insert(0);
-        hard_cut.extend(self.constant_signals.keys().copied());
-
-        let mut soft_cut = self
-            .fixed_known_signals
-            .difference(&hard_cut)
-            .copied()
-            .collect::<BTreeSet<_>>();
-        soft_cut.remove(&signal);
-
+        // Entering a determined wire costs one layer. Exhaust the free
+        // closure first, so each hyperedge is expanded at its minimum depth.
+        let index = self.wire_index();
+        let hard = |w: usize| w == 0 || self.constant_signals.contains_key(&w);
         let mut component = BTreeSet::new();
-        for _ in 0..=depth {
-            // Whether *this* round's component is computed without cutting any
-            // determined wire. It has to be decided before the refinement step
-            // below, since that step mutates `soft_cut` for the next round.
-            let exact = soft_cut.is_empty();
-            let mut cut = hard_cut.clone();
-            cut.extend(soft_cut.iter().copied());
-            component = self.dependency_component_cut(signal, &cut);
-            if exact {
-                return (component, true);
-            }
-            // Refine: admit the determined wires that sit on the cone's
-            // boundary, so the next round pulls in the constraints that give
-            // them their value.
-            let boundary = self
-                .dependency_edges
-                .iter()
-                .filter(|edge| edge.iter().any(|wire| component.contains(wire)))
-                .flat_map(|edge| edge.iter().copied())
-                .filter(|wire| soft_cut.contains(wire))
-                .collect::<Vec<_>>();
-            if boundary.is_empty() {
-                // No determined wire touches the cone, so admitting more of
-                // them cannot grow it: this component is already the exact one.
-                return (component, true);
-            }
-            for wire in boundary {
-                soft_cut.remove(&wire);
-            }
+        if hard(signal) {
+            return (component, true);
         }
-
-        (component, false)
-    }
-
-    fn dependency_component(&self, target: usize) -> BTreeSet<usize> {
-        self.dependency_component_cut(target, &self.input_indices)
-    }
-
-    fn dependency_component_cut(
-        &self,
-        target: usize,
-        cut_set: &BTreeSet<usize>,
-    ) -> BTreeSet<usize> {
-        let mut component = BTreeSet::new();
-        if cut_set.contains(&target) {
-            return component;
-        }
-
-        component.insert(target);
-        let mut changed = true;
-        while changed {
-            changed = false;
-            for edge in &self.dependency_edges {
-                if !edge.iter().any(|wire| component.contains(wire)) {
-                    continue;
-                }
-                for wire in edge {
-                    if !cut_set.contains(wire) && component.insert(*wire) {
-                        changed = true;
+        let mut reached = std::collections::HashSet::from([signal]);
+        let mut seen = std::collections::HashSet::new();
+        let mut layer = vec![signal];
+        let mut level = 0;
+        loop {
+            let mut boundary = Vec::new();
+            while let Some(w) = layer.pop() {
+                component.insert(w);
+                for &id in index.edges_of.get(&w).into_iter().flatten() {
+                    if !seen.insert(id) {
+                        continue;
+                    }
+                    for &v in &self.dependency_edges[id] {
+                        if hard(v) || !reached.insert(v) {
+                            continue;
+                        }
+                        if self.fixed_known_signals.contains(&v) {
+                            boundary.push(v);
+                        } else {
+                            layer.push(v);
+                        }
                     }
                 }
             }
+            if boundary.is_empty() {
+                return (component, true);
+            }
+            if level == depth {
+                return (component, false);
+            }
+            level += 1;
+            layer = boundary;
         }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::translate::{ModelOptions, build_model};
 
-        component
+    // Direct rescan oracle: alternate free closure and admission of all
+    // determined wires on the boundary, with constants permanently cut.
+    fn reference(m: &AcirModel, seed: usize, depth: usize) -> (BTreeSet<usize>, bool) {
+        let mut cut = m.fixed_known_signals.clone();
+        cut.remove(&seed);
+        let mut c = BTreeSet::new();
+        if seed == 0 || m.constant_signals.contains_key(&seed) {
+            return (c, true);
+        }
+        c.insert(seed);
+        for layer in 0..=depth {
+            loop {
+                let n = c.len();
+                for e in &m.dependency_edges {
+                    if e.iter().any(|v| c.contains(v)) {
+                        c.extend(e.iter().copied().filter(|v| {
+                            *v != 0 && !m.constant_signals.contains_key(v) && !cut.contains(v)
+                        }));
+                    }
+                }
+                if n == c.len() {
+                    break;
+                }
+            }
+            let n = cut.len();
+            for e in &m.dependency_edges {
+                if e.iter().any(|v| c.contains(v)) {
+                    for v in e {
+                        if *v != 0 && !m.constant_signals.contains_key(v) {
+                            cut.remove(v);
+                        }
+                    }
+                }
+            }
+            if cut.len() == n {
+                return (c, true);
+            }
+            if depth == layer {
+                return (c, false);
+            }
+        }
+        unreachable!()
+    }
+    #[test]
+    fn layered_frontiers_match_rescan_after_refinement() {
+        let mut m = build_model(&Default::default(), ModelOptions::default());
+        m.dependency_edges = vec![
+            vec![5, 6, 7],
+            vec![4, 5],
+            vec![3, 4],
+            vec![1, 2, 3],
+            vec![2, 8],
+            vec![8, 6],
+            vec![0, 9],
+            vec![9, 1],
+            vec![7, 7],
+        ];
+        m.constant_signals.insert(9, 0u32.into());
+        for mask in 0..256u32 {
+            m.fixed_known_signals = (1..=8).filter(|i| mask & (1 << (i - 1)) != 0).collect();
+            for seed in [1, 5, 9, 10] {
+                for depth in [0, 1, 2, usize::MAX] {
+                    assert_eq!(m.layered_component(seed, depth), reference(&m, seed, depth));
+                }
+            }
+        }
+    }
+    #[test]
+    fn notes_do_not_cross_shared_inputs() {
+        let mut m = build_model(&Default::default(), ModelOptions::default());
+        m.input_indices.insert(2);
+        m.dependency_edges = vec![vec![1, 2], vec![2, 3, 4], vec![4, 5]];
+        for wires in [vec![1], vec![2], vec![3, 4], vec![5]] {
+            m.abstracted_issues.push(super::super::AbstractionIssue {
+                wires,
+                reason: String::new(),
+            });
+        }
+        let (groups, ids) = m.abstraction_groups(&[5, 1, 2, 4, 8]);
+        assert_eq!(groups, vec![vec![2, 3], vec![0], vec![]]);
+        assert_eq!(ids, vec![Some(0), Some(1), None, Some(0), None]);
     }
 }

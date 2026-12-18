@@ -361,3 +361,156 @@ fn local_single_steps_require_proved_factors_and_bind_inputs() {
         "cannot be used",
     );
 }
+fn mixed_input(ops: Vec<Opcode<F>>, inputs: &[u32], ret: u32) -> Input {
+    let c = Circuit {
+        private_parameters: inputs.iter().copied().map(Witness).collect(),
+        return_values: PublicInputs([Witness(ret)].into()),
+        opcodes: ops,
+        ..Default::default()
+    };
+    let p = Program {
+        functions: vec![c],
+        unconstrained_functions: vec![],
+    };
+    Input::new(json!({"bytecode": STANDARD.encode(Program::serialize_program(&p))}))
+}
+fn bound(w: u32, bits: u32) -> Opcode<F> {
+    use acir::circuit::opcodes::{BlackBoxFuncCall, FunctionInput};
+    Opcode::BlackBoxFuncCall(BlackBoxFuncCall::RANGE {
+        input: FunctionInput::Witness(Witness(w)),
+        num_bits: bits,
+    })
+}
+#[test]
+fn retail_component_notes_and_summary() {
+    let mut ops = vec![];
+    for i in 1..=80 {
+        ops.push(bound(i, 32));
+        let mut e = Expression::default();
+        e.push_addition_term(F::one(), Witness(i));
+        e.push_addition_term(-F::one(), Witness(i - 1));
+        ops.push(Opcode::AssertZero(e));
+    }
+    let f = mixed_input(ops, &[], 80);
+    let args = [
+        "scan",
+        f.path(),
+        "--format",
+        "json",
+        "--no-solve",
+        "--no-refine",
+    ];
+    let full = ok(invoke(&args, &[]));
+    let c = &full["programs"][0]["circuits"][0];
+    assert_eq!(
+        c["abstraction_groups"],
+        json!([(0..80).collect::<Vec<_>>()])
+    );
+    assert_eq!(full["summary"]["unknown"], 81);
+    for t in c["targets"].as_array().unwrap() {
+        assert_eq!(t["abstraction_group"], 0);
+    }
+    let short = ok(invoke(&[&args[..], &["--summary-only"]].concat(), &[]));
+    assert_eq!(short["summary"], full["summary"]);
+    assert!(short["programs"][0]["circuits"][0].get("targets").is_none());
+}
+
+fn gated(divisor: u32, bit: bool, qbits: u32) -> Input {
+    let mut split = Expression::default();
+    for (k, w) in [(F::one(), 1), (-F::from(divisor), 2), (-F::one(), 3)] {
+        split.push_multiplication_term(k, Witness(0), Witness(w));
+    }
+    let mut slack = Expression::default();
+    for w in [0, 3] {
+        slack.push_addition_term(F::one(), Witness(w));
+    }
+    slack.push_addition_term(-F::one(), Witness(4));
+    slack.q_c = F::one();
+    let mut y = Expression::default();
+    y.push_multiplication_term(F::one(), Witness(2), Witness(0));
+    y.push_addition_term(-F::one(), Witness(5));
+    mixed_input(
+        vec![
+            Opcode::AssertZero(y),
+            Opcode::AssertZero(split),
+            bound(0, if bit { 1 } else { 3 }),
+            bound(2, qbits),
+            bound(3, 3),
+            bound(4, 3),
+            Opcode::AssertZero(slack),
+        ],
+        &[0, 1],
+        5,
+    )
+}
+#[test]
+fn retail_guarded_products_not_raw_hints() {
+    for (divisor, bit, width, expected) in [
+        (6, true, 8, "verified"),
+        (5, true, 8, "unknown"),
+        (6, false, 8, "unknown"),
+        (6, true, 254, "unknown"),
+    ] {
+        let f = gated(divisor, bit, width);
+        let r = ok(invoke(
+            &[
+                "scan",
+                f.path(),
+                "--no-solve",
+                "--no-refine",
+                "--format",
+                "json",
+            ],
+            &[],
+        ));
+        let ts = r["programs"][0]["circuits"][0]["targets"]
+            .as_array()
+            .unwrap();
+        for i in 2..=5 {
+            let t = ts.iter().find(|t| t["witness_index"] == i).unwrap();
+            assert_eq!(t["status"], if i == 5 { expected } else { "unknown" });
+        }
+    }
+}
+#[test]
+fn retail_mixed_local_rechecks_guards_and_ranges() {
+    let f = gated(6, true, 8);
+    let make = |path: &str| invoke(&["proof", "create", path, "--local", "--witness", "5"], &[]);
+    let verify = |path: &str, p: &Value| {
+        invoke(
+            &["proof", "verify", path, "-", "--local", "--witness", "5"],
+            &serde_json::to_vec(p).unwrap(),
+        )
+    };
+    let mut p = ok(make(f.path()));
+    assert_eq!(ok(verify(f.path(), &p))["status"], "verified");
+    let mut tampered = p.clone();
+    tampered["steps"][0] = json!([2]); // RANGE cannot assert a determined value.
+    let reject_step = verify(f.path(), &tampered);
+    assert!(!reject_step.status.success() && reject_step.stdout.is_empty());
+    let mut short = p.clone();
+    short["steps"].as_array_mut().unwrap().pop();
+    reject(verify(f.path(), &short), "not established");
+    let public = invoke(
+        &[
+            "proof",
+            "create",
+            f.path(),
+            "--local",
+            "--fixed",
+            "public",
+            "--witness",
+            "5",
+        ],
+        &[],
+    );
+    reject(public, "no local certificate");
+    let bad = gated(5, true, 8);
+    assert!(!make(bad.path()).status.success());
+    use sha2::{Digest, Sha256};
+    p["artifact_sha256"] = json!(format!(
+        "{:064x}",
+        num_bigint::BigUint::from_bytes_be(&Sha256::digest(fs::read(bad.path()).unwrap()))
+    ));
+    assert!(!verify(bad.path(), &p).status.success());
+}
