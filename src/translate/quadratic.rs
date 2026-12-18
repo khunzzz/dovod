@@ -21,10 +21,11 @@ const MAX_ROWS: usize = 192;
 const MAX_TERMS: usize = 512;
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Factor {
-    opcode: usize,
-    multiplier_witness: Option<u32>,
-    coefficient: String,
+    pub(crate) opcode: usize,
+    pub(crate) multiplier_witness: Option<u32>,
+    pub(crate) coefficient: String,
 }
 
 fn add(row: &mut Sparse, key: (usize, usize), value: F) {

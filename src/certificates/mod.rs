@@ -1,5 +1,6 @@
 //! Positive evidence only. Search is untrusted: even newly built proofs must
 //! pass the same replay path as externally supplied proofs before any output.
+pub(crate) mod auto;
 mod command;
 mod finite;
 mod local;

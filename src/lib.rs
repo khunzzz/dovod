@@ -36,6 +36,7 @@ pub fn run() -> Result<()> {
 
     let cli = Cli::parse();
     match cli.command {
+        Command::Prove(args) => certificates::auto::run(args),
         Command::Scan(args) => scan::scan(args),
         Command::Proof(args) => certificates::run(args),
         Command::ProofLab(args) => certificates::research::run(args),

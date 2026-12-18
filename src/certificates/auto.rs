@@ -1,0 +1,340 @@
+//! Positive-only portfolio. All attempts share a byte snapshot and one input policy.
+use super::{command, statement::Problem, synthesis};
+use super::{
+    command::{Claim, read},
+    local, statement,
+};
+use crate::{
+    cli::{CliFixedMode, CliOutputFormat, ProveArgs},
+    translate::{self, AcirModel, ModelOptions},
+    weighted::MAX_BYTES,
+};
+use acir::{FieldElement as F, circuit::Program, native_types::Witness};
+use color_eyre::eyre::{Result, ensure};
+use serde::Serialize;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::{fmt::Arguments, time::Instant};
+
+struct Trace {
+    level: u8,
+    start: Instant,
+}
+impl Trace {
+    fn log(&self, level: u8, stage: &str, detail: Arguments<'_>) {
+        if self.level >= level {
+            if self.level >= 3 {
+                eprint!("+{:>7.2}ms ", self.start.elapsed().as_secs_f64() * 1000.0);
+            }
+            eprintln!("[{stage}] {detail}");
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct Output {
+    program: usize,
+    circuit: usize,
+    witness: u32,
+    status: &'static str,
+    method: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    proof: Option<Value>,
+}
+
+fn arithmetic(
+    bytes: &[u8],
+    acir: &Program<F>,
+    mut claim: Claim,
+    trace: &Trace,
+) -> Result<Option<(&'static str, super::Proof)>> {
+    let w = Witness(claim.witness);
+    let c = &acir.functions[claim.circuit];
+    let flat = match Problem::bind(bytes, acir, &claim) {
+        Ok(p) => p,
+        Err(e) => {
+            trace.log(3, "polynomial", format_args!("w{} skipped: {e:#}", w.0));
+            return Ok(None);
+        }
+    };
+    let inputs = c
+        .circuit_arguments()
+        .into_iter()
+        .map(crate::translate::signal_for)
+        .collect();
+    trace.log(2, "quadratic", format_args!("w{}", w.0));
+    if let Some(factors) = crate::translate::quadratic::prove(c, &inputs, &[w]).get(&w) {
+        let step = super::scan_import::from_factors(&flat, factors)?;
+        trace.log(
+            3,
+            "quadratic",
+            format_args!("w{} factors={}", w.0, factors.len()),
+        );
+        return Ok(Some(("quadratic", command::checked(&flat, vec![step])?)));
+    }
+    trace.log(
+        3,
+        "quadratic",
+        format_args!("w{} no identity within limits", w.0),
+    );
+    let order = synthesis::composition::order(&flat);
+    for degree in 2..=4 {
+        claim.degree = degree;
+        for via in std::iter::once(order.as_slice()).chain((!order.is_empty()).then_some(&[][..])) {
+            claim.via = via.to_vec();
+            trace.log(
+                2,
+                "polynomial",
+                format_args!("w{} degree={degree} via={via:?}", w.0),
+            );
+            let attempt = Problem::bind(bytes, acir, &claim)
+                .and_then(|problem| command::checked(&problem, synthesis::prove(&problem)?));
+            match attempt {
+                Ok(proof) => return Ok(Some(("polynomial", proof))),
+                Err(e) => trace.log(3, "polynomial", format_args!("w{}: {e:#}", w.0)),
+            }
+        }
+    }
+    Ok(None)
+}
+
+// The isolated backend requests no assignments. A slice only removes constraints:
+// only UNSAT proves uniqueness, even when the slice covers the entire component.
+fn prove_smt(model: &AcirModel, target: Witness, trace: &Trace) -> Result<bool> {
+    let backend = crate::backend::Engine::Cvc5Ff.window();
+    for (phase, timeout) in [("window", 300), ("slice", 1000), ("component", 5000)] {
+        let slice = match phase {
+            "window" => model.local_window(target, 2),
+            "slice" => model.target_constraints_at(target, 0),
+            _ => model.target_constraints_at(target, usize::MAX),
+        };
+        let rows = slice.orig.len();
+        let exact = slice.is_exact;
+        if rows > 4096 || (phase == "window" && rows > 64) || rows == 0 {
+            trace.log(
+                3,
+                "smt",
+                format_args!("w{} {phase} skipped: rows={rows}", target.0),
+            );
+        } else {
+            trace.log(
+                2,
+                "smt",
+                format_args!(
+                    "w{} cvc5/ff {phase} rows={rows} budget={timeout}ms",
+                    target.0
+                ),
+            );
+            if matches!(
+                backend.solve(model.query(target, slice), timeout)?,
+                crate::model::Answer::Unsat
+            ) {
+                trace.log(3, "smt", format_args!("w{} {phase} UNSAT", target.0));
+                return Ok(true);
+            }
+            trace.log(3, "smt", format_args!("w{} {phase} inconclusive", target.0));
+        }
+        if exact && phase != "window" {
+            break;
+        }
+    }
+    Ok(false)
+}
+
+pub(crate) fn run(args: ProveArgs) -> Result<()> {
+    let trace = Trace {
+        level: args.verbose,
+        start: Instant::now(),
+    };
+    trace.log(
+        1,
+        "load",
+        format_args!(
+            "{} fixed=all-params targets=returns",
+            args.artifact.display()
+        ),
+    );
+    let bytes = read(&args.artifact, 8 * MAX_BYTES, false)?;
+    let digest = format!(
+        "{:064x}",
+        num_bigint::BigUint::from_bytes_be(&Sha256::digest(&bytes))
+    );
+    let mut outputs = Vec::new();
+    for (program, data) in statement::programs(&bytes)?.iter().enumerate() {
+        let (acir, polynomial_size) = statement::decode_data(data, 48 * MAX_BYTES as u64)?;
+        ensure!(
+            !acir.functions.is_empty(),
+            "program {program} has no circuits"
+        );
+        for (circuit, c) in acir.functions.iter().enumerate() {
+            trace.log(
+                1,
+                "circuit",
+                format_args!(
+                    "p{program}/c{circuit} opcodes={} returns={}",
+                    c.opcodes.len(),
+                    c.return_values.0.len()
+                ),
+            );
+            ensure!(
+                c.public_parameters.0.is_disjoint(&c.private_parameters),
+                "overlapping parameter sets"
+            );
+            let mut model = None;
+            for w in &c.return_values.0 {
+                let witness = w.0;
+                let claim = Claim {
+                    artifact: args.artifact.clone(),
+                    program,
+                    circuit,
+                    witness,
+                    fixed: CliFixedMode::AllParams,
+                    via: Vec::new(),
+                    compose: false,
+                    degree: 2,
+                    profile: Vec::new(),
+                };
+                trace.log(2, "local", format_args!("w{witness}"));
+                let mut out = Output {
+                    program,
+                    circuit,
+                    witness,
+                    status: "unknown",
+                    method: "none",
+                    proof: None,
+                };
+                match local::checked(&claim, &bytes, &acir, None) {
+                    Ok(json) => {
+                        let proof: Value = serde_json::from_str(&json)?;
+                        trace.log(
+                            3,
+                            "replay",
+                            format_args!(
+                                "w{witness} {} steps={}",
+                                proof["schema"],
+                                proof["steps"].as_array().map_or(0, Vec::len)
+                            ),
+                        );
+                        out.proof = Some(proof);
+                        out.status = "verified";
+                        out.method = "local";
+                    }
+                    Err(e) => trace.log(3, "local", format_args!("w{witness}: {e:#}")),
+                }
+                if out.proof.is_none() && !polynomial_size {
+                    trace.log(
+                        3,
+                        "skip",
+                        format_args!("w{witness} polynomial: expanded ACIR exceeds 8 MiB"),
+                    );
+                }
+                if out.proof.is_none()
+                    && polynomial_size
+                    && let Some((method, proof)) = arithmetic(&bytes, &acir, claim, &trace)?
+                {
+                    trace.log(
+                        3,
+                        "replay",
+                        format_args!("w{witness} steps={}", proof.steps.len()),
+                    );
+                    out.method = method;
+                    out.proof = Some(serde_json::to_value(proof)?);
+                    out.status = "verified";
+                }
+                if out.proof.is_none() {
+                    let m: &mut AcirModel = model.get_or_insert_with(|| {
+                        trace.log(
+                            1,
+                            "propagation",
+                            format_args!("p{program}/c{circuit} max_range_bits=16"),
+                        );
+                        translate::build_model_with_calls(
+                            c,
+                            ModelOptions {
+                                max_range_bits: 16,
+                                ..Default::default()
+                            },
+                            &Default::default(),
+                        )
+                    });
+                    trace.log(
+                        3,
+                        "propagation",
+                        format_args!(
+                            "w{witness} known={} omitted={} abstracted={}",
+                            m.fixed_known_signals.len(),
+                            m.unsupported_reasons.len(),
+                            m.abstracted_reasons.len()
+                        ),
+                    );
+                    if m.unsupported_for_target(*w)
+                        .iter()
+                        .any(|issue| issue.blocks(c))
+                    {
+                        out.method = "unsupported";
+                    } else if m.is_trivially_determined(*w) {
+                        out.status = "verified";
+                        out.method = "propagation";
+                    } else if prove_smt(m, *w, &trace)? {
+                        m.mark_determined(translate::signal_for(*w));
+                        out.status = "verified";
+                        out.method = "smt";
+                    }
+                }
+                if out.proof.is_some() {
+                    trace.log(
+                        3,
+                        "skip",
+                        format_args!("w{witness} remaining methods: checked certificate"),
+                    );
+                } else if out.method == "propagation" {
+                    trace.log(
+                        3,
+                        "skip",
+                        format_args!("w{witness} SMT: already determined"),
+                    );
+                }
+                if matches!(args.format, CliOutputFormat::Human) {
+                    out.proof = None;
+                }
+                trace.log(
+                    2,
+                    "result",
+                    format_args!("w{witness} {} ({})", out.status, out.method),
+                );
+                outputs.push(out);
+            }
+        }
+    }
+    let verified = outputs.iter().filter(|o| o.status == "verified").count();
+    let total = outputs.len();
+    let status = if total == 0 {
+        "no_outputs"
+    } else if verified == total {
+        "verified"
+    } else {
+        "unknown"
+    };
+    trace.log(1, "summary", format_args!("{verified}/{total} {status}"));
+    match args.format {
+        CliOutputFormat::Human => {
+            println!("returns (all-params): {verified}/{total} — {status}");
+            for o in &outputs {
+                println!(
+                    "  p{}/c{}/w{}: {} ({})",
+                    o.program, o.circuit, o.witness, o.status, o.method
+                );
+            }
+        }
+        CliOutputFormat::Json => println!(
+            "{}",
+            serde_json::json!({"schema":"dovod-prove-v1","scope":"returns","fixed":"all-params","artifact_sha256":digest,"status":status,"verified":verified,"total":total,"outputs":outputs})
+        ),
+    }
+    if status != "verified" {
+        use std::io::Write;
+        std::io::stdout().flush()?;
+        std::process::exit(2);
+    }
+    Ok(())
+}

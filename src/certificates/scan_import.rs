@@ -35,13 +35,7 @@ struct Target {
     #[serde(default)]
     quadratic_proof: Vec<Factor>,
 }
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Factor {
-    opcode: usize,
-    multiplier_witness: Option<u32>,
-    coefficient: String,
-}
+use crate::translate::quadratic::Factor;
 
 pub(super) fn convert(problem: &Problem, bytes: &[u8]) -> Result<Certificate> {
     let scan: Scan = serde_json::from_slice(bytes).wrap_err("invalid scan report")?;
@@ -67,9 +61,14 @@ pub(super) fn convert(problem: &Problem, bytes: &[u8]) -> Result<Certificate> {
         matching.next().is_none() && (1..=4096).contains(&t.quadratic_proof.len()),
         "expected one output with quadratic evidence"
     );
+    from_factors(problem, &t.quadratic_proof)
+}
+
+pub(super) fn from_factors(problem: &Problem, source: &[Factor]) -> Result<Certificate> {
+    let s = &problem.statement;
     let mut factors = vec![Poly::new(); s.opcodes.len()];
     let modulus = field_modulus();
-    for f in &t.quadratic_proof {
+    for f in source {
         let index = s
             .opcodes
             .binary_search(&f.opcode)
