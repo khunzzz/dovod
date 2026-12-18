@@ -14,7 +14,7 @@ use color_eyre::eyre::{Result, ensure};
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use std::{fmt::Arguments, time::Instant};
+use std::{collections::BTreeSet, fmt::Arguments, time::Instant};
 
 pub(super) struct Trace {
     level: u8,
@@ -40,6 +40,8 @@ struct Output {
     method: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     proof: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    local_ref: Option<local::LocalRef>,
 }
 
 fn arithmetic(
@@ -147,6 +149,41 @@ fn prove_smt(model: &AcirModel, target: Witness, trace: &Trace) -> Result<bool> 
     Ok(false)
 }
 
+// The fallback abstraction works at function granularity. A malformed
+// occurrence must not inherit the summary of a different occurrence.
+fn established_calls(
+    c: &acir::circuit::Circuit<F>,
+    program: &Program<F>,
+    proved: &BTreeSet<u32>,
+) -> BTreeSet<u32> {
+    let mut calls = BTreeSet::new();
+    let mut invalid = BTreeSet::new();
+    for op in &c.opcodes {
+        let acir::circuit::Opcode::Call {
+            id,
+            inputs,
+            outputs,
+            ..
+        } = op
+        else {
+            continue;
+        };
+        let key = id.as_usize() as u32;
+        if !proved.contains(&key) {
+            continue;
+        }
+        let callee = &program.functions[id.as_usize()];
+        if callee.private_parameters.len() + callee.public_parameters.0.len() != inputs.len()
+            || callee.return_values.0.len() != outputs.len()
+        {
+            invalid.insert(key);
+        }
+        calls.insert(key);
+    }
+    calls.retain(|key| !invalid.contains(key));
+    calls
+}
+
 pub(crate) fn run(args: ProveArgs) -> Result<()> {
     let trace = Trace {
         level: args.verbose,
@@ -166,13 +203,17 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
         num_bigint::BigUint::from_bytes_be(&Sha256::digest(&bytes))
     );
     let mut outputs = Vec::new();
+    let mut nodes = Vec::new();
     for (program, data) in statement::programs(&bytes)?.iter().enumerate() {
         let (acir, polynomial_size) = statement::decode_data(data, 48 * MAX_BYTES as u64)?;
         ensure!(
             !acir.functions.is_empty(),
             "program {program} has no circuits"
         );
-        for (circuit, c) in acir.functions.iter().enumerate() {
+        let mut graph = local::Graph::default();
+        let mut proved = BTreeSet::new();
+        for circuit in local::order(&acir) {
+            let c = &acir.functions[circuit];
             trace.log(
                 1,
                 "circuit",
@@ -186,8 +227,12 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                 c.public_parameters.0.is_disjoint(&c.private_parameters),
                 "overlapping parameter sets"
             );
+            if c.return_values.0.is_empty() {
+                continue;
+            }
             let mut model = None;
-            for w in &c.return_values.0 {
+            let mut complete = true;
+            for (position, w) in c.return_values.0.iter().enumerate() {
                 let witness = w.0;
                 let claim = Claim {
                     artifact: args.artifact.clone(),
@@ -211,39 +256,56 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                     status: "unknown",
                     method: "none",
                     proof: None,
+                    local_ref: None,
                 };
-                match local::checked(
-                    &claim,
-                    &bytes,
-                    &acir,
-                    None,
-                    (trace.level >= 4).then_some(&trace),
-                ) {
-                    Ok(json) => {
-                        let proof: Value = serde_json::from_str(&json)?;
+                if position == 0 {
+                    trace.log(
+                        3,
+                        "plan",
+                        format_args!(
+                            "p{program}/c{circuit} shared local steps for {} returns",
+                            c.return_values.0.len()
+                        ),
+                    );
+                    if let Err(e) = graph.build(
+                        circuit,
+                        c,
+                        claim.fixed,
+                        None,
+                        (trace.level >= 4).then_some(&trace),
+                    ) {
+                        trace.log(3, "local", format_args!("c{circuit}: {e:#}"));
+                    }
+                }
+                match graph.proof(&claim, &digest) {
+                    Ok(proof) => {
                         trace.log(
                             3,
                             "replay",
                             format_args!(
-                                "w{witness} {} steps={}",
-                                proof["schema"],
-                                proof["steps"].as_array().map_or(0, Vec::len)
+                                "w{witness} {} steps={} shared=c{circuit}",
+                                proof.schema,
+                                proof.steps.len()
                             ),
                         );
-                        out.proof = Some(proof);
+                        if args.shared {
+                            out.local_ref = Some(local::LocalRef::new(&proof));
+                        } else if matches!(args.format, CliOutputFormat::Json) {
+                            out.proof = Some(serde_json::to_value(proof)?);
+                        }
                         out.status = "verified";
                         out.method = "local";
                     }
                     Err(e) => trace.log(3, "local", format_args!("w{witness}: {e:#}")),
                 }
-                if out.proof.is_none() && !polynomial_size {
+                if out.method == "none" && !polynomial_size {
                     trace.log(
                         3,
                         "skip",
                         format_args!("w{witness} polynomial: expanded ACIR exceeds 8 MiB"),
                     );
                 }
-                if out.proof.is_none()
+                if out.method == "none"
                     && polynomial_size
                     && let Some((method, proof)) = arithmetic(&bytes, &acir, claim, &trace)?
                 {
@@ -259,20 +321,21 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                     out.proof = Some(serde_json::to_value(proof)?);
                     out.status = "verified";
                 }
-                if out.proof.is_none() {
+                if out.method == "none" {
                     let m: &mut AcirModel = model.get_or_insert_with(|| {
                         trace.log(
                             1,
                             "propagation",
                             format_args!("p{program}/c{circuit} max_range_bits=16"),
                         );
+                        let calls = established_calls(c, &acir, &proved);
                         translate::build_model_with_calls(
                             c,
                             ModelOptions {
                                 max_range_bits: 16,
                                 ..Default::default()
                             },
-                            &Default::default(),
+                            &calls,
                         )
                     });
                     trace.log(
@@ -300,7 +363,7 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                     }
                 }
                 if out.status == "verified" {
-                    let source = if out.proof.is_some() {
+                    let source = if out.method == "local" || out.proof.is_some() {
                         "checked certificate"
                     } else {
                         "no portable certificate"
@@ -314,7 +377,7 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                         ),
                     );
                 }
-                if out.proof.is_some() {
+                if out.method == "local" || out.proof.is_some() {
                     trace.log(
                         3,
                         "skip",
@@ -327,7 +390,7 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                         format_args!("w{witness} SMT: already determined"),
                     );
                 }
-                if matches!(args.format, CliOutputFormat::Human) {
+                if !args.shared && matches!(args.format, CliOutputFormat::Human) {
                     out.proof = None;
                 }
                 trace.log(
@@ -335,10 +398,25 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                     "result",
                     format_args!("w{witness} {} ({})", out.status, out.method),
                 );
+                complete &= out.status == "verified";
                 outputs.push(out);
             }
+            // Transfer only full signatures with valid positional input layout.
+            if complete
+                && circuit != 0
+                && c.circuit_arguments()
+                    .iter()
+                    .enumerate()
+                    .all(|(i, w)| w.0 as usize == i)
+            {
+                proved.insert(circuit as u32);
+            }
+        }
+        if args.shared {
+            nodes.extend(graph.into_nodes(program));
         }
     }
+    outputs.sort_by_key(|o| (o.program, o.circuit, o.witness));
     let verified = outputs.iter().filter(|o| o.status == "verified").count();
     let total = outputs.len();
     let status = if total == 0 {
@@ -349,20 +427,32 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
         "unknown"
     };
     trace.log(1, "summary", format_args!("{verified}/{total} {status}"));
-    match args.format {
-        CliOutputFormat::Human => {
-            println!("returns (all-params): {verified}/{total} — {status}");
-            for o in &outputs {
-                println!(
-                    "  p{}/c{}/w{}: {} ({})",
-                    o.program, o.circuit, o.witness, o.status, o.method
-                );
-            }
+    if args.shared {
+        local::Report {
+            artifact_sha256: digest,
+            outputs,
+            nodes,
+            status,
+            verified,
+            total,
         }
-        CliOutputFormat::Json => println!(
-            "{}",
-            serde_json::json!({"schema":"dovod-prove-v1","scope":"returns","fixed":"all-params","artifact_sha256":digest,"status":status,"verified":verified,"total":total,"outputs":outputs})
-        ),
+        .print()?;
+    } else {
+        match args.format {
+            CliOutputFormat::Human => {
+                println!("returns (all-params): {verified}/{total} — {status}");
+                for o in &outputs {
+                    println!(
+                        "  p{}/c{}/w{}: {} ({})",
+                        o.program, o.circuit, o.witness, o.status, o.method
+                    );
+                }
+            }
+            CliOutputFormat::Json => println!(
+                "{}",
+                serde_json::json!({"schema":"dovod-prove-v1","scope":"returns","fixed":"all-params","artifact_sha256":digest,"status":status,"verified":verified,"total":total,"outputs":outputs})
+            ),
+        }
     }
     if status != "verified" {
         use std::io::Write;

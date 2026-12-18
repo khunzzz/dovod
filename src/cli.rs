@@ -131,6 +131,9 @@ pub(crate) struct ProveArgs {
     /// Stages (-v), per-output decisions (-vv), timings (-vvv), proof equations (-vvvv) on stderr.
     #[arg(short, long, action = clap::ArgAction::Count)]
     pub(crate) verbose: u8,
+    /// Emit compact JSON: one local step table per definition, with per-return references.
+    #[arg(long)]
+    pub(crate) shared: bool,
     /// JSON includes available replayable certificates.
     #[arg(long, value_enum, default_value = "human")]
     pub(crate) format: CliOutputFormat,
