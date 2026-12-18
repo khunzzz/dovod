@@ -93,9 +93,10 @@ PAIR = '''fn main(x: pub Field, y: pub Field) {
     assert(x == y);
     let a = x * x + 10;
     let b = y * y + 10;
+    // Safety: the call only records a verification condition.
     unsafe { verify_assert(a == b); }
 }
-unconstrained fn verify_assert(b: bool) { assert(false); }
+unconstrained fn verify_assert(b: bool) { assert(b); }
 '''
 
 

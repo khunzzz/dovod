@@ -27,6 +27,17 @@ class Tests(unittest.TestCase):
         self.assertFalse(c.accept('nave', b'', b'Checked main2\nAll assertions verified', 'hash'))
         self.assertFalse(c.accept('nave', b'', b'Checked main\nNo assertions to verify\nAll assertions verified', 'hash'))
 
+    def test_live_nave_condition(self):
+        if not all(os.environ.get(k) for k in ('NAVE', 'CVC5')):
+            self.skipTest('нужны NAVE и CVC5')
+        tools = dict(c.DEFAULT, nave=Path(os.environ['NAVE']).resolve(),
+                     cvc5=Path(os.environ['CVC5']).resolve())
+        row = c.benchmark(tools, 5, 1)['runs'][2]
+        self.assertEqual(row['tool'], 'nave')
+        self.assertEqual(row['status'], 'verified', row.get('stderr'))
+        self.assertNotIn('No assertions', row['stderr'])
+        self.assertEqual(row['stderr'].count('All assertions verified'), 1)
+
     def test_live(self):
         if not all(os.environ.get(k) for k in ('DOVOD','NARGO')):
             self.skipTest('нет исходных бинарников')
