@@ -45,8 +45,18 @@ struct Node {
     position: usize,
 }
 
+// A graph belongs to one program. Nodes are immutable after insertion and
+// children point only to earlier definitions. Cache IDs, never verdicts or values.
+struct LastClosure {
+    root: usize,
+    direct: usize,
+    ids: Vec<usize>,
+}
 #[derive(Default)]
-pub(in crate::certificates) struct Graph(BTreeMap<usize, Node>);
+pub(in crate::certificates) struct Graph {
+    nodes: BTreeMap<usize, Node>,
+    last: std::cell::RefCell<Option<LastClosure>>,
+}
 
 impl Graph {
     pub(super) fn apply(
@@ -66,7 +76,7 @@ impl Graph {
             return None;
         };
         let callee = id.as_usize();
-        let node = self.0.get(&callee)?;
+        let node = self.nodes.get(&callee)?;
         let has = |w| known.wires.contains(w);
         // ACVM binds input i to wi, returns in PublicInputs order and zeroes
         // inactive calls. Both executions must agree on the predicate too.
@@ -106,7 +116,7 @@ impl Graph {
         supplied: Option<Steps>,
         trace: Option<&Trace>,
     ) -> Result<()> {
-        ensure!(!self.0.contains_key(&id), "duplicate local definition");
+        ensure!(!self.nodes.contains_key(&id), "duplicate local definition");
         ensure!(
             c.public_parameters.0.is_disjoint(&c.private_parameters),
             "overlapping parameter sets"
@@ -184,7 +194,7 @@ impl Graph {
             "dovod-local-bn254-v1"
         };
         let lanes = c.return_values.0.iter().copied().collect();
-        self.0.insert(
+        self.nodes.insert(
             id,
             Node {
                 steps,
@@ -194,14 +204,14 @@ impl Graph {
                 children,
                 schema,
                 reused,
-                position: self.0.len(),
+                position: self.nodes.len(),
             },
         );
         Ok(())
     }
 
     pub(in crate::certificates) fn into_nodes(self, program: usize) -> Vec<(usize, usize, Steps)> {
-        let mut nodes: Vec<_> = self.0.into_iter().collect();
+        let mut nodes: Vec<_> = self.nodes.into_iter().collect();
         nodes.sort_by_key(|(_, node)| node.position);
         nodes
             .into_iter()
@@ -209,20 +219,57 @@ impl Graph {
             .collect()
     }
 
-    fn dependencies(&self, root: usize, end: usize) -> Vec<(usize, &[Vec<usize>])> {
+    fn dependencies(
+        &self,
+        root: usize,
+        end: usize,
+        trace: Option<&Trace>,
+    ) -> Vec<(usize, &[Vec<usize>])> {
+        // Ordered by first use, so equal cut counts imply identical direct
+        // children. All transitive children use their full checked rows.
+        let direct = self.nodes[&root]
+            .children
+            .partition_point(|&(first, _)| first <= end);
+        if direct == 0 {
+            return vec![];
+        }
+        if let Some(last) = &*self.last.borrow()
+            && (last.root, last.direct) == (root, direct)
+        {
+            if let Some(t) = trace {
+                t.log(
+                    3,
+                    "deps",
+                    format_args!("reuse c{root} direct={direct} total={}", last.ids.len()),
+                );
+            }
+            return last
+                .ids
+                .iter()
+                .map(|&id| (id, self.nodes[&id].steps.as_slice()))
+                .collect();
+        }
         let mut visited = BTreeSet::new();
         let mut stack = vec![(root, end)];
         let mut deps = vec![];
         while let Some((i, len)) = stack.pop() {
-            for &(first, child) in &self.0[&i].children {
-                if first <= len && visited.insert(child) {
-                    let rows = self.0[&child].steps.as_slice();
+            for &(first, child) in &self.nodes[&i].children {
+                if first > len {
+                    break;
+                }
+                if visited.insert(child) {
+                    let rows = self.nodes[&child].steps.as_slice();
                     stack.push((child, rows.len()));
                     deps.push((child, rows));
                 }
             }
         }
-        deps.sort_by_key(|(i, _)| self.0[i].position);
+        deps.sort_by_key(|(i, _)| self.nodes[i].position);
+        *self.last.borrow_mut() = Some(LastClosure {
+            root,
+            direct,
+            ids: deps.iter().map(|(id, _)| *id).collect(),
+        });
         deps
     }
 
@@ -230,9 +277,10 @@ impl Graph {
         &'a self,
         claim: &Claim,
         digest: &str,
+        trace: Option<&Trace>,
     ) -> Result<LocalProof<&'a [Vec<usize>]>> {
         let node = self
-            .0
+            .nodes
             .get(&claim.circuit)
             .ok_or_else(|| eyre!("no local certificate"))?;
         let &end = node
@@ -246,7 +294,7 @@ impl Graph {
             circuit: claim.circuit,
             fixed: claim.fixed.as_str().into(),
             witness: claim.witness,
-            dependencies: self.dependencies(claim.circuit, end),
+            dependencies: self.dependencies(claim.circuit, end, trace),
             steps: &node.steps[..end],
         };
         // Each row id has at most six digits; avoid encoding a large human
@@ -338,14 +386,14 @@ pub(in crate::certificates) fn run(
         }
         let len = s.steps.len();
         graph.build(root, c, claim.fixed, Some(s.steps), None)?;
-        let checked = graph.proof(claim, &digest)?;
+        let checked = graph.proof(claim, &digest, None)?;
         ensure!(
             checked.schema == s.schema
                 && checked.steps.len() == len
                 && checked.dependencies.len() == n,
             "local statement mismatch or extra local step"
         );
-        return Ok(serde_json::json!({"status":"verified","schema":s.schema,"artifact_sha256":digest,"program":claim.program,"circuit":root,"fixed":s.fixed,"witness":s.witness,"steps":len,"reused":graph.0[&root].reused}).to_string());
+        return Ok(serde_json::json!({"status":"verified","schema":s.schema,"artifact_sha256":digest,"program":claim.program,"circuit":root,"fixed":s.fixed,"witness":s.witness,"steps":len,"reused":graph.nodes[&root].reused}).to_string());
     }
     for i in order(&p) {
         if i == root {
@@ -354,5 +402,5 @@ pub(in crate::certificates) fn run(
         let _ = graph.build(i, &p.functions[i], CliFixedMode::AllParams, None, None);
     }
     graph.build(root, c, claim.fixed, None, None)?;
-    Ok(serde_json::to_string(&graph.proof(claim, &digest)?)?)
+    Ok(serde_json::to_string(&graph.proof(claim, &digest, None)?)?)
 }

@@ -32,8 +32,8 @@ impl Trace {
 }
 
 #[derive(Serialize)]
-struct Output {
-    program: usize,
+pub(super) struct Output {
+    pub(super) program: usize,
     circuit: usize,
     witness: u32,
     status: &'static str,
@@ -41,7 +41,7 @@ struct Output {
     #[serde(skip_serializing_if = "Option::is_none")]
     proof: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    local_ref: Option<local::LocalRef>,
+    pub(super) local_ref: Option<local::LocalRef>,
 }
 
 fn arithmetic(
@@ -277,7 +277,7 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                         trace.log(3, "local", format_args!("c{circuit}: {e:#}"));
                     }
                 }
-                match graph.proof(&claim, &digest) {
+                match graph.proof(&claim, &digest, Some(&trace)) {
                     Ok(proof) => {
                         trace.log(
                             3,
@@ -436,7 +436,7 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
             verified,
             total,
         }
-        .print()?;
+        .print(args.pack_deps)?;
     } else {
         match args.format {
             CliOutputFormat::Human => {
