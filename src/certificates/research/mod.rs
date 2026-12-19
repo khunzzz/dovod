@@ -3,6 +3,7 @@ mod binary;
 mod conflict;
 mod dictionary;
 mod grid;
+mod joint;
 mod leaf;
 mod observe;
 mod paths;
@@ -27,6 +28,8 @@ pub(crate) struct LabArgs {
 
 #[derive(Subcommand, Debug)]
 enum Action {
+    /// Joint path covers and conditional model budgets (not ACIR verdicts).
+    Joint { file: PathBuf },
     /// Simultaneous weighted optima in explicit families and small formal systems.
     Portfolio { file: PathBuf },
     /// Product widths, grid transfers, profile conflicts and symbolic windows.
@@ -62,6 +65,7 @@ struct Leaf {
 
 pub(crate) fn run(args: LabArgs) -> Result<()> {
     let report = match args.action {
+        Action::Joint { file } => joint::evaluate(&super::command::read(&file, 65_536, true)?)?,
         Action::Portfolio { file } => {
             portfolio::evaluate(&super::command::read(&file, 65_536, true)?)?
         }
