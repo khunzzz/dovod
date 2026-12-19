@@ -4,6 +4,7 @@ mod conflict;
 mod dictionary;
 mod grid;
 mod joint;
+pub(super) use joint::dictionary_mask;
 mod leaf;
 mod observe;
 mod paths;

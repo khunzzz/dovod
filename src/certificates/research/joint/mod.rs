@@ -1,4 +1,5 @@
-//! Explicit coverage problems. Never used for ACIR classification.
+//! Explicit coverage problems. The star specialization also packs dependency IDs.
+//! This code never classifies ACIR or validates a proof.
 mod budgets;
 mod flow;
 use color_eyre::eyre::{Result, bail, ensure};
@@ -152,6 +153,38 @@ fn cover(budget: u8, arms: &[Arm]) -> Result<Value> {
     }
     Ok(json!({"model":"P97F/cover","feasible":true,"center":root,"paths":paths,"flows":calls}))
 }
+// P97F star: for each demand S, the dictionary must contain >= |S|-k bits.
+// Three single-edge arms always satisfy the constant-intersection condition.
+pub(in crate::certificates) fn dictionary_mask(demands: &[u64], k: u8) -> Result<u64> {
+    ensure!(
+        (1..=3).contains(&demands.len()),
+        "need one to three demands"
+    );
+    let mut chains: [Chain; 3] = Default::default();
+    for (chain, &set) in chains.iter_mut().zip(demands) {
+        let need = size(set) - i32::from(k);
+        if need > 0 {
+            chain.push((set, need));
+        }
+    }
+    let mut result = demands.iter().fold(0, |m, s| m | s);
+    let (mut lo, mut hi) = (0, size(result));
+    while lo < hi {
+        let mid = (lo + hi) / 2;
+        if let Some(m) = center(chains.each_ref(), mid)?.0 {
+            result = m;
+            hi = mid;
+        } else {
+            lo = mid + 1;
+        }
+    }
+    ensure!(
+        size(result) == lo && demands.iter().all(|s| size(s & !result) <= i32::from(k)),
+        "dictionary cover mismatch"
+    );
+    Ok(result)
+}
+
 // Feasibility is monotone in the shared center budget alone. The child
 // budgets stay fixed. Report total circulation calls, not just the last one.
 fn minimum(arms: &[Arm]) -> Result<Value> {
@@ -250,4 +283,28 @@ mod tests {
             }
         }
     }
+}
+
+#[test]
+fn shared_dictionary_is_minimal_on_four_bits() {
+    for a in 0..16u64 {
+        for b in a..16 {
+            for c in b..16 {
+                for k in 0..=4u8 {
+                    let sets = [a, b, c];
+                    let fits = |m: u64| sets.iter().all(|s| (s & !m).count_ones() <= u32::from(k));
+                    let expected = (0..16u64)
+                        .filter(|m| fits(*m))
+                        .map(u64::count_ones)
+                        .min()
+                        .unwrap();
+                    let got = dictionary_mask(&sets, k).unwrap();
+                    assert!(fits(got));
+                    assert_eq!(got.count_ones(), expected);
+                }
+            }
+        }
+    }
+    assert_eq!(dictionary_mask(&[u64::MAX], 0).unwrap(), u64::MAX);
+    assert_eq!(dictionary_mask(&[u64::MAX], 64).unwrap(), 0);
 }

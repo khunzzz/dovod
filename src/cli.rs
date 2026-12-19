@@ -134,6 +134,9 @@ pub(crate) struct ProveArgs {
     /// Emit compact JSON: one local step table per definition, with per-return references.
     #[arg(long)]
     pub(crate) shared: bool,
+    /// Try a smaller v2 dependency dictionary with at most K literal IDs per packed return.
+    #[arg(long, requires = "shared", value_name = "K", value_parser = clap::value_parser!(u8).range(0..=64))]
+    pub(crate) pack_deps: Option<u8>,
     /// JSON includes available replayable certificates.
     #[arg(long, value_enum, default_value = "human")]
     pub(crate) format: CliOutputFormat,
