@@ -4,7 +4,7 @@ use super::*;
 use crate::certificates::research::dictionary_mask;
 
 pub(super) type Dictionaries = Vec<(usize, Vec<usize>)>;
-#[derive(Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 #[serde(untagged)]
 pub(super) enum Dependencies {
     Plain(Vec<usize>),

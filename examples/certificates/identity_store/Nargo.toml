@@ -1,0 +1,6 @@
+[package]
+name = "identity_store"
+type = "bin"
+authors = [""]
+
+[dependencies]

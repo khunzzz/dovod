@@ -29,6 +29,10 @@ impl OpcodeIndex {
         Self(sites)
     }
 
+    pub(crate) fn watch(&mut self, wire: usize, id: usize) {
+        self.0.entry(wire).or_default().push(id);
+    }
+
     pub(crate) fn sites(&self, wire: usize) -> &[usize] {
         self.0.get(&wire).map_or(&[], Vec::as_slice)
     }
@@ -53,12 +57,15 @@ impl<'a> Worklist<'a> {
         self.pending[id] = false;
         Some(id)
     }
+    pub(crate) fn enqueue(&mut self, id: usize) {
+        if !self.pending[id] {
+            self.pending[id] = true;
+            self.queue.push_back(id);
+        }
+    }
     pub(crate) fn notify(&mut self, wire: usize) {
         for &id in self.index.sites(wire) {
-            if !self.pending[id] {
-                self.pending[id] = true;
-                self.queue.push_back(id);
-            }
+            self.enqueue(id);
         }
     }
 }

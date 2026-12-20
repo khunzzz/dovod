@@ -269,7 +269,7 @@ pub(crate) fn run(args: ProveArgs) -> Result<()> {
                     );
                     if let Err(e) = graph.build(
                         circuit,
-                        c,
+                        &acir,
                         claim.fixed,
                         None,
                         (trace.level >= 4).then_some(&trace),

@@ -11,27 +11,28 @@ const CUBIC: &str = "examples/certificates/cubic.json";
 
 #[test]
 fn math_trace_shows_the_checked_identity_only_at_level_four() {
-    let file = "experiments/positive_quadratic/results/inputs/A_1.json";
-    let old = prove(file, &["-vvv", "--format", "json"]);
-    let new = prove(file, &["-vvvv", "--format", "json"]);
-    assert!(new.status.success());
-    assert_eq!(old.stdout, new.stdout);
-    assert!(
-        !String::from_utf8(old.stderr)
-            .unwrap()
-            .contains("[equation]")
-    );
-    let log = String::from_utf8(new.stderr).unwrap();
-    for line in [
-        "[goal] p0/c0/w3 BN254 fixed=[w0]",
-        "[equation] E0: w1^2 - w1 = 0",
-        "[equation] E1: w2 - w0 - w1 = 0",
-        "[equation] E2: -w2^2 + 2*w0*w1 + w3 + w1 = 0",
-        "[identity] w3 - (w0^2) = E0 + (w0 + w1 + w2)*E1 + E2",
-        "[substitute] E0 = E1 = E2 = 0 => w3 = w0^2",
-    ] {
-        assert!(log.contains(line), "missing {line}: {log}");
-    }
+    composition::with_coupled_quadratic(|file| {
+        let old = prove(file, &["-vvv", "--format", "json"]);
+        let new = prove(file, &["-vvvv", "--format", "json"]);
+        assert!(new.status.success());
+        assert_eq!(old.stdout, new.stdout);
+        assert!(
+            !String::from_utf8(old.stderr)
+                .unwrap()
+                .contains("[equation]")
+        );
+        let log = String::from_utf8(new.stderr).unwrap();
+        for line in [
+            "[goal] p0/c0/w3 BN254 fixed=[w0]",
+            "[equation] E0: w1^2 - w2 + w0 = 0",
+            "[equation] E1: w2 - w0 - w1 = 0",
+            "[equation] E2: -w2^2 + 2*w0*w1 + w3 + w1 = 0",
+            "[identity] w3 - (w0^2) = E0 + (w0 + w1 + w2 + 1)*E1 + E2",
+            "[substitute] E0 = E1 = E2 = 0 => w3 = w0^2",
+        ] {
+            assert!(log.contains(line), "missing {line}: {log}");
+        }
+    });
 }
 
 #[test]
@@ -196,18 +197,19 @@ fn one_command_selects_returns_and_emits_replayable_evidence() {
 
 #[test]
 fn quadratic_fallback_is_a_checked_polynomial_certificate() {
-    let file = "experiments/positive_quadratic/results/inputs/A_1.json";
-    let result = prove(file, &["--format", "json", "-vvv"]);
-    let report: Value = serde_json::from_slice(&result.stdout).unwrap();
-    let target = &report["outputs"][0];
-    assert_eq!(target["method"], "quadratic");
-    assert_eq!(report["status"], "verified");
-    assert!(replay(file, &target["proof"], &["--witness", "3"]));
-    let mut tampered = target["proof"].clone();
-    tampered["steps"] = serde_json::json!([]);
-    assert!(!replay(file, &tampered, &["--witness", "3"]));
-    let log = String::from_utf8(result.stderr).unwrap();
-    assert!(log.contains("no local certificate") && log.contains("[quadratic]"));
+    composition::with_coupled_quadratic(|file| {
+        let result = prove(file, &["--format", "json", "-vvv"]);
+        let report: Value = serde_json::from_slice(&result.stdout).unwrap();
+        let target = &report["outputs"][0];
+        assert_eq!(target["method"], "quadratic");
+        assert_eq!(report["status"], "verified");
+        assert!(replay(file, &target["proof"], &["--witness", "3"]));
+        let mut tampered = target["proof"].clone();
+        tampered["steps"] = serde_json::json!([]);
+        assert!(!replay(file, &tampered, &["--witness", "3"]));
+        let log = String::from_utf8(result.stderr).unwrap();
+        assert!(log.contains("no local certificate") && log.contains("[quadratic]"));
+    });
 }
 
 fn with_input(json: Value, check: impl FnOnce(&str)) {
@@ -234,14 +236,7 @@ fn escalates_degree_for_a_cubic_identity() {
         native_types::{Expression, Witness},
     };
     use base64::{Engine, engine::general_purpose::STANDARD};
-    let a: Value = serde_json::from_str(include_str!(
-        "../experiments/positive_quadratic/results/inputs/A_1.json"
-    ))
-    .unwrap();
-    let mut p = Program::<F>::deserialize_program(
-        &STANDARD.decode(a["bytecode"].as_str().unwrap()).unwrap(),
-    )
-    .unwrap();
+    let mut p = composition::coupled_quadratic();
     // A_1 establishes w3 = x²; ask instead for x * w3.
     let mut eq = Expression::default();
     eq.push_addition_term(F::one(), Witness(4));
