@@ -4,10 +4,10 @@ use crate::certificates::auto::Output;
 mod pack;
 use pack::{Dependencies, Dictionaries};
 const PACKED: &str = "dovod-prove-shared-v2";
-pub(super) const LIMIT: usize = 16 * MAX_BYTES;
+pub(crate) const LIMIT: usize = 16 * MAX_BYTES;
 const SCHEMA: &str = "dovod-prove-shared-v1";
 
-#[derive(Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(in crate::certificates) struct LocalRef {
     schema: String,
@@ -15,7 +15,7 @@ pub(in crate::certificates) struct LocalRef {
     dependencies: Dependencies,
 }
 impl LocalRef {
-    pub(in crate::certificates) fn new(proof: &LocalProof<&[Vec<usize>]>) -> Self {
+    pub(in crate::certificates) fn new(proof: &LocalProof<&[Step]>) -> Self {
         Self {
             schema: proof.schema.clone(),
             end: proof.steps.len(),
@@ -74,12 +74,25 @@ impl Report {
     }
 }
 
-#[derive(Deserialize)]
-struct Selection {
+#[derive(Debug, Serialize, Deserialize)]
+pub(super) struct Selection {
     program: usize,
     circuit: usize,
     witness: u32,
     local_ref: Option<LocalRef>,
+}
+impl Selection {
+    pub(super) fn new(proof: &LocalProof<&[Step]>) -> Self {
+        Self {
+            program: proof.program,
+            circuit: proof.circuit,
+            witness: proof.witness,
+            local_ref: Some(LocalRef::new(proof)),
+        }
+    }
+    pub(super) fn key(&self) -> (usize, usize, u32) {
+        (self.program, self.circuit, self.witness)
+    }
 }
 #[derive(Deserialize)]
 struct Input {
@@ -102,7 +115,27 @@ pub(super) fn extract(raw: &[u8], claim: &Claim) -> Result<LocalProof> {
             && r.fixed == "all-params",
         "wrong shared envelope"
     );
-    let mut hits = r.outputs.into_iter().filter(|o| {
+    assemble(
+        claim,
+        r.artifact_sha256,
+        r.fixed,
+        r.outputs,
+        r.nodes,
+        vec![],
+        &r.dictionaries,
+    )
+}
+
+pub(super) fn assemble(
+    claim: &Claim,
+    artifact_sha256: String,
+    fixed: String,
+    outputs: Vec<Selection>,
+    rows: Vec<(usize, usize, Steps)>,
+    public_roots: Vec<(usize, usize, Steps)>,
+    dictionaries: &Dictionaries,
+) -> Result<LocalProof> {
+    let mut hits = outputs.into_iter().filter(|o| {
         o.program == claim.program && o.circuit == claim.circuit && o.witness == claim.witness
     });
     let reference = hits
@@ -112,9 +145,9 @@ pub(super) fn extract(raw: &[u8], claim: &Claim) -> Result<LocalProof> {
     ensure!(hits.next().is_none(), "ambiguous local reference");
     let ids = reference
         .dependencies
-        .expand(claim.program, &r.dictionaries, &r.nodes)?;
+        .expand(claim.program, dictionaries, &rows)?;
     let mut nodes = BTreeMap::new();
-    for (program, id, steps) in r.nodes {
+    for (program, id, steps) in rows {
         ensure!(
             nodes.insert((program, id), steps).is_none(),
             "duplicate local node"
@@ -125,7 +158,21 @@ pub(super) fn extract(raw: &[u8], claim: &Claim) -> Result<LocalProof> {
             .remove(&(claim.program, id))
             .ok_or_else(|| eyre!("missing local node"))
     };
-    let mut steps = take(claim.circuit)?;
+    let mut steps = if fixed == "public" {
+        let mut roots = BTreeMap::new();
+        for (program, id, steps) in public_roots {
+            ensure!(
+                roots.insert((program, id), steps).is_none(),
+                "duplicate public root"
+            );
+        }
+        roots
+            .remove(&(claim.program, claim.circuit))
+            .ok_or_else(|| eyre!("missing public root"))?
+    } else {
+        ensure!(public_roots.is_empty(), "unexpected public roots");
+        take(claim.circuit)?
+    };
     ensure!(reference.end <= steps.len(), "invalid local prefix");
     steps.truncate(reference.end);
     let mut dependencies = vec![];
@@ -134,11 +181,11 @@ pub(super) fn extract(raw: &[u8], claim: &Claim) -> Result<LocalProof> {
     }
     Ok(LocalProof {
         schema: reference.schema,
-        artifact_sha256: r.artifact_sha256,
+        artifact_sha256,
         program: claim.program,
         circuit: claim.circuit,
         witness: claim.witness,
-        fixed: r.fixed,
+        fixed,
         steps,
         dependencies,
     })

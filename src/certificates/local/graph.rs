@@ -4,6 +4,33 @@ use super::*;
 use acir::circuit::Program;
 use std::collections::VecDeque;
 
+mod reference;
+pub(in crate::certificates) use reference::{ReferenceArgs, run as reference};
+mod strong;
+pub(crate) use strong::FunctionProofs;
+pub(in crate::certificates) use strong::run as function_proof;
+
+enum Scope<'a> {
+    Returns(CliFixedMode),
+    Strong(&'a BTreeSet<Witness>),
+    Coverage(&'a BTreeSet<Witness>),
+}
+
+// An opaque, stateless relation can only restrict the set of solutions.
+// Keep its inputs and outputs in the inventory, but derive nothing from it.
+fn omitted_box(op: &Opcode<F>) -> bool {
+    matches!(op, Opcode::BlackBoxFuncCall(b) if !matches!(b,
+        BlackBoxFuncCall::RANGE { .. } | BlackBoxFuncCall::AND { .. } | BlackBoxFuncCall::XOR { .. }))
+}
+
+const V10: &str = "dovod-local-bn254-v10";
+const V9: &str = "dovod-local-bn254-v9";
+const V8: &str = "dovod-local-bn254-v8";
+const V7: &str = "dovod-local-bn254-v7";
+const V6: &str = "dovod-local-bn254-v6";
+const V5: &str = "dovod-local-bn254-v5";
+const V4: &str = "dovod-local-bn254-v4";
+
 pub(in crate::certificates) fn order(p: &Program<F>) -> Vec<usize> {
     let n = p.functions.len();
     let mut callers = vec![vec![]; n];
@@ -41,6 +68,14 @@ struct Node {
     lanes: Vec<Witness>,
     children: Vec<(usize, usize)>, // first use (one-based), function ID
     schema: &'static str,
+    first_extended: Option<usize>,
+    first_tree: Option<usize>,
+    first_sparse: Option<usize>,
+    first_v7: Option<usize>,
+    first_v9: Option<usize>,
+    first_v10: Option<usize>,
+    first_v8: Option<usize>,
+    extra_bytes: usize,
     reused: usize,
     position: usize,
 }
@@ -59,6 +94,28 @@ pub(in crate::certificates) struct Graph {
 }
 
 impl Graph {
+    fn prepare_dependencies(&mut self, p: &Program<F>, root: usize) {
+        for i in order(p) {
+            if i == root {
+                break;
+            }
+            let _ = self.build(i, p, CliFixedMode::AllParams, None, None);
+        }
+    }
+
+    fn import_dependencies(
+        &mut self,
+        p: &Program<F>,
+        root: usize,
+        dependencies: Vec<(usize, Steps)>,
+    ) -> Result<()> {
+        for (i, steps) in dependencies {
+            ensure!(i != root && i != 0, "invalid local dependency");
+            self.build(i, p, CliFixedMode::AllParams, Some(steps), None)?;
+        }
+        Ok(())
+    }
+
     pub(super) fn apply(
         &self,
         op: &Opcode<F>,
@@ -111,11 +168,26 @@ impl Graph {
     pub(in crate::certificates) fn build(
         &mut self,
         id: usize,
-        c: &Circuit<F>,
+        program: &Program<F>,
         fixed: CliFixedMode,
         supplied: Option<Steps>,
         trace: Option<&Trace>,
     ) -> Result<()> {
+        self.build_for(id, program, Scope::Returns(fixed), supplied, trace)
+    }
+
+    fn build_for(
+        &mut self,
+        id: usize,
+        program: &Program<F>,
+        scope: Scope<'_>,
+        supplied: Option<Steps>,
+        trace: Option<&Trace>,
+    ) -> Result<()> {
+        let c = program
+            .functions
+            .get(id)
+            .ok_or_else(|| eyre!("invalid local definition"))?;
         ensure!(!self.nodes.contains_key(&id), "duplicate local definition");
         ensure!(
             c.public_parameters.0.is_disjoint(&c.private_parameters),
@@ -124,6 +196,8 @@ impl Graph {
         ensure!(c.opcodes.len() <= 300_000, "too many local opcodes");
         let mut mixed = false;
         let mut calls = false;
+        let mut bitwise = false;
+        let mut has_memory = false;
         let mut nonzero = BTreeMap::new();
         for (site, op) in c.opcodes.iter().enumerate() {
             if let Opcode::AssertZero(e) = op
@@ -136,16 +210,22 @@ impl Graph {
                 nonzero.insert(b, site);
             }
             match op {
-                Opcode::AssertZero(e) => ensure!(
-                    e.mul_terms.len() + e.linear_combinations.len() <= 64,
-                    "local row too wide"
-                ),
+                Opcode::AssertZero(e) => ensure!(local_width(e), "local row too wide"),
                 Opcode::BlackBoxFuncCall(BlackBoxFuncCall::RANGE { .. })
                 | Opcode::BrilligCall { .. } => mixed = true,
+                Opcode::MemoryInit { .. } | Opcode::MemoryOp { .. } => has_memory = true,
                 Opcode::Call { .. } => calls = true,
+                Opcode::BlackBoxFuncCall(
+                    BlackBoxFuncCall::AND { .. } | BlackBoxFuncCall::XOR { .. },
+                ) => bitwise = true,
+                _ if !matches!(scope, Scope::Returns(_)) && omitted_box(op) => {}
                 _ => bail!("unsupported local opcode"),
             }
         }
+        let (fixed, goals) = match scope {
+            Scope::Returns(fixed) => (fixed, &c.return_values.0),
+            Scope::Strong(goals) | Scope::Coverage(goals) => (CliFixedMode::AllParams, goals),
+        };
         let args = c.circuit_arguments();
         let inputs = args
             .iter()
@@ -159,16 +239,41 @@ impl Graph {
             },
             ..Default::default()
         };
-        let index = OpcodeIndex::new(c);
+        let mut index = OpcodeIndex::new(c);
         let ctx = Context {
+            goals,
             c,
+            memory: if has_memory {
+                memory::Plan::build(c, &mut index)?
+            } else {
+                memory::Plan::default()
+            },
             facts: mixed.then(|| Facts::new(c, &index)),
+            pivots: pivot::Plan::new(&index),
+            indicators: std::cell::OnceCell::new(),
+            defer_pivots: matches!(scope, Scope::Returns(_)),
+            bounds: if mixed || bitwise {
+                division::Bounds::new(c)
+            } else {
+                division::Bounds::default()
+            },
             graph: self,
+            calls: calls.then(|| joint::Calls::new(program, id, fixed)),
             nonzero,
         };
         let verifying = supplied.is_some();
         let mut steps = supplied.unwrap_or_else(|| schedule(&ctx, known.clone(), &index));
         let (cuts, reused) = replay(&ctx, known, &steps, trace)?;
+        if matches!(scope, Scope::Strong(_)) {
+            // Only replay records a cut. In particular a product proved
+            // equal by a guard does not establish either factor separately.
+            ensure!(
+                !goals.is_empty() && cuts.keys().eq(goals.iter()),
+                "no strong certificate: established {} of {} targets",
+                cuts.len(),
+                goals.len()
+            );
+        }
         let end = cuts
             .values()
             .copied()
@@ -178,15 +283,56 @@ impl Graph {
         steps.truncate(end);
         let mut seen = BTreeSet::new();
         let mut children = vec![];
+        let mut first_extended = None;
+        let mut first_tree = None;
+        let mut first_sparse = None;
+        let mut first_v7 = None;
+        let mut extra_bytes = 0;
         for (i, step) in steps.iter().enumerate() {
-            if let [op] = step.as_slice()
+            if !matches!(step, Step::Block(_)) {
+                first_extended.get_or_insert(i);
+                extra_bytes += 24;
+            }
+            if matches!(step, Step::Pivot { .. } | Step::Indicator { .. }) {
+                first_v7.get_or_insert(i);
+            }
+            if let Step::Partition { partition } = step {
+                extra_bytes += 11 * partition.len();
+            }
+            if let Step::QuadraticTower { quadratic_tower } = step {
+                extra_bytes += 7 * quadratic_tower.len();
+            }
+            if let Step::SparseRank { sparse_rank } = step {
+                first_sparse.get_or_insert(i);
+                extra_bytes += 16 * sparse_rank.len();
+            }
+            if let Step::AffineTree { affine_tree } = step {
+                first_tree.get_or_insert(i);
+                extra_bytes += 7 * affine_tree.len();
+            }
+            if let Step::Joint { joint } = step {
+                // A path contains at most 17 six-digit opcode IDs.
+                extra_bytes += 216 * joint.len();
+            }
+            if let Step::Combination { combination }
+            | Step::Digits {
+                digits: combination,
+            } = step
+            {
+                // 6 digits for the row, 77 for a canonical scalar, punctuation.
+                extra_bytes += 96 * combination.len();
+            }
+            if let Step::Block(block) = step
+                && let [op] = block.as_slice()
                 && let Opcode::Call { id, .. } = &c.opcodes[*op]
                 && seen.insert(id.as_usize())
             {
                 children.push((i + 1, id.as_usize()));
             }
         }
-        let schema = if calls {
+        let schema = if bitwise || has_memory {
+            V4
+        } else if calls {
             "dovod-local-bn254-v3"
         } else if mixed {
             "dovod-local-bn254-v2"
@@ -197,17 +343,34 @@ impl Graph {
         self.nodes.insert(
             id,
             Node {
+                first_v9: steps.iter().position(Step::needs_v9),
+                first_v10: steps.iter().position(Step::needs_v10),
+                first_v8: steps.iter().position(Step::needs_v8),
                 steps,
                 cuts,
                 inputs,
                 lanes,
                 children,
                 schema,
+                first_extended,
+                first_tree,
+                first_sparse,
+                first_v7,
+                extra_bytes,
                 reused,
                 position: self.nodes.len(),
             },
         );
         Ok(())
+    }
+
+    // Only the most recently inserted root can be detached. Earlier nodes
+    // have no edges to it, and its cached closure must not survive reuse.
+    pub(super) fn take_root(&mut self, id: usize) -> Steps {
+        self.last.take();
+        let node = self.nodes.remove(&id).expect("just built");
+        debug_assert_eq!(node.position, self.nodes.len());
+        node.steps
     }
 
     pub(in crate::certificates) fn into_nodes(self, program: usize) -> Vec<(usize, usize, Steps)> {
@@ -224,7 +387,7 @@ impl Graph {
         root: usize,
         end: usize,
         trace: Option<&Trace>,
-    ) -> Vec<(usize, &[Vec<usize>])> {
+    ) -> Vec<(usize, &[Step])> {
         // Ordered by first use, so equal cut counts imply identical direct
         // children. All transitive children use their full checked rows.
         let direct = self.nodes[&root]
@@ -278,7 +441,7 @@ impl Graph {
         claim: &Claim,
         digest: &str,
         trace: Option<&Trace>,
-    ) -> Result<LocalProof<&'a [Vec<usize>]>> {
+    ) -> Result<LocalProof<&'a [Step]>> {
         let node = self
             .nodes
             .get(&claim.circuit)
@@ -287,24 +450,71 @@ impl Graph {
             .cuts
             .get(&Witness(claim.witness))
             .ok_or_else(|| eyre!("target not established: no local certificate"))?;
+        let dependencies = self.dependencies(claim.circuit, end, trace);
+        let extended = node.first_extended.is_some_and(|i| i < end)
+            || dependencies.iter().any(|(id, _)| {
+                self.nodes[id].schema == V4 || self.nodes[id].first_extended.is_some()
+            });
+        let tree = node.first_tree.is_some_and(|i| i < end)
+            || dependencies
+                .iter()
+                .any(|(id, _)| self.nodes[id].first_tree.is_some());
+        let sparse = node.first_sparse.is_some_and(|i| i < end)
+            || dependencies
+                .iter()
+                .any(|(id, _)| self.nodes[id].first_sparse.is_some());
+        let v10 = node.first_v10.is_some_and(|i| i < end)
+            || dependencies
+                .iter()
+                .any(|(id, _)| self.nodes[id].first_v10.is_some());
+        let v9 = node.first_v9.is_some_and(|i| i < end)
+            || dependencies
+                .iter()
+                .any(|(id, _)| self.nodes[id].first_v9.is_some());
+        let v8 = node.first_v8.is_some_and(|i| i < end)
+            || dependencies
+                .iter()
+                .any(|(id, _)| self.nodes[id].first_v8.is_some());
+        let v7 = node.first_v7.is_some_and(|i| i < end)
+            || dependencies
+                .iter()
+                .any(|(id, _)| self.nodes[id].first_v7.is_some());
         let proof = LocalProof {
-            schema: node.schema.into(),
+            schema: if v10 {
+                V10
+            } else if v9 {
+                V9
+            } else if v8 {
+                V8
+            } else if v7 {
+                V7
+            } else if sparse {
+                V6
+            } else if tree {
+                V5
+            } else if extended {
+                V4
+            } else {
+                node.schema
+            }
+            .into(),
             artifact_sha256: digest.into(),
             program: claim.program,
             circuit: claim.circuit,
             fixed: claim.fixed.as_str().into(),
             witness: claim.witness,
-            dependencies: self.dependencies(claim.circuit, end, trace),
+            dependencies,
             steps: &node.steps[..end],
         };
         // Each row id has at most six digits; avoid encoding a large human
         // report just to check the size of each standalone prefix.
         let bound = 512
+            + node.extra_bytes
             + 16 * end
             + proof
                 .dependencies
                 .iter()
-                .map(|(_, s)| 32 + 16 * s.len())
+                .map(|(id, s)| 32 + 16 * s.len() + self.nodes[id].extra_bytes)
                 .sum::<usize>();
         let limit = limit(&proof.schema);
         ensure!(
@@ -323,17 +533,26 @@ fn limit(schema: &str) -> usize {
     }
 }
 
-pub(in crate::certificates) fn run(
-    claim: &Claim,
-    certificate: Option<&Path>,
-    from_prove: bool,
-) -> Result<String> {
-    let bytes = read(&claim.artifact, 8 * MAX_BYTES, false)?;
-    let p = decode_bounded(&bytes, claim.program, 48 * MAX_BYTES as u64)?;
+pub(in crate::certificates) fn load(
+    artifact: &Path,
+    program: usize,
+) -> Result<(Program<F>, String)> {
+    let bytes = read(artifact, 8 * MAX_BYTES, false)?;
+    let p = decode_bounded(&bytes, program, 48 * MAX_BYTES as u64)?;
     let digest = format!(
         "{:064x}",
         num_bigint::BigUint::from_bytes_be(&Sha256::digest(&bytes))
     );
+    Ok((p, digest))
+}
+
+pub(in crate::certificates) fn run(
+    claim: &Claim,
+    certificate: Option<&Path>,
+    from_prove: bool,
+    from_scan: bool,
+) -> Result<String> {
+    let (p, digest) = load(&claim.artifact, claim.program)?;
     let root = claim.circuit;
     let c = p
         .functions
@@ -347,7 +566,7 @@ pub(in crate::certificates) fn run(
     if let Some(path) = certificate {
         let raw = read(
             path,
-            if from_prove {
+            if from_prove || from_scan {
                 shared::LIMIT
             } else {
                 4 * MAX_BYTES
@@ -360,11 +579,13 @@ pub(in crate::certificates) fn run(
         );
         let s: LocalProof = if from_prove {
             shared::extract(&raw, claim)?
+        } else if from_scan {
+            scan::extract(&raw, claim)?
         } else {
             serde_json::from_slice(&raw)?
         };
         ensure!(
-            from_prove || raw.len() <= limit(&s.schema),
+            from_prove || from_scan || raw.len() <= limit(&s.schema),
             "input exceeds local limit"
         );
         ensure!(
@@ -376,16 +597,9 @@ pub(in crate::certificates) fn run(
             "local statement mismatch"
         );
         let n = s.dependencies.len();
-        for (i, steps) in s.dependencies {
-            ensure!(i != root && i != 0, "invalid local dependency");
-            let fun = p
-                .functions
-                .get(i)
-                .ok_or_else(|| eyre!("invalid local dependency"))?;
-            graph.build(i, fun, CliFixedMode::AllParams, Some(steps), None)?;
-        }
+        graph.import_dependencies(&p, root, s.dependencies)?;
         let len = s.steps.len();
-        graph.build(root, c, claim.fixed, Some(s.steps), None)?;
+        graph.build(root, &p, claim.fixed, Some(s.steps), None)?;
         let checked = graph.proof(claim, &digest, None)?;
         ensure!(
             checked.schema == s.schema
@@ -395,12 +609,7 @@ pub(in crate::certificates) fn run(
         );
         return Ok(serde_json::json!({"status":"verified","schema":s.schema,"artifact_sha256":digest,"program":claim.program,"circuit":root,"fixed":s.fixed,"witness":s.witness,"steps":len,"reused":graph.nodes[&root].reused}).to_string());
     }
-    for i in order(&p) {
-        if i == root {
-            break;
-        }
-        let _ = graph.build(i, &p.functions[i], CliFixedMode::AllParams, None, None);
-    }
-    graph.build(root, c, claim.fixed, None, None)?;
+    graph.prepare_dependencies(&p, root);
+    graph.build(root, &p, claim.fixed, None, None)?;
     Ok(serde_json::to_string(&graph.proof(claim, &digest, None)?)?)
 }

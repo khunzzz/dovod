@@ -102,7 +102,9 @@ fn quadratic_example() -> Circuit<FieldElement> {
 fn quadratic_output_identity() {
     let c = quadratic_example();
     let model = build_model(&c, ModelOptions::default());
-    assert!(!model.is_trivially_determined(Witness(3)));
+    assert!(model.is_trivially_determined(Witness(3)));
+    assert!(!model.is_trivially_determined(Witness(1)));
+    assert!(!model.is_trivially_determined(Witness(2)));
     let results = super::quadratic::prove(
         &c,
         &model.input_indices,
@@ -119,6 +121,7 @@ fn quadratic_does_not_assume_boolean_or_free_input() {
     let out = [Witness(3)];
     assert!(super::quadratic::prove(&c, &[0].into(), &out).is_empty());
     c.opcodes.remove(0);
+    assert!(!build_model(&c, ModelOptions::default()).is_trivially_determined(out[0]));
     assert!(super::quadratic::prove(&c, &[0, x].into(), &out).is_empty());
 }
 
@@ -132,6 +135,7 @@ fn quadratic_is_bounded_and_respects_order_and_coefficients() {
     if let Opcode::AssertZero(e) = &mut c.opcodes[0] {
         e.push_addition_term(FieldElement::one(), Witness(1));
     }
+    assert!(!build_model(&c, ModelOptions::default()).is_trivially_determined(out[0]));
     assert!(super::quadratic::prove(&c, &fixed, &out).is_empty());
     let mut large = quadratic_example();
     large.opcodes.resize(1024, large.opcodes[0].clone());

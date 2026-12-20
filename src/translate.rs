@@ -49,6 +49,7 @@ mod soundness_tests;
 mod tests;
 
 pub(crate) use ir::signal_for;
+pub(crate) use uniqueness::{RankBudget, rank_by_last_use};
 pub(crate) use wires::{OpcodeIndex, Worklist, circuit_witnesses, opcode_wires};
 
 use bitwise::{BitwiseCall, BitwiseOp, bitwise_constraint_group};

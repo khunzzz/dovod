@@ -15,6 +15,9 @@ pub(crate) const REPLAY_SCHEMA_VERSION: u32 = 5;
 pub(crate) const WORD_SCHEMA_VERSION: u32 = 6;
 pub(crate) const CARRY_SCHEMA_VERSION: u32 = 7;
 pub(crate) const POSITIVE_SCHEMA_VERSION: u32 = 8;
+pub(crate) const LOCAL_SCHEMA_VERSION: u32 = 10;
+pub(crate) const STRONG_SCHEMA_VERSION: u32 = 11;
+pub(crate) const COVERAGE_SCHEMA_VERSION: u32 = 12;
 
 #[derive(Debug, Serialize)]
 pub(crate) struct ScanReport {
@@ -42,6 +45,12 @@ pub(crate) struct ScanReport {
     pub(crate) carry_proof: Option<crate::positive_replay::carry::Proof>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) positive_proof: Option<crate::certificates::Proof>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) local_proofs: Option<crate::certificates::ScanProofs>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) strong_proofs: Option<crate::certificates::FunctionProofs>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) coverage_proofs: Option<crate::certificates::FunctionProofs>,
 }
 
 /// Target counts across the whole scan. Without this every consumer has to
@@ -319,6 +328,11 @@ pub(crate) enum DecidedBy {
     LinearPropagation,
     /// Positive polynomial identity over the original AssertZero rows.
     QuadraticProof,
+    /// A replayed local ACIR proof for this return.
+    LocalProof,
+    /// A replayed proof for every target in this ACIR function.
+    StrongProof,
+    CoverageProof,
     /// No verdict was computed (unsupported opcode, or an error).
     NotDecided,
 }
@@ -504,7 +518,19 @@ impl ScanReport {
             OutputFormat::Json => {
                 use std::io::Write;
                 let mut out = std::io::BufWriter::new(std::io::stdout().lock());
-                serde_json::to_writer_pretty(&mut out, self)?;
+                if self.local_proofs.is_some()
+                    || self.strong_proofs.is_some()
+                    || self.coverage_proofs.is_some()
+                {
+                    let bytes = serde_json::to_vec(self)?;
+                    color_eyre::eyre::ensure!(
+                        bytes.len() < crate::certificates::SCAN_LIMIT,
+                        "local scan report exceeds replay limit"
+                    );
+                    out.write_all(&bytes)?;
+                } else {
+                    serde_json::to_writer_pretty(&mut out, self)?;
+                }
                 writeln!(out)?;
                 out.flush()?;
             }

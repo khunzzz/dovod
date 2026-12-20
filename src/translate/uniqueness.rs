@@ -48,6 +48,7 @@
 //! to carry its own uniqueness argument — recorded in the comment above it.
 
 mod linear;
+pub(crate) use linear::{RankBudget, rank_by_last_use};
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -156,6 +157,11 @@ fn propagate(
     let mut registered = vec![false; circuit.opcodes.len()];
     let mut dirty = BTreeSet::new();
     let mut fuel = 4_000_000usize;
+    let mut order_fuel = RankBudget::new(2_000_000);
+    let mut partition_fuel = 2_000_000;
+    let mut packing_fuel = 2_000_000;
+    let mut packing_passes = 4;
+    let mut tower_pending = LemmaSet::from_env().tower;
     loop {
         while let Some(id) = work.pop() {
             let opcode = &circuit.opcodes[id];
@@ -174,7 +180,7 @@ fn propagate(
             if fuel > 0
                 && LemmaSet::from_env().linear
                 && let Opcode::AssertZero(e) = opcode
-                && e.mul_terms.is_empty()
+                && state.affine_difference(e)
                 && e.linear_combinations
                     .iter()
                     .any(|&(_, w)| !state.is_determined(signal_for(w)))
@@ -190,10 +196,58 @@ fn propagate(
                 work.notify(wire);
             }
         }
-        if dirty.is_empty() || fuel == 0 {
-            break;
+        if !dirty.is_empty() && fuel > 0 {
+            linear::solve(
+                &mut state,
+                circuit,
+                index,
+                &mut dirty,
+                &mut fuel,
+                &mut order_fuel,
+            );
         }
-        linear::solve(&mut state, circuit, index, &mut dirty, &mut fuel);
+        // Run only at a fixed point. Each new digit goes through the
+        // ordinary queue, including products and downstream definitions.
+        if state.changed.is_empty()
+            && packing_passes > 0
+            && packing_fuel > 0
+            && LemmaSet::from_env().packing
+            && state
+                .range_bits
+                .keys()
+                .filter(|w| !state.is_determined(**w))
+                .nth(1)
+                .is_some()
+        {
+            packing_passes -= 1;
+            for w in crate::certificates::packing_consequences(
+                circuit,
+                index,
+                &state.determined,
+                &mut packing_fuel,
+            ) {
+                state.determine(signal_for(w));
+            }
+        }
+        if state.changed.is_empty()
+            && partition_fuel > 0
+            && !state.range_bits.is_empty()
+            && LemmaSet::from_env().partition
+        {
+            for w in crate::certificates::partition_consequences(
+                circuit,
+                &state.determined,
+                &mut partition_fuel,
+            ) {
+                state.determine(signal_for(w));
+            }
+        }
+        if state.changed.is_empty() && tower_pending {
+            tower_pending = false;
+            for w in crate::certificates::tower_consequences(circuit, index, &state.determined) {
+                state.determine(signal_for(w));
+            }
+        }
         if state.changed.is_empty() {
             break;
         }
@@ -289,12 +343,17 @@ impl Form {
 /// with an invertible coefficient, including symbolic non-zero ones),
 /// `euclid` (division with remainder), `condzero` (the `IsZero` case split)
 /// `guarded` (gated products, consumed by `single`),
+/// `partition` (shared Boolean cases and variable quotients), `packing` (digits),
+/// `tower` (independence of quadratic roots),
 /// `linear` (joint affine systems), and `blackbox` (a black box with determined inputs), or `all` / `none`.
 /// Unset means `all`. Turning a lemma off can only shrink the determined set,
 /// so every setting is as sound as the default; it exists to measure what each
 /// lemma contributes.
 #[derive(Clone, Copy)]
 struct LemmaSet {
+    tower: bool,
+    partition: bool,
+    packing: bool,
     guarded: bool,
     linear: bool,
     single: bool,
@@ -316,6 +375,9 @@ impl LemmaSet {
             }
             let has = |name: &str| spec.split(',').any(|part| part.trim() == name);
             Self {
+                tower: has("tower"),
+                partition: has("partition"),
+                packing: has("packing"),
                 guarded: has("guarded"),
                 linear: has("linear"),
                 single: has("single"),
@@ -327,6 +389,9 @@ impl LemmaSet {
     }
 
     const ALL: Self = Self {
+        tower: true,
+        partition: true,
+        packing: true,
         guarded: true,
         linear: true,
         single: true,
@@ -337,6 +402,16 @@ impl LemmaSet {
 }
 
 impl Uniqueness {
+    // A nonlinear ACIR row can have an affine difference. Its products
+    // disappear only if both factors already agree in the two solutions.
+    fn affine_difference(&self, e: &Expression<FieldElement>) -> bool {
+        e.mul_terms.len() + e.linear_combinations.len() <= 512
+            && e.mul_terms.iter().all(|&(k, x, y)| {
+                k.is_zero()
+                    || (self.is_determined(signal_for(x)) && self.is_determined(signal_for(y)))
+            })
+    }
+
     fn apply(&mut self, opcode: &Opcode<FieldElement>) -> bool {
         #[cfg(test)]
         {

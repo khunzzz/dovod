@@ -35,3 +35,66 @@ cargo run -- scan examples/artifacts/verified_unconstrained.json --fixed all-par
 подтвердился ли контрпример, описано в [разборе статусов](../docs/SOUNDNESS.md).
 При пересборке примеров используйте версию Noir, совместимую с `acir` из
 [Cargo.toml](../Cargo.toml).
+
+## Проверка пары на всей цепи
+
+В [учебном делении](unsafe_division_hint/src/main.nr) при входах
+`(числитель, знаменатель) = (0, 1)` возможны два полных набора значений.
+
+| Набор | `w0` | `w1` | `w2`, выход | `w3`, частное | `w4`, обратный элемент |
+|---|---|---|---|---|---|
+| A | 0 | 1 | 0 | 0 | 1 |
+| B | 0 | 1 | 1 | 1 | 1 |
+
+Оба удовлетворяют `w1*w4=1` и `w2=w3`. В [исправленном варианте](verified_division_hint/src/main.nr)
+равенство `w0=w1*w3` исключает B. Это заранее заданный контроль для двух
+готовых файлов. Пара в отчёте `scan` может относиться только к компоненте
+выхода. Здесь [тест](../src/certify.rs) проверяет все ограничения без среза.
+
+```bash
+cargo test --release --locked division_hint_examples_check_the_full_pair
+```
+
+## Два запуска на Noir
+
+Это два учебных проекта с входами `Prover.toml`, исходным кодом и
+отдельным арифметическим эталоном. На примерах можно сравнить запуск
+при конкретных значениях с доказательством для всех входов.
+
+| Проект | Что вычисляет программа | Что задаёт эталон | Входы и ответ `nargo execute` |
+|---|---|---|---|
+| [gram2](certificates/gram2/src/main.nr) | Произведение сумм квадратов минус квадрат скалярного произведения | [Квадрат определителя](certificates/gram2/reference.nr) | [Векторы (1, 2) и (3, 4)](certificates/gram2/Prover.toml) дают `0x04` |
+| [zero_mask](certificates/zero_mask/src/main.nr) | Выбрать число и возвести в квадрат | [Выбрать между квадратами](certificates/zero_mask/reference.nr) | [Восемь нулей, x = 3, y = 5](certificates/zero_mask/Prover.toml) дают `0x09` |
+
+Для `gram2` ответ равен $5\cdot25-11^2=(1\cdot4-2\cdot3)^2=4$.
+Для `zero_mask` выражение $m=\prod_i(1-b_i)$ равно единице, только когда
+все биты нулевые. Тогда результат равен $x^2$. Если хотя бы один бит
+равен единице, получаем $y^2$. Например, с первым битом `true` ответ
+второго примера изменится с 9 на 25 (`0x19`).
+
+Для запуска с Nargo 1.0.0-rc.4 из корня репозитория выполните
+
+```bash
+for name in gram2 zero_mask; do
+  (cd "examples/certificates/$name" && nargo execute)
+done
+```
+
+Для доказательства подходят уже сохранённые [gram2.json](certificates/gram2.json)
+и [zero_mask.json](certificates/zero_mask.json). Достаточно release-сборки DOVOD.
+
+```bash
+set -eo pipefail
+d=./target/release/dovod
+for name in gram2 zero_mask; do
+  a="examples/certificates/$name.json"
+  s="examples/certificates/$name/reference.nr"
+  "$d" proof source "$a" "$s" | "$d" proof source "$a" "$s" --verify -
+done
+```
+
+Ожидается `verified` для обоих проектов. В первом примере достаточно
+разреженных многочленов. Во втором проверяющий использует [полиномиальную
+диаграмму](../docs/POSITIVE_CERTIFICATES.md#полиномиальные-диаграммы).
+Файл `Prover.toml` здесь не читается. Чтобы проверить свою сборку,
+вместо сохранённого JSON передайте `examples/certificates/$name/target/$name.json`.

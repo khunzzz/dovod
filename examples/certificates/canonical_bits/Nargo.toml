@@ -1,0 +1,6 @@
+[package]
+name = "canonical_bits"
+type = "bin"
+authors = [""]
+
+[dependencies]

@@ -2,8 +2,14 @@
 //! pass the same replay path as externally supplied proofs before any output.
 pub(crate) mod auto;
 mod command;
+mod equivalent;
+use equivalent::polynomial::diagram::tower;
+pub(crate) use tower::tower_consequences;
 mod finite;
 mod local;
+pub(crate) use local::{
+    FunctionProofs, SCAN_LIMIT, ScanProofs, packing_consequences, partition_consequences,
+};
 mod math;
 mod polynomial;
 mod replay;

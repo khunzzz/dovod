@@ -222,6 +222,17 @@ pub(crate) struct ScanArgs {
     /// Counts and classifications only; no per-target report or evidence.
     #[arg(long, conflicts_with_all=["positive_proof","quadratic_proof","replay_composition","word_proof","carry_proof","verbose"])]
     pub(crate) summary_only: bool,
+    /// Replay local ACIR proofs for return witnesses and include the shared evidence (JSON 10).
+    #[arg(long, requires="no_solve", conflicts_with_all=["summary_only","positive_proof","quadratic_proof","replay_composition","word_proof","carry_proof"])]
+    pub(crate) local_proofs: bool,
+    /// Include checked proofs for complete functions at equal full inputs (JSON 11).
+    /// May be combined with --local-proofs to retain individual return proofs.
+    #[arg(long, requires="no_solve", conflicts_with_all=["summary_only","positive_proof","quadratic_proof","replay_composition","word_proof","carry_proof"])]
+    pub(crate) strong_proofs: bool,
+    /// Include nonempty checked subsets of outputs and intermediates (JSON 12).
+    /// Accepts --local-proofs alongside the per-function coverage.
+    #[arg(long, requires="no_solve", conflicts_with_all=["strong_proofs","summary_only","positive_proof","quadratic_proof","replay_composition","word_proof","carry_proof"])]
+    pub(crate) coverage_proofs: bool,
 
     /// Attach a checked positive ACIR certificate for one return witness (JSON 8).
     #[arg(long, value_name="WITNESS", conflicts_with_all=["quadratic_proof","replay_composition","word_proof","carry_proof"],requires_all=["no_solve","no_refine"])]

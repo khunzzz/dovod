@@ -1,0 +1,4 @@
+[package]
+name = "sign_product"
+type = "bin"
+authors = [""]
