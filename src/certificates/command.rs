@@ -18,8 +18,42 @@ pub(crate) struct ProofArgs {
     command: Action,
 }
 
+#[derive(Debug, Args)]
+pub(super) struct FunctionArgs {
+    /// Compiled Noir artifact. The proof binds its exact bytes.
+    pub(super) artifact: PathBuf,
+    /// Zero-based program index in a contract artifact.
+    #[arg(long, default_value_t = 0)]
+    pub(super) program: usize,
+    /// Zero-based ACIR function index. Nested functions have their own witness sets.
+    #[arg(long, default_value_t = 0)]
+    pub(super) circuit: usize,
+    /// Replay a proof (file or - for stdin) instead of creating one.
+    #[arg(long, value_name = "CERTIFICATE")]
+    pub(super) verify: Option<PathBuf>,
+    /// Read the selected function's proof from a matching scan report.
+    #[arg(long, requires = "verify")]
+    pub(super) from_scan: bool,
+}
+
 #[derive(Debug, Subcommand)]
 enum Action {
+    /// Certify all returns against an independent arithmetic subset of Noir source.
+    Source(super::equivalent::SourceArgs),
+    /// Prove total output equivalence of two arithmetic ACIR functions at matched inputs.
+    Equivalent(super::equivalent::EquivalentArgs),
+    /// Prove existence and correctness of all returns on a specified unsigned division domain.
+    Reference(super::local::ReferenceArgs),
+    /// Prove equality of every output and intermediate of one ACIR function at equal full inputs.
+    Strong(FunctionArgs),
+    /// Certify a nonempty subset of ACIR outputs and intermediates at equal full inputs.
+    Coverage {
+        #[command(flatten)]
+        args: FunctionArgs,
+        /// Require this witness to occur in the checked subset. Omit to inspect the full subset.
+        #[arg(long)]
+        witness: Option<u32>,
+    },
     /// Produce a checked proof, or fail without a verdict. No SMT or witness values.
     Create {
         #[command(flatten)]
@@ -44,14 +78,14 @@ enum Action {
         #[command(flatten)]
         claim: Claim,
         /// Replay a local proof on the original ACIR, without schedule search.
-        #[arg(long, conflicts_with_all = ["from_scan", "compose", "via", "profile", "degree", "bundle"])]
+        #[arg(long, conflicts_with_all = ["compose", "via", "profile", "degree", "bundle"])]
         local: bool,
         /// Extract one local proof from a compact `prove --shared` report.
-        #[arg(long, requires = "local")]
+        #[arg(long, requires = "local", conflicts_with = "from_scan")]
         from_prove: bool,
         /// Bound certificate file, or - for stdin.
         certificate: PathBuf,
-        /// Extract only positive_proof from schema 8. Report metadata is not certified.
+        /// Extract positive_proof (schema 8) or one --local proof (schema 10).
         #[arg(long)]
         from_scan: bool,
         /// Emit an unbound proof-check v2 bundle instead of a receipt (single step only).
@@ -222,20 +256,26 @@ fn read_proof(path: &Path, from_scan: bool) -> Result<Proof> {
 
 pub(crate) fn run(args: ProofArgs) -> Result<()> {
     let output = match args.command {
+        Action::Source(args) => super::equivalent::source(args)?,
+        Action::Equivalent(args) => super::equivalent::run(args)?,
+        Action::Reference(args) => super::local::reference(args)?,
+        Action::Strong(args) => super::local::function_proof(args, false, None)?,
+        Action::Coverage { args, witness } => super::local::function_proof(args, true, witness)?,
         Action::Optimize { claim, cost_index } => {
             let problem = load(claim, None)?;
             synthesis::optimize::run(&problem, cost_index)?
         }
         Action::Create {
             claim, local: true, ..
-        } => super::local::run(&claim, None, false)?,
+        } => super::local::run(&claim, None, false, false)?,
         Action::Verify {
             claim,
             local: true,
             from_prove,
+            from_scan,
             certificate,
             ..
-        } => super::local::run(&claim, Some(&certificate), from_prove)?,
+        } => super::local::run(&claim, Some(&certificate), from_prove, from_scan)?,
         Action::Create {
             claim,
             from_scan,

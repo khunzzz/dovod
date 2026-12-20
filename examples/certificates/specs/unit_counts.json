@@ -1,0 +1,14 @@
+{
+  "bits": 64,
+  "inputs": [["total", 0], ["units_per_pack", 1], ["packs_per_box", 2]],
+  "selectors": [],
+  "cases": [
+    {
+      "divisions": [
+        ["total", "units_per_pack", "packs", "loose"],
+        ["packs", "packs_per_box", "boxes", "spare"]
+      ],
+      "outputs": [["boxes", 3], ["spare", 4], ["loose", 5]]
+    }
+  ]
+}

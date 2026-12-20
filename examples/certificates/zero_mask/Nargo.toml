@@ -1,0 +1,4 @@
+[package]
+name = "zero_mask"
+type = "bin"
+authors = [""]

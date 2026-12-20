@@ -47,10 +47,18 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
     }
 
     // Load once. Evidence and the static report must refer to the same bytes.
+    let mut local_proofs = None;
+    let mut function_proofs = None;
     let (loaded, positive_proof) = match args.positive_proof {
         Some(witness) => {
             let (bytes, proof) = crate::certificates::scan_proof(&args, witness)?;
             (artifact::load_bytes(&args.artifact, &bytes)?, Some(proof))
+        }
+        None if args.local_proofs || args.strong_proofs || args.coverage_proofs => {
+            let (bytes, proofs, functions) = crate::certificates::ScanProofs::load(&args)?;
+            function_proofs = functions;
+            local_proofs = args.local_proofs.then_some(proofs);
+            (artifact::load_bytes(&args.artifact, &bytes)?, None)
         }
         None => (artifact::load_programs(&args.artifact)?, None),
     };
@@ -104,10 +112,9 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
             if args.quadratic_proof {
                 let outputs: Vec<_> = discovered_targets
                     .iter()
-                    .filter(|t| {
-                        t.category == targets::TargetCategory::Output
-                            && !model.is_trivially_determined(t.witness)
-                    })
+                    // Explicitly requested evidence also applies to outputs
+                    // already established by static propagation.
+                    .filter(|t| t.category == targets::TargetCategory::Output)
                     .map(|t| t.witness)
                     .collect();
                 proofs = translate::quadratic::prove(circuit, &model.input_indices, &outputs);
@@ -148,6 +155,9 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
             let mut target_reports = Vec::new();
             for target in discovered_targets {
                 let witness = target.witness;
+                let covered = function_proofs
+                    .as_ref()
+                    .is_some_and(|p| p.proves(program_index, circuit_index, witness.0));
                 let annotations = (!args.summary_only).then(|| {
                     annotate_target(
                         &target,
@@ -164,6 +174,31 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                     issues.iter().find(|i| i.blocks(circuit))
                 {
                     TargetReport::unsupported(target, issue.reason.clone())
+                } else if !trivially_determined
+                    && (covered
+                        || target.category == targets::TargetCategory::Output
+                            && local_proofs
+                                .as_ref()
+                                .is_some_and(|p| p.proves(program_index, circuit_index, witness.0)))
+                {
+                    TargetReport::from_solver(
+                        target,
+                        report::SolverOutcome {
+                            status: report::TargetStatus::Verified,
+                            decided_by: if covered && args.coverage_proofs {
+                                report::DecidedBy::CoverageProof
+                            } else if covered {
+                                report::DecidedBy::StrongProof
+                            } else {
+                                report::DecidedBy::LocalProof
+                            },
+                            query_orig_constraint_count: Some(0),
+                            query_alt_constraint_count: Some(0),
+                            reason: Some("uniqueness checked by local ACIR replay".into()),
+                            counterexample: None,
+                            certificate: None,
+                        },
+                    )
                 } else if let Some(factors) = proofs.remove(&witness) {
                     let mut result = TargetReport::from_solver(
                         target,
@@ -235,6 +270,14 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                             Some("unique on a relaxed local refinement window".to_owned());
                     }
                     target_report.record_omissions(&issues);
+                }
+                if matches!(
+                    target_report.decided_by,
+                    report::DecidedBy::LocalProof
+                        | report::DecidedBy::StrongProof
+                        | report::DecidedBy::CoverageProof
+                ) {
+                    model.mark_determined(translate::signal_for(witness));
                 }
                 summary.record(target_report.status);
                 if let Some(a) = annotations {
@@ -351,8 +394,19 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
     if let Some(proof) = &carry_proof {
         proof.bind(&program_reports)?;
     }
+    let (strong_proofs, coverage_proofs) = if args.coverage_proofs {
+        (None, function_proofs)
+    } else {
+        (function_proofs, None)
+    };
     let report = ScanReport {
-        schema_version: if positive_proof.is_some() {
+        schema_version: if coverage_proofs.is_some() {
+            report::COVERAGE_SCHEMA_VERSION
+        } else if strong_proofs.is_some() {
+            report::STRONG_SCHEMA_VERSION
+        } else if local_proofs.is_some() {
+            report::LOCAL_SCHEMA_VERSION
+        } else if positive_proof.is_some() {
             report::POSITIVE_SCHEMA_VERSION
         } else if carry_proof.is_some() {
             report::CARRY_SCHEMA_VERSION
@@ -383,6 +437,9 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
         word_proof,
         carry_proof,
         positive_proof,
+        local_proofs,
+        strong_proofs,
+        coverage_proofs,
     };
     if args.summary_only {
         report.print_summary(args.format)?;

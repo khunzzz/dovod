@@ -1,4 +1,4 @@
-"""Positive-only, process-level comparison of one fixed field expression."""
+"""Positive-only, process-level comparison of field expressions."""
 import argparse
 import hashlib
 import json
@@ -11,6 +11,9 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+
+import coupled
+import rings
 
 P = 21888242871839275222246405745257275088548364400416034343698204186575808495617
 
@@ -34,7 +37,7 @@ def sha(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-def accept(name, stdout, stderr, digest):
+def accept(name, stdout, stderr, digest, size=None):
     if name == 'nave':
         text = re.sub(rb'\x1b\[[0-9;]*m', b'', stderr)
         return (text.count(b'Checked ') == 1 and re.search(rb'Checked main\s*\n', text) is not None
@@ -44,8 +47,9 @@ def accept(name, stdout, stderr, digest):
         j = json.loads(stdout)
         if name == 'picus':
             meta = j['circuit']
+            shape = [size + 2, size, 1, 1, 0] if size else [3, 1, 1, 1, 0]
             return (j['result'] == 'safe' and 'counter_example' not in j and
-                    [meta[k] for k in ('wires','constraints','pub_out','pub_in','prv_in')] == [3,1,1,1,0])
+                    [meta[k] for k in ('wires','constraints','pub_out','pub_in','prv_in')] == shape)
         return (j['schema'] == 'dovod-prove-v1' and j['fixed'] == 'all-params'
                 and j['scope'] == 'returns' and j['artifact_sha256'] == digest
                 and j['verified'] == j['total'] == len(j['outputs']) == 1
@@ -100,16 +104,23 @@ unconstrained fn verify_assert(b: bool) { assert(b); }
 '''
 
 
-def benchmark(tools, budget, repeats):
+def benchmark(tools, budget, repeats, size=None, rotate=False, cycle=False, band_system=None):
     hashes = {k:sha(p) for k,p in tools.items() if p and p.is_file()}
     root = Path(tempfile.mkdtemp(prefix='positive-compare-')).resolve()
-    for name, src in [('dovod', NOIR), ('nave', PAIR)]:
+    if band_system:
+        direct, pair, encoded = band_system(size, P)
+    elif cycle:
+        direct, pair, encoded = rings.system(size, P)
+    else:
+        direct, pair = coupled.sources(size) if size else (NOIR, PAIR)
+        encoded = coupled.r1cs(size, P) if size else r1cs()
+    for name, src in [('dovod', direct), ('nave', pair)]:
         folder = root/name
         (folder/'src').mkdir(parents=True)
         (folder/'src/main.nr').write_text(src)
         (folder/'Nargo.toml').write_text('[package]\nname="positive"\ntype="bin"\nauthors=[]\n[dependencies]\n')
     (root/'picus').mkdir()
-    (root/'picus/positive.r1cs').write_bytes(r1cs())
+    (root/'picus/positive.r1cs').write_bytes(encoded)
     bin_dir = root/'bin'
     bin_dir.mkdir()
     if tools['cvc5']:
@@ -124,8 +135,13 @@ def benchmark(tools, budget, repeats):
     report = dict(root=str(root), binary_sha256=hashes, budget_s=budget, repeats=repeats, address_space_bytes=MEMORY, cpu=min(os.sched_getaffinity(0)),
                   compile=setup, inputs={str(f.relative_to(root)):sha(f) for f in root.rglob('*')
                                          if f.is_file() and not f.is_symlink()}, runs=runs)
+    if size:
+        report['band9' if band_system else 'ring' if cycle else 'coupled'] = size
+    order = list(commands)
     for i in range(repeats):
-        for name,args in commands.items():
+        start = i % len(order) if rotate else 0
+        for name in order[start:] + order[:start]:
+            args = commands[name]
             needs = [name] + {'dovod':['nargo'], 'nave':['cvc5']}.get(name, [])
             missing = [k for k in needs if k not in hashes or not os.access(tools[k],os.X_OK)]
             if missing:
@@ -135,7 +151,7 @@ def benchmark(tools, budget, repeats):
             else:
                 row = invoke(tools[name],args,root/name,budget,str(bin_dir))
                 if row['status'] == 'completed':
-                    ok = accept(name,row['stdout'].encode(),row['stderr'].encode(),digest)
+                    ok = accept(name,row['stdout'].encode(),row['stderr'].encode(),digest,size)
                     row['status'] = 'verified' if ok else 'unconfirmed'
             row.update(tool=name, round=i+1, property='self-composition' if name=='nave' else 'returns')
             runs.append(row)
@@ -146,6 +162,7 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     for k,p in DEFAULT.items():
         cli.add_argument('--'+k, type=lambda s:Path(s).resolve(), default=p)
+    cli.add_argument('--coupled',type=int,choices=coupled.SIZES)
     cli.add_argument('--budget',type=int,default=5)
     cli.add_argument('--repeats',type=int,default=3)
     opts = cli.parse_args()
@@ -153,7 +170,7 @@ if __name__ == '__main__':
         cli.error('Нужны положительные значения')
     if not any(getattr(opts,k) for k in ('dovod','picus','nave')):
         cli.error('Укажите путь хотя бы к одному анализатору')
-    result = benchmark({k:getattr(opts,k) for k in DEFAULT},opts.budget,opts.repeats)
+    result = benchmark({k:getattr(opts,k) for k in DEFAULT},opts.budget,opts.repeats,opts.coupled)
     target = Path(result['root'])/'report.json'
     target.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
     print(target)

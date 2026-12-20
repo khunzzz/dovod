@@ -296,7 +296,34 @@ fn linear_budget_exhaustion_never_promotes_a_partial_pivot() {
         &OpcodeIndex::new(&circuit),
         &mut BTreeSet::from([0, 1]),
         &mut fuel,
+        &mut RankBudget::new(0),
     );
     assert_eq!(fuel, 0);
     assert_eq!(state.determined, BTreeSet::from([0]));
+}
+
+#[test]
+fn linear_differences_cancel_only_products_of_determined_wires() {
+    let (x, u, v, y) = (Witness(0), Witness(1), Witness(2), Witness(3));
+    let one = FieldElement::one();
+    for rhs in [x, u] {
+        let mut sum = Expression::default();
+        sum.push_addition_term(one, u);
+        sum.push_addition_term(one, v);
+        let mut out = sum.clone();
+        out.push_addition_term(-one, y);
+        sum.push_multiplication_term(-one, x, rhs);
+        let mut circuit = Circuit {
+            public_parameters: PublicInputs([x].into()),
+            opcodes: vec![Opcode::AssertZero(sum), Opcode::AssertZero(out)],
+            ..Circuit::default()
+        };
+        for _ in 0..2 {
+            let r = infer_uniqueness(&circuit, &inputs(&circuit));
+            assert_eq!(r.is_determined(signal_for(y)), rhs == x);
+            assert!(!r.is_determined(signal_for(u)));
+            assert!(!r.is_determined(signal_for(v)));
+            circuit.opcodes.reverse();
+        }
+    }
 }

@@ -1,0 +1,11 @@
+{
+  "bits": 128,
+  "inputs": [["x", 2], ["y", 3], ["z", 4]],
+  "selectors": [0, 1],
+  "cases": [
+    {"divisions": [["x", "z", "q", "r"]], "outputs": [["q", 5]]},
+    {"divisions": [], "outputs": [["z", 5]]},
+    {"divisions": [["x", "z", "q", "r"]], "outputs": [["q", 5]]},
+    {"divisions": [["x", "y", "q", "r"]], "outputs": [["q", 5]]}
+  ]
+}

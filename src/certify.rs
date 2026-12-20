@@ -386,6 +386,71 @@ mod tests {
             .collect()
     }
 
+    fn example(name: &str) -> Circuit<FieldElement> {
+        let artifact = crate::artifact::load_programs(std::path::Path::new(name)).unwrap();
+        let c = &artifact.programs[0].program.functions[0];
+        assert_eq!(
+            c.circuit_arguments(),
+            BTreeSet::from([Witness(0), Witness(1)])
+        );
+        assert_eq!(c.return_values.0, BTreeSet::from([Witness(2)]));
+        c.clone()
+    }
+
+    #[test]
+    fn div_u8_reference_satisfies_every_constraint_on_the_entire_domain() {
+        // Existence for each valid input, complementary to proof strong.
+        // Witness positions refer only to this pinned ACIR artifact.
+        let c = example("examples/certificates/div_u8.json");
+        let mut count = 0;
+        for d in 1u32..=255 {
+            let inverse = FieldElement::from(d).inverse();
+            for x in 0u32..=255 {
+                let (q, r) = (x / d, x % d);
+                let mut row = values(&[(0, x), (1, d), (2, q), (4, q), (5, r), (6, d - 1 - r)]);
+                row.insert(3, inverse);
+                let result = certify(&c, None, &BTreeSet::from([0, 1]), None, &row, &row);
+                assert_eq!(
+                    result.status,
+                    CertificateStatus::Certified,
+                    "{x}/{d}: {result:?}"
+                );
+                assert_eq!(result.checked_opcodes, 9);
+                count += 1;
+            }
+        }
+        assert_eq!(count, 65280);
+        // Keep the output and the internal quotient equal, but wrong.
+        let wrong = values(&[(0, 3), (1, 1), (2, 2), (3, 1), (4, 2), (5, 0), (6, 0)]);
+        assert_eq!(
+            certify(&c, None, &BTreeSet::from([0, 1]), None, &wrong, &wrong).status,
+            CertificateStatus::Refuted
+        );
+    }
+
+    #[test]
+    fn division_hint_examples_check_the_full_pair() {
+        let a = values(&[(0, 0), (1, 1), (2, 0), (3, 0), (4, 1)]);
+        let b = values(&[(0, 0), (1, 1), (2, 1), (3, 1), (4, 1)]);
+        for (file, status) in [
+            (
+                "examples/artifacts/unsafe_division_hint.json",
+                CertificateStatus::Certified,
+            ),
+            (
+                "examples/artifacts/verified_division_hint.json",
+                CertificateStatus::Refuted,
+            ),
+        ] {
+            let c = example(file);
+            let result = certify(&c, None, &BTreeSet::from([0, 1]), Some(2), &a, &b);
+            assert_eq!(result.status, status);
+            if status == CertificateStatus::Certified {
+                assert_eq!(result.checked_opcodes, 2);
+            }
+        }
+    }
+
     // `w1 * w2 = w0` leaves `w1` free when `w2` is free: a genuine divergence,
     // and both assignments really do satisfy the opcode.
     #[test]

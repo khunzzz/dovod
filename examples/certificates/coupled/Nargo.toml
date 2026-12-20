@@ -1,0 +1,6 @@
+[package]
+name = "coupled"
+type = "bin"
+authors = [""]
+
+[dependencies]

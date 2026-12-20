@@ -1,0 +1,4 @@
+[package]
+name = "cubic_expanded"
+type = "bin"
+authors = [""]

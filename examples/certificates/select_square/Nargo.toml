@@ -1,0 +1,4 @@
+[package]
+name = "select_square"
+type = "bin"
+authors = [""]

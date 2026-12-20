@@ -15,6 +15,10 @@ path = "experiments/generators/fixtures.rs"
 name = "positive_quadratic"
 path = "experiments/positive_quadratic/generate.rs"
 
+[[example]]
+name = "permute_rows"
+path = "experiments/positive_compare/permute_rows.rs"
+
 [dependencies]
 base64 = "0.22"
 clap = { version = "4", features = ["derive", "env"] }

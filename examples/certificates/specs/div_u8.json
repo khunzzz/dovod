@@ -1,0 +1,8 @@
+{
+  "bits": 8,
+  "inputs": [["x", 0], ["y", 1]],
+  "selectors": [],
+  "cases": [
+    {"divisions": [["x", "y", "q", "r"]], "outputs": [["q", 2]]}
+  ]
+}
