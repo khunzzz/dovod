@@ -222,6 +222,10 @@ pub(crate) struct ScanArgs {
     /// Counts and classifications only; no per-target report or evidence.
     #[arg(long, conflicts_with_all=["positive_proof","quadratic_proof","replay_composition","word_proof","carry_proof","verbose"])]
     pub(crate) summary_only: bool,
+    /// Keep summary counts and replayable local, strong or coverage proofs (JSON 13).
+    /// Omit per-target reports. Requires one of the three proof flags.
+    #[arg(long, requires="no_solve", conflicts_with_all=["summary_only","verbose"])]
+    pub(crate) proof_summary: bool,
     /// Replay local ACIR proofs for return witnesses and include the shared evidence (JSON 10).
     #[arg(long, requires="no_solve", conflicts_with_all=["summary_only","positive_proof","quadratic_proof","replay_composition","word_proof","carry_proof"])]
     pub(crate) local_proofs: bool,

@@ -8,6 +8,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 from pathlib import Path
 
@@ -60,39 +61,82 @@ def inventory(repo, all_packages=False):
 
 
 def valid_report(result, report, code):
-    if report["status"] != ("proved" if code == 0 else "inconclusive"):
+    counts = ("targets", "claims", "outputs")
+    fields = (
+        *counts,
+        "requested",
+        "proved_by_both",
+        "outputs_proved_by_both",
+        "independently_proved",
+        "program",
+        "circuit",
+    )
+    if type(code) is not int or code not in (0, 1):
         return False
-    if any(result[k] != report[k] for k in ("targets", "claims", "outputs", "artifact_sha256")):
+    for data, keys in ((result, counts), (report, fields)):
+        if not isinstance(data, dict) or any(
+            type(data.get(k)) is not int or data[k] < 0 for k in keys
+        ):
+            return False
+    if report.get("status") != ("proved" if code == 0 else "inconclusive"):
         return False
-    if report["scope"] != ("coverage_and_returns" if result["outputs"] else "all"):
+    if (
+        not result.get("artifact_sha256")
+        or report.get("artifact_sha256") != result["artifact_sha256"]
+    ):
+        return False
+    if any(result[k] != report[k] for k in counts):
+        return False
+    if report.get("scope") != ("coverage_and_returns" if result["outputs"] else "all"):
         return False
     requested = report["requested"]
     agreed = report["proved_by_both"]
     outputs = report["outputs_proved_by_both"]
+    # With returns, the requested set is exactly claims ∪ outputs.
+    # The intersection with the independent proof must fit inside each
+    # partition, including the part of the proof outside Rust's claims.
+    claims = result["claims"]
+    claimed_outputs = claims + result["outputs"] - requested if result["outputs"] else 0
     return (
-        report["fixed"] == "all-params"
+        report.get("fixed") == "all-params"
         and report["program"] == report["circuit"] == 0
-        and 0 <= outputs <= min(result["outputs"], agreed)
-        and agreed <= result["claims"] <= requested <= result["targets"]
-        and agreed <= report["independently_proved"] <= requested
+        and 0 < claims <= requested <= result["targets"]
+        and outputs <= claimed_outputs <= min(result["outputs"], claims)
+        and 0 <= agreed - outputs <= claims - claimed_outputs
+        and 0 <= report["independently_proved"] - agreed <= requested - claims
         and (result["outputs"] > 0 or requested == result["targets"])
         and (code != 0 or outputs == result["outputs"])
         and (code == 0) == (agreed == requested)
     )
 
 
-def audit(binary, artifact, large=False):
+def audit(binary, artifact, large=False, timings=False):
     if not artifact.is_file():
         return {"status": "missing"}
-    data = artifact.read_bytes()
-    sha = digest(data)
-    result = {"artifact_sha256": sha, "large": large}
+    result = {"large": large}
+    stage = "artifact"
+    elapsed = {}
+
+    def measure(name, action, *args, **kwargs):
+        nonlocal stage
+        stage = name
+        start = time.monotonic()
+        try:
+            return action(*args, **kwargs)
+        finally:
+            elapsed[name] = round(time.monotonic() - start, 6)
+
     try:
+        data = artifact.read_bytes()
+        sha = digest(data)
+        result["artifact_sha256"] = sha
         obj = json.loads(data)
         result["bytecode_sha256"] = digest(obj["bytecode"].encode("ascii"))
         result["noir_version"] = obj["noir_version"]
-        proof = run(binary, artifact, large=large)
-        receipt = checked(proof, run(binary, artifact, proof, large=large), sha)
+        proof = measure("synthesis", run, binary, artifact, large=large, stderr=subprocess.PIPE)
+        raw = measure("replay", run, binary, artifact, proof, large=large, stderr=subprocess.PIPE)
+        stage = "receipt"
+        receipt = checked(proof, raw, sha)
         result.update(
             targets=receipt["targets"],
             claims=len(receipt["covered"]),
@@ -108,7 +152,9 @@ def audit(binary, artifact, large=False):
                 cmd.append("--large")
             if result["outputs"] == 0:
                 cmd.append("--all")
-            completed = subprocess.run(cmd, capture_output=True, timeout=120, check=False)
+            completed = measure(
+                "paired", subprocess.run, cmd, capture_output=True, timeout=120, check=False
+            )
         if completed.returncode not in (0, 1):
             result.update(
                 status="rejected", reason=completed.stderr.decode(errors="replace")[-300:]
@@ -119,11 +165,18 @@ def audit(binary, artifact, large=False):
                 raise ValueError("inconsistent paired receipt")
             result.update(report)
         if artifact.read_bytes() != data:
-            return {"status": "error", "reason": "artifact changed"}
-    except subprocess.TimeoutExpired:
-        result.update(status="timeout")
+            return {"status": "error", "stage": "integrity", "reason": "artifact changed"}
+    except subprocess.TimeoutExpired as error:
+        result.update(status="timeout", timeout_seconds=error.timeout)
+    except subprocess.CalledProcessError as error:
+        message = (error.stderr or b"").decode(errors="replace").strip()
+        result.update(status="error", reason=message[-300:] or str(error), exit_code=error.returncode)
     except (OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as error:
         result.update(status="error", reason=str(error))
+    if result["status"] in ("timeout", "error", "rejected"):
+        result["stage"] = stage
+    if timings:
+        result["seconds"] = elapsed
     return result
 
 
@@ -133,6 +186,7 @@ def main():
     parser.add_argument("--list", action="store_true", help="print package names for compilation")
     parser.add_argument("--all-packages", action="store_true")
     parser.add_argument("--large", action="store_true", help="double input and opcode limits")
+    parser.add_argument("--timings", action="store_true", help="record wall seconds per subprocess")
     parser.add_argument("--artifacts", type=Path)
     parser.add_argument("--dovod", type=Path)
     parser.add_argument("--jobs", type=int, default=1)
@@ -164,7 +218,9 @@ def main():
     artifacts = args.artifacts or args.repo / "target"
 
     def measure(r):
-        return r | audit(args.dovod.resolve(), artifacts / (r["name"] + ".json"), args.large)
+        return r | audit(
+            args.dovod.resolve(), artifacts / (r["name"] + ".json"), args.large, args.timings
+        )
 
     failed = False
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:

@@ -461,6 +461,203 @@ fn canonical_checks_the_last_bit_and_every_digit_bound() {
     })
 }
 
+// Let B=2^bits and H=B/2. F(x,y,z)=x+B*y-B*H*z, with z a bit.
+// For z=0 the integer is in [0,B^2). For z=1 the last range check
+// enforces y<H, so its representative is in [p-B*H,p).
+fn mixed_digits(bits: u32, scale: F, loose: bool) -> Circuit<F> {
+    let b = (0..bits).fold(F::one(), |n, _| n + n);
+    let h = b * field(2).inverse();
+    let mut pack = Expression::default();
+    for (w, k) in [(3, -b * h), (0, -F::one()), (2, b), (1, F::one())] {
+        pack.push_addition_term(scale * k, W(w));
+    }
+    let mut guard = Expression::default();
+    guard.push_addition_term(F::one(), W(2));
+    guard.push_addition_term(if loose { h - F::one() } else { h }, W(3));
+    guard.push_addition_term(-F::one(), W(4));
+    circuit(
+        vec![
+            range(1, bits),
+            range(2, bits),
+            range(3, 1),
+            range(4, bits),
+            Opcode::AssertZero(pack),
+            Opcode::AssertZero(guard),
+        ],
+        &[1, 2, 3],
+    )
+}
+
+#[test]
+fn canonical_mixed_weights_reject_the_first_excess_after_rebinding() {
+    for (bits, factor) in [(4, 1), (9, -3), (64, 11), (100, -1)] {
+        let make = |loose| artifact(vec![mixed_digits(bits, field(factor), loose)]);
+        with_input(make(false), |f| {
+            let proof = checked(f, &[]);
+            assert_eq!(proof["steps"][0], json!({"canonical":4}));
+            let cov = success(coverage(f, &[], None));
+            success(coverage(f, &[], Some(&cov)));
+            let summary = success(scan(f, &["--no-refine"]));
+            assert_eq!(summary["summary"]["verified"], 4);
+            let mut wrong_row = proof.clone();
+            wrong_row["steps"][0] = json!({"canonical":5});
+            reject(strong(f, &[], Some(&wrong_row)));
+            // Reducing the shift by one admits both (0,0,0,0) and
+            // (0,H,1,B-1) at input zero. The first excess is essential.
+            with_input(make(true), |other| {
+                reject(strong(other, &[], None));
+                reject(strong(other, &[], Some(&rebind(&proof, other))));
+                reject(coverage(other, &[], Some(&rebind(&cov, other))));
+                let summary = success(scan(other, &["--no-refine"]));
+                assert_eq!(summary["summary"]["verified"], 0);
+            });
+        });
+    }
+}
+
+#[test]
+fn canonical_interval_matches_enumeration_for_small_and_large_ranges() {
+    // Enumerate the actual digits y,z of the two branches. The low digit
+    // x fills a whole block [0,B), so blocks intersect exactly when the
+    // values y-H*z coincide. All integer differences are smaller than p.
+    let mut programs = vec![];
+    let mut expected = std::collections::BTreeSet::new();
+    for bits in [4, 8, 9, 10] {
+        let b = 1 << bits;
+        let h = b / 2;
+        for shift in [1, h - 1, h, h + 1, b - 1] {
+            let mut seen = std::collections::BTreeSet::new();
+            let unique = (0..=1).all(|z| {
+                (0..b)
+                    .filter(|&y| y + shift * z < b)
+                    .all(|y| seen.insert(y - h * z))
+            });
+            for factor in [-3, 1, 11] {
+                let mut c = mixed_digits(bits, field(factor), false);
+                let Opcode::AssertZero(guard) = &mut c.opcodes[5] else {
+                    unreachable!()
+                };
+                for (k, w) in &mut guard.linear_combinations {
+                    if *w == W(3) {
+                        *k = field(shift);
+                    }
+                }
+                let id = programs.len();
+                if unique {
+                    expected.insert(id);
+                }
+                let mut v = artifact(vec![c]);
+                v["name"] = json!(format!("interval_{id}"));
+                programs.push(v);
+            }
+        }
+    }
+    assert_eq!((programs.len(), expected.len()), (60, 36));
+    with_input(json!({"name":"intervals","functions":programs}), |f| {
+        let result = success(scan(f, &["--strong-proofs", "--no-refine"]));
+        let proofs = result["strong_proofs"].as_array().unwrap();
+        let actual: std::collections::BTreeSet<_> = proofs
+            .iter()
+            .map(|p| p["statement"]["program"].as_u64().unwrap() as usize)
+            .collect();
+        assert_eq!(actual, expected);
+        for (id, program) in result["programs"].as_array().unwrap().iter().enumerate() {
+            let targets = program["circuits"][0]["targets"].as_array().unwrap();
+            assert_eq!(targets.len(), 4);
+            for target in targets {
+                // The low digit is unique even when the two blocks overlap.
+                if expected.contains(&id) || target["witness_index"] != 1 {
+                    assert_eq!(target["status"] == "verified", expected.contains(&id));
+                }
+            }
+        }
+    });
+}
+
+#[test]
+fn canonical_prefix_bit_needs_a_bound_and_a_constant() {
+    // Replace z in the guard by the carry b of z+t=2*b+r. For t=1,
+    // z=1 forces b=1 only if r is a bit. A shared private parameter
+    // cannot be substituted for the actual constant t=1.
+    let mut c = mixed_digits(64, field(1), false);
+    let Opcode::AssertZero(guard) = &mut c.opcodes[5] else {
+        unreachable!()
+    };
+    for (_, w) in &mut guard.linear_combinations {
+        if *w == W(3) {
+            *w = W(5);
+        }
+    }
+    let mut carry = Expression::default();
+    for (w, k) in [(3, 1), (7, 1), (5, -2), (6, -1)] {
+        carry.push_addition_term(field(k), W(w));
+    }
+    let mut unit = Expression {
+        q_c: -F::one(),
+        ..Default::default()
+    };
+    unit.push_addition_term(F::one(), W(7));
+    c.opcodes.extend([
+        range(5, 1),
+        range(6, 1),
+        Opcode::AssertZero(carry),
+        Opcode::AssertZero(unit),
+    ]);
+    with_input(artifact(vec![c.clone()]), |f| {
+        let proof = checked(f, &[]);
+        assert!(
+            proof["steps"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|s| s.get("canonical").is_some())
+        );
+        let mut wide = c.clone();
+        wide.opcodes[7] = range(6, 2);
+        let mut shared = c.clone();
+        shared.opcodes.pop();
+        shared.private_parameters.insert(W(7));
+        for bad in [wide, shared] {
+            with_input(artifact(vec![bad]), |other| {
+                reject(strong(other, &[], None));
+                reject(strong(other, &[], Some(&rebind(&proof, other))));
+            });
+        }
+    });
+}
+
+#[test]
+fn canonical_gapped_weights_require_the_last_guard() {
+    // The seven allowed integer sums are 0,1,3,4,p-4,p-3,p-1.
+    // Removing the final guard lets all three bits be one, summing to p.
+    let mut pack = Expression::default();
+    for (w, k) in [(2, 3), (1, 1), (3, -4), (0, -1)] {
+        pack.push_addition_term(field(k), W(w));
+    }
+    let mut product = Expression::default();
+    product.push_multiplication_term(F::one(), W(1), W(2));
+    product.push_addition_term(-F::one(), W(4));
+    let mut guard = Expression::default();
+    guard.push_multiplication_term(F::one(), W(4), W(3));
+    let mut ops = vec![
+        range(1, 1),
+        range(2, 1),
+        range(3, 1),
+        Opcode::AssertZero(pack),
+        Opcode::AssertZero(product),
+        Opcode::AssertZero(guard),
+    ];
+    with_input(artifact(vec![circuit(ops.clone(), &[1])]), |f| {
+        let proof = checked(f, &[]);
+        assert_eq!(proof["steps"][0], json!({"canonical":3}));
+        ops.pop();
+        with_input(artifact(vec![circuit(ops, &[1])]), |other| {
+            reject(strong(other, &[], Some(&rebind(&proof, other))));
+            reject(strong(other, &[], None));
+        });
+    });
+}
+
 fn split_digits() -> Circuit<F> {
     let mut low = Expression::default();
     low.push_addition_term(field(1), W(1));

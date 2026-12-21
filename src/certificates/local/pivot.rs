@@ -78,6 +78,14 @@ impl Row {
     // possible integer sum lies in [0,width] and is divisible by gcd.
     // The residue alone is insufficient if another lift fits the interval.
     fn impossible(&self, bounds: &division::Bounds, gaps: bool) -> bool {
+        self.impossible_with(|w| bounds.upper(w), gaps)
+    }
+
+    fn impossible_with<'a>(
+        &self,
+        upper: impl Fn(Witness) -> Option<&'a BigUint>,
+        gaps: bool,
+    ) -> bool {
         if self.terms.is_empty() {
             return !self.constant.is_zero();
         }
@@ -86,7 +94,7 @@ impl Row {
         let mut width = BigUint::zero();
         let mut gcd = BigUint::zero();
         for (&w, &k) in &self.terms {
-            let Some(max) = bounds.upper(w) else {
+            let Some(max) = upper(w) else {
                 return false;
             };
             let pos = to_biguint(k);
@@ -128,7 +136,7 @@ impl Row {
         let mut terms = self.terms.iter().map(|(&w, &k)| {
             let a = to_biguint(k);
             let b = &p - &a;
-            (a.min(b) / &gcd, bounds.upper(w).unwrap())
+            (a.min(b) / &gcd, upper(w).unwrap())
         });
         let (a, x) = terms.next().unwrap();
         let (b, y) = terms.next().unwrap();

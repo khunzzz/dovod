@@ -72,6 +72,8 @@ pub(crate) struct AcirModel {
     pub(crate) input_indices: BTreeSet<usize>,
     pub(crate) orig_constraints: Vec<Constraint>,
     pub(crate) alt_constraints: Vec<Constraint>,
+    /// Counts only, with no SMT terms, exclusively for --no-solve.
+    pub(crate) report_memory_constraints: usize,
     pub(crate) unsupported_reasons: Vec<String>,
     pub(crate) abstracted_reasons: Vec<String>,
     pub(crate) fixed_known_signals: BTreeSet<usize>,
@@ -182,6 +184,15 @@ pub(crate) fn build_model_with_calls(
     options: ModelOptions,
     deterministic_calls: &BTreeSet<u32>,
 ) -> AcirModel {
+    build_scan_model(circuit, options, deterministic_calls, false)
+}
+
+pub(crate) fn build_scan_model(
+    circuit: &Circuit<FieldElement>,
+    options: ModelOptions,
+    deterministic_calls: &BTreeSet<u32>,
+    no_solve: bool,
+) -> AcirModel {
     let fixed_mode = options.fixed_mode;
     let mut input_indices = BTreeSet::new();
     input_indices.insert(0);
@@ -206,8 +217,20 @@ pub(crate) fn build_model_with_calls(
     let mut next_aux_wire = max_witness_index(circuit).map_or(1, |index| index as usize + 2);
     let witness_wire_limit = next_aux_wire;
     let mut memory_blocks = HashMap::<BlockId, Vec<usize>>::new();
+    let mut report_memory = memory::ReportMemory::default();
 
     for (opcode_index, opcode) in circuit.opcodes.iter().enumerate() {
+        // Invalid accesses still go through the ordinary error path.
+        if no_solve
+            && let Opcode::MemoryOp { block_id, op } = opcode
+            && let Some(cells) = memory_blocks.get(block_id)
+            && !cells.is_empty()
+        {
+            let edge =
+                report_memory.access(*block_id, op, cells, &mut next_aux_wire, &input_indices);
+            push_dependency_edge(&mut dependency_edges, edge);
+            continue;
+        }
         match opcode {
             Opcode::AssertZero(expression) => {
                 let wires = expression_wires(expression);
@@ -434,6 +457,7 @@ pub(crate) fn build_model_with_calls(
                 }
             },
             Opcode::MemoryInit { block_id, init, .. } => {
+                report_memory.reset(*block_id);
                 memory_blocks.insert(
                     *block_id,
                     init.iter().copied().map(signal_for).collect::<Vec<_>>(),
@@ -511,6 +535,7 @@ pub(crate) fn build_model_with_calls(
         input_indices,
         orig_constraints,
         alt_constraints,
+        report_memory_constraints: report_memory.constraints_per_copy,
         unsupported_reasons,
         abstracted_reasons,
         fixed_known_signals,

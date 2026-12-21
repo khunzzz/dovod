@@ -39,6 +39,11 @@ fn target_options(args: &ScanArgs) -> Result<analysis::SolverOptions> {
 }
 
 pub(crate) fn scan(args: ScanArgs) -> Result<()> {
+    color_eyre::eyre::ensure!(
+        !args.proof_summary || args.local_proofs || args.strong_proofs || args.coverage_proofs,
+        "--proof-summary requires --local-proofs, --strong-proofs or --coverage-proofs"
+    );
+    let summarize = args.summary_only || args.proof_summary;
     if args.replay_composition || args.word_proof || args.carry_proof {
         crate::positive_replay::validate_mode(&args)?;
     }
@@ -101,10 +106,11 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
             let inventory = targets::inventory(circuit);
             let discovered_targets =
                 targets::discover_targets(&loaded.program, circuit, target_mode);
-            let mut model = translate::build_model_with_calls(
+            let mut model = translate::build_scan_model(
                 circuit,
                 model_options,
                 &facts.deterministic_calls,
+                args.no_solve,
             );
             let mut refinement = analysis::RefinementStats::default();
             let mut refined = BTreeSet::new();
@@ -158,7 +164,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                 let covered = function_proofs
                     .as_ref()
                     .is_some_and(|p| p.proves(program_index, circuit_index, witness.0));
-                let annotations = (!args.summary_only).then(|| {
+                let annotations = (!summarize).then(|| {
                     annotate_target(
                         &target,
                         &model.opcode_index,
@@ -334,7 +340,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                 intermediates,
             };
 
-            let abstraction_groups = if args.summary_only {
+            let abstraction_groups = if summarize {
                 target_reports.clear();
                 Vec::new()
             } else {
@@ -367,8 +373,9 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
                 undetermined_witnesses: undetermined_witnesses(&model, &inventory.witnesses),
                 constant_wires: model.constant_signals.len(),
                 n_wires: model.n_wires,
-                orig_constraint_count: model.orig_constraints.len(),
-                alt_constraint_count: model.alt_constraints.len(),
+                orig_constraint_count: model.orig_constraints.len()
+                    + model.report_memory_constraints,
+                alt_constraint_count: model.alt_constraints.len() + model.report_memory_constraints,
                 unsupported_reasons: model.unsupported_reasons,
                 abstracted_reasons: model.abstracted_reasons,
                 variables,
@@ -441,7 +448,7 @@ pub(crate) fn scan(args: ScanArgs) -> Result<()> {
         strong_proofs,
         coverage_proofs,
     };
-    if args.summary_only {
+    if summarize {
         report.print_summary(args.format)?;
     } else {
         match args.format {

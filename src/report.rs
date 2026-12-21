@@ -18,6 +18,20 @@ pub(crate) const POSITIVE_SCHEMA_VERSION: u32 = 8;
 pub(crate) const LOCAL_SCHEMA_VERSION: u32 = 10;
 pub(crate) const STRONG_SCHEMA_VERSION: u32 = 11;
 pub(crate) const COVERAGE_SCHEMA_VERSION: u32 = 12;
+const PROOF_SUMMARY_VERSION: u32 = 13;
+
+/// A compact envelope carries the same evidence as the corresponding full report.
+/// A summary without proofs (schema 9) is never an import format.
+pub(crate) fn proof_schema(version: u32, inner: Option<u32>) -> Option<u32> {
+    match (version, inner) {
+        (
+            PROOF_SUMMARY_VERSION,
+            Some(n @ (LOCAL_SCHEMA_VERSION | STRONG_SCHEMA_VERSION | COVERAGE_SCHEMA_VERSION)),
+        ) => Some(n),
+        (PROOF_SUMMARY_VERSION, _) | (_, Some(_)) => None,
+        (n, None) => Some(n),
+    }
+}
 
 #[derive(Debug, Serialize)]
 pub(crate) struct ScanReport {
@@ -468,6 +482,16 @@ impl TargetReport {
 }
 
 impl ScanReport {
+    fn write_replayable(out: &mut impl std::io::Write, report: &impl Serialize) -> Result<()> {
+        let bytes = serde_json::to_vec(report)?;
+        color_eyre::eyre::ensure!(
+            bytes.len() < crate::certificates::SCAN_LIMIT,
+            "local scan report exceeds replay limit (16 MiB). Try --proof-summary or a standalone proof"
+        );
+        out.write_all(&bytes)?;
+        Ok(())
+    }
+
     pub(crate) fn print_summary(&self, format: crate::cli::CliOutputFormat) -> Result<()> {
         if matches!(format, crate::cli::CliOutputFormat::Human) {
             println!(
@@ -505,6 +529,45 @@ impl ScanReport {
                 serde_json::json!({"name":p.name,"circuits":circuits})
             })
             .collect::<Vec<_>>();
+        if self.local_proofs.is_some()
+            || self.strong_proofs.is_some()
+            || self.coverage_proofs.is_some()
+        {
+            use std::io::Write;
+            #[derive(Serialize)]
+            struct ProofSummary<'a> {
+                schema_version: u32,
+                proof_schema_version: u32,
+                artifact: &'a str,
+                fixed_mode: &'a str,
+                target_mode: &'a str,
+                summary: &'a ScanSummary,
+                programs: Vec<serde_json::Value>,
+                #[serde(skip_serializing_if = "Option::is_none")]
+                local_proofs: Option<&'a crate::certificates::ScanProofs>,
+                #[serde(skip_serializing_if = "Option::is_none")]
+                strong_proofs: Option<&'a crate::certificates::FunctionProofs>,
+                #[serde(skip_serializing_if = "Option::is_none")]
+                coverage_proofs: Option<&'a crate::certificates::FunctionProofs>,
+            }
+            let report = ProofSummary {
+                schema_version: PROOF_SUMMARY_VERSION,
+                proof_schema_version: self.schema_version,
+                artifact: &self.artifact,
+                fixed_mode: &self.fixed_mode,
+                target_mode: &self.target_mode,
+                summary: &self.summary,
+                programs,
+                local_proofs: self.local_proofs.as_ref(),
+                strong_proofs: self.strong_proofs.as_ref(),
+                coverage_proofs: self.coverage_proofs.as_ref(),
+            };
+            let mut out = std::io::stdout().lock();
+            Self::write_replayable(&mut out, &report)?;
+            writeln!(out)?;
+            out.flush()?;
+            return Ok(());
+        }
         println!(
             "{}",
             serde_json::json!({"schema_version":9,"summary_only":true,"artifact":self.artifact,
@@ -522,12 +585,7 @@ impl ScanReport {
                     || self.strong_proofs.is_some()
                     || self.coverage_proofs.is_some()
                 {
-                    let bytes = serde_json::to_vec(self)?;
-                    color_eyre::eyre::ensure!(
-                        bytes.len() < crate::certificates::SCAN_LIMIT,
-                        "local scan report exceeds replay limit"
-                    );
-                    out.write_all(&bytes)?;
+                    Self::write_replayable(&mut out, self)?;
                 } else {
                     serde_json::to_writer_pretty(&mut out, self)?;
                 }

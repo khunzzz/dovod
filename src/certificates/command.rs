@@ -35,6 +35,7 @@ pub(super) struct FunctionArgs {
     #[arg(long, requires = "verify")]
     pub(super) from_scan: bool,
     /// Allow up to 16 MiB of JSON, 96 MiB of ACIR and 600,000 operations per function.
+    /// Also allow mixed rows of 65–128 terms (8,192 terms total in these rows).
     #[arg(long)]
     pub(super) large: bool,
 }
