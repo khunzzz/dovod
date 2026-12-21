@@ -98,3 +98,46 @@ done
 диаграмму](../docs/POSITIVE_CERTIFICATES.md#полиномиальные-диаграммы).
 Файл `Prover.toml` здесь не читается. Чтобы проверить свою сборку,
 вместо сохранённого JSON передайте `examples/certificates/$name/target/$name.json`.
+
+## Сумма кубов не зависит от порядка пары
+
+[Функция Noir](certificates/symmetric_cubes/src/main.nr) принимает два поля.
+Подсказка возвращает их в исходном порядке. В ACIR зафиксированы лишь сумма
+и произведение. При [входе 3 и 5](certificates/symmetric_cubes/Prover.toml)
+допустимы обе перестановки. Равенство `a³+b³=(a+b)³−3ab(a+b)` даёт 152
+в каждом случае.
+
+Из корня репозитория можно выполнить пример и проверить
+[сохранённый артефакт](certificates/symmetric_cubes.json).
+
+```bash
+(cd examples/certificates/symmetric_cubes && nargo execute)
+f=examples/certificates/symmetric_cubes.json
+./target/release/dovod scan "$f" --fixed all-params --targets returns --no-solve --no-refine --local-proofs --format json > target/symmetric_cubes.scan.json
+./target/release/dovod proof verify "$f" target/symmetric_cubes.scan.json --local --from-scan --witness 2
+```
+
+Один запуск Nargo возвращает `0x98`. В [локальном сертификате](../docs/POSITIVE_CERTIFICATES.md#восстановление-уравнения-по-нескольким-строкам-v11)
+для выхода `w2` провод `w3` обозначает первый элемент пары. Строка 1 выражает
+через него второй элемент, строка 2 задаёт квадратное уравнение, строки 3–5
+задают квадраты и сумму кубов. При `--targets all` однозначен только выход.
+
+## Два уравнения с общим корнем
+
+В [программе Noir](certificates/common_value/src/main.nr) подсказка
+возвращает входное значение. Ограничения требуют одновременно
+`(t−x)(t²−1)=0` и `(t−x)(t²−2)=0`. Их разность даёт `t=x`.
+Поэтому при каждом фиксированном `x` однозначен и результат подсказки.
+
+```bash
+(cd examples/certificates/common_value && nargo execute)
+f=examples/certificates/common_value.json
+./target/release/dovod scan "$f" --fixed all-params --targets all --no-solve --no-refine --strong-proofs --format json > target/common_value.scan.json
+./target/release/dovod proof strong "$f" --verify target/common_value.scan.json --from-scan
+```
+
+При [входе 7](certificates/common_value/Prover.toml) Nargo возвращает
+`0x07`. Для [сохранённого ACIR](certificates/common_value.json) проверка
+[сертификата](../docs/POSITIVE_CERTIFICATES.md#пересечение-уравнений-и-кратные-корни-v12)
+даёт `verified` для пяти целей, включая четыре промежуточных значения.
+В режиме `--fixed public` вход `x` не закреплён.

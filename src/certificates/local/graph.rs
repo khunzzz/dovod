@@ -17,13 +17,16 @@ enum Scope<'a> {
 }
 
 // An opaque, stateless relation can only restrict the set of solutions.
-// Keep its inputs and outputs in the inventory, but derive nothing from it.
-fn omitted_box(op: &Opcode<F>) -> bool {
+// Keep all wires in scope. Only an explicit Functional step may use it.
+pub(super) fn omitted_box(op: &Opcode<F>) -> bool {
     matches!(op, Opcode::BlackBoxFuncCall(b) if !matches!(b,
         BlackBoxFuncCall::RANGE { .. } | BlackBoxFuncCall::AND { .. } | BlackBoxFuncCall::XOR { .. }))
 }
 
 const V10: &str = "dovod-local-bn254-v10";
+const V11: &str = "dovod-local-bn254-v11";
+const V13: &str = "dovod-local-bn254-v13";
+const V12: &str = "dovod-local-bn254-v12";
 const V9: &str = "dovod-local-bn254-v9";
 const V8: &str = "dovod-local-bn254-v8";
 const V7: &str = "dovod-local-bn254-v7";
@@ -74,6 +77,9 @@ struct Node {
     first_v7: Option<usize>,
     first_v9: Option<usize>,
     first_v10: Option<usize>,
+    first_v11: Option<usize>,
+    first_v12: Option<usize>,
+    first_v13: Option<usize>,
     first_v8: Option<usize>,
     extra_bytes: usize,
     reused: usize,
@@ -91,6 +97,7 @@ struct LastClosure {
 pub(in crate::certificates) struct Graph {
     nodes: BTreeMap<usize, Node>,
     last: std::cell::RefCell<Option<LastClosure>>,
+    large: bool,
 }
 
 impl Graph {
@@ -193,8 +200,10 @@ impl Graph {
             c.public_parameters.0.is_disjoint(&c.private_parameters),
             "overlapping parameter sets"
         );
-        ensure!(c.opcodes.len() <= 300_000, "too many local opcodes");
+        let op_limit = if self.large { 600_000 } else { 300_000 };
+        ensure!(c.opcodes.len() <= op_limit, "too many local opcodes");
         let mut mixed = false;
+        let mut monic_only = false;
         let mut calls = false;
         let mut bitwise = false;
         let mut has_memory = false;
@@ -210,7 +219,7 @@ impl Graph {
                 nonzero.insert(b, site);
             }
             match op {
-                Opcode::AssertZero(e) => ensure!(local_width(e), "local row too wide"),
+                Opcode::AssertZero(e) => monic_only |= !local_width(e),
                 Opcode::BlackBoxFuncCall(BlackBoxFuncCall::RANGE { .. })
                 | Opcode::BrilligCall { .. } => mixed = true,
                 Opcode::MemoryInit { .. } | Opcode::MemoryOp { .. } => has_memory = true,
@@ -221,6 +230,11 @@ impl Graph {
                 _ if !matches!(scope, Scope::Returns(_)) && omitted_box(op) => {}
                 _ => bail!("unsupported local opcode"),
             }
+        }
+        if monic_only {
+            ensure!(implicit::wide_arithmetic(c), "local row too wide");
+            // No range or guard rules run in this mode.
+            mixed = false;
         }
         let (fixed, goals) = match scope {
             Scope::Returns(fixed) => (fixed, &c.return_values.0),
@@ -249,7 +263,7 @@ impl Graph {
                 memory::Plan::default()
             },
             facts: mixed.then(|| Facts::new(c, &index)),
-            pivots: pivot::Plan::new(&index),
+            pivots: pivot::Plan::new(&index, nonzero),
             indicators: std::cell::OnceCell::new(),
             defer_pivots: matches!(scope, Scope::Returns(_)),
             bounds: if mixed || bitwise {
@@ -259,11 +273,22 @@ impl Graph {
             },
             graph: self,
             calls: calls.then(|| joint::Calls::new(program, id, fixed)),
-            nonzero,
         };
         let verifying = supplied.is_some();
-        let mut steps = supplied.unwrap_or_else(|| schedule(&ctx, known.clone(), &index));
-        let (cuts, reused) = replay(&ctx, known, &steps, trace)?;
+        let mut steps = match supplied {
+            Some(steps) => {
+                ensure!(
+                    !monic_only || matches!(steps.as_slice(), [Step::MonicTower { .. }]),
+                    "wide rows require a single monic tower"
+                );
+                steps
+            }
+            None if monic_only => vec![Step::MonicTower {
+                monic_tower: implicit::find(c, &index, &known.wires)?,
+            }],
+            None => schedule(&ctx, known.clone(), &index),
+        };
+        let (cuts, reused) = replay(&ctx, &index, known, &steps, trace)?;
         if matches!(scope, Scope::Strong(_)) {
             // Only replay records a cut. In particular a product proved
             // equal by a guard does not establish either factor separately.
@@ -298,6 +323,11 @@ impl Graph {
             }
             if let Step::Partition { partition } = step {
                 extra_bytes += 11 * partition.len();
+            }
+            if let Step::MonicTower { monic_tower } = step {
+                for block in monic_tower {
+                    extra_bytes += 100 + 7 * block.len();
+                }
             }
             if let Step::QuadraticTower { quadratic_tower } = step {
                 extra_bytes += 7 * quadratic_tower.len();
@@ -345,6 +375,9 @@ impl Graph {
             Node {
                 first_v9: steps.iter().position(Step::needs_v9),
                 first_v10: steps.iter().position(Step::needs_v10),
+                first_v11: steps.iter().position(Step::needs_v11),
+                first_v13: steps.iter().position(Step::needs_v13),
+                first_v12: steps.iter().position(Step::needs_v12),
                 first_v8: steps.iter().position(Step::needs_v8),
                 steps,
                 cuts,
@@ -463,6 +496,18 @@ impl Graph {
             || dependencies
                 .iter()
                 .any(|(id, _)| self.nodes[id].first_sparse.is_some());
+        let v13 = node.first_v13.is_some_and(|i| i < end)
+            || dependencies
+                .iter()
+                .any(|(id, _)| self.nodes[id].first_v13.is_some());
+        let v12 = node.first_v12.is_some_and(|i| i < end)
+            || dependencies
+                .iter()
+                .any(|(id, _)| self.nodes[id].first_v12.is_some());
+        let v11 = node.first_v11.is_some_and(|i| i < end)
+            || dependencies
+                .iter()
+                .any(|(id, _)| self.nodes[id].first_v11.is_some());
         let v10 = node.first_v10.is_some_and(|i| i < end)
             || dependencies
                 .iter()
@@ -480,7 +525,13 @@ impl Graph {
                 .iter()
                 .any(|(id, _)| self.nodes[id].first_v7.is_some());
         let proof = LocalProof {
-            schema: if v10 {
+            schema: if v13 {
+                V13
+            } else if v12 {
+                V12
+            } else if v11 {
+                V11
+            } else if v10 {
                 V10
             } else if v9 {
                 V9
@@ -537,8 +588,13 @@ pub(in crate::certificates) fn load(
     artifact: &Path,
     program: usize,
 ) -> Result<(Program<F>, String)> {
-    let bytes = read(artifact, 8 * MAX_BYTES, false)?;
-    let p = decode_bounded(&bytes, program, 48 * MAX_BYTES as u64)?;
+    load_with_limits(artifact, program, false)
+}
+
+fn load_with_limits(artifact: &Path, program: usize, large: bool) -> Result<(Program<F>, String)> {
+    let scale = if large { 2 } else { 1 };
+    let bytes = read(artifact, scale * 8 * MAX_BYTES, false)?;
+    let p = decode_bounded(&bytes, program, (scale * 48 * MAX_BYTES) as u64)?;
     let digest = format!(
         "{:064x}",
         num_bigint::BigUint::from_bytes_be(&Sha256::digest(&bytes))

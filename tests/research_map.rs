@@ -44,11 +44,22 @@ fn each_result_has_a_scope_and_an_evidence_boundary() {
             continue;
         }
         assert!(matches!(status, "lab" | "partial" | "integrated"), "{line}");
+        let (path, name) = test.split_once('#').expect("test path#name");
+        if status == "partial" && source.starts_with("experiments/independent/") {
+            assert!(source.ends_with(".py") && Path::new(source).is_file());
+            assert!(path.starts_with("experiments/independent/test_") && path.ends_with(".py"));
+            let text = fs::read_to_string(path).unwrap();
+            let signature = format!("def {name}(self):");
+            assert!(
+                name.starts_with("test_") && text.lines().any(|line| line.trim() == signature),
+                "missing {test}"
+            );
+            continue;
+        }
         assert!(
             source.starts_with("src/") && Path::new(source).is_file(),
             "{source}"
         );
-        let (path, name) = test.split_once('#').expect("test path#name");
         assert!(path.starts_with("tests/") || path.starts_with("src/"));
         let text = fs::read_to_string(path).unwrap();
         let signature = format!("fn {name}(");

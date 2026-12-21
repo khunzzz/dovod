@@ -96,7 +96,7 @@ pub(in crate::certificates::local) fn find(
     'rows: for (id, op) in c.opcodes.iter().enumerate() {
         let Opcode::AssertZero(e) = op else { continue };
         *fuel = fuel.saturating_sub(1 + e.mul_terms.len() + e.linear_combinations.len());
-        if *fuel == 0 || basis.len() >= MAX_PIVOTS {
+        if *fuel == 0 {
             break;
         }
         let mut row = Row {
@@ -125,8 +125,13 @@ pub(in crate::certificates::local) fn find(
                     continue 'rows;
                 }
             } else {
-                row.normalize(k);
-                basis.insert(key, row);
+                // A full basis cannot admit another pivot, but later rows
+                // may need no elimination or only pivots already stored.
+                // Discard the whole row if a free column cannot be removed.
+                if basis.len() < MAX_PIVOTS {
+                    row.normalize(k);
+                    basis.insert(key, row);
+                }
                 continue 'rows;
             }
         }

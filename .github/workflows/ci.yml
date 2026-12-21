@@ -74,6 +74,14 @@ jobs:
       # corpus step needs the binary.
       - run: cargo build --release
 
+      - name: Independent ACIR equality checks
+        run: |
+          export PYTHONPATH="$RUNNER_TEMP/independent"
+          python3 -m pip install --only-binary=:all: --no-deps --target "$PYTHONPATH" msgpack==1.1.1
+          export DOVOD="$PWD/target/release/dovod"
+          python3 -B -m unittest discover -s experiments/independent -v
+          python3 -B -m unittest discover -s experiments/real_projects -v
+
       - name: Corpus regression
         run: bash experiments/datasets/corpus/check_corpus.sh
         env:

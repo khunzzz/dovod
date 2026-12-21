@@ -113,3 +113,86 @@ python3 experiments/build_pairs/pairs.py \
 python3 experiments/real_projects/test_run.py
 python3 experiments/build_pairs/test_pairs.py
 ```
+
+## Сравнение сертификатов покрытия
+
+[Сравнение](compare_coverage.py) принимает пути к собранным артефактам
+Noir. Для [замера](../../docs/research/REAL_PROJECTS.md#перепроверка-покрытия-на-исходных-пакетах)
+нужны Nargo 1.0.0-rc.4, сборка DOVOD с ревизии `d4584fd` в `BASELINE`
+и текущая сборка в `DOVOD`. Переменные `ZKP` и `PROVEKIT` указывают
+на корни репозиториев с ревизиями из отчёта. Пути к бинарникам абсолютные.
+Команды для Bash выполняются из корня DOVOD.
+
+```bash
+for name in compare_age disclose_bytes bind inclusion_check_nationality exclusion_check_nationality; do
+  (cd "$ZKP" && "$NARGO" compile --package "$name" --force) || exit 1
+done
+python3 -B experiments/real_projects/compare_coverage.py --baseline "$BASELINE" --dovod "$DOVOD" \
+  "$ZKP"/target/{compare_age,disclose_bytes,bind,inclusion_check_nationality,exclusion_check_nationality}.json
+```
+
+Для отдельной серии ProveKit команды ниже оставляют за пределами
+сравнения девяти пар пакет `keccak_2048`. На нём ожидается ошибка
+`too many local opcodes` в обеих сборках.
+
+```bash
+root="$PROVEKIT/noir-examples/csp-benchmarks"
+for name in {sha256,keccak}_{128,256,512,1024,2048}; do
+  (cd "$root/$name" && "$NARGO" compile --force) || exit 1
+done
+python3 -B experiments/real_projects/compare_coverage.py --baseline "$BASELINE" --dovod "$DOVOD" \
+  "$root"/{sha256_{128,256,512,1024,2048},keccak_{128,256,512,1024}}/target/*.json
+```
+
+Каждая строка JSON содержит хеши файла и байткода. Поля `before` и
+`after` отражают размер покрытия, `before_outputs` и `after_outputs`
+учитывают только выходы. Поля `gained` и `lost` сравнивают множества
+номеров. Потеря хотя бы одной цели или ошибка приводят к ненулевому
+коду возврата. Полная проверка не требует отправки артефактов в сеть.
+
+## Выборка ZKPassport по семействам
+
+[Сценарий](zkpassport.py) читает корневой workspace, исключает библиотеки
+и группирует бинарные пакеты по первому каталогу внутри `src/noir/bin`.
+Разные тексты `src/main.nr` могут скомпилироваться в одинаковый ACIR.
+На ревизии `ca9d356f87967dd4f8da9f05ef9cb1b398e9879b` отобраны все
+пакеты девяти семейств размером до 30, по одному для `address` и
+`sig-check`, по два для `attested_id` и `facematch` с Android и iOS.
+Все исключения видны в таблице `REPRESENTATIVES`. Флаг `--all-packages`
+снимает отбор при перечислении и при проверке артефактов.
+
+Выполните из корня DOVOD с переменной `ZKP`, указывающей на исходники
+ZKPassport, и [окружением независимой проверки](../independent/README.md#запуск).
+Для инвентаризации и получения списка компиляции достаточно Python 3.11+.
+
+```bash
+script=experiments/real_projects/zkpassport.py
+out=target/real-projects/zkpassport-83
+mkdir -p "$out"
+python3 -B "$script" "$ZKP" > "$out/inventory.jsonl"
+python3 -B "$script" "$ZKP" --list > "$out/packages.txt"
+python3 -B "$script" "$ZKP" --list --all-packages > "$out/all-packages.txt"
+```
+
+Собирайте из одного чистого checkout с Nargo 1.0.0-rc.4. Для каждого
+имени из списка используется `nargo compile --package ИМЯ --force --silence-warnings`
+из корня ZKPassport. Для [замера](../../docs/research/REAL_PROJECTS.md#выборка-по-семействам-zkpassport)
+оставляйте в каталоге артефактов только JSON успешных компиляций
+текущего запуска. Сценарий не может установить происхождение старого
+файла по его имени. По умолчанию читается `$ZKP/target`. Другой каталог
+можно указать через `--artifacts`.
+
+```bash
+python3 -B "$script" "$ZKP" --dovod "$DOVOD" --jobs 2 --large > "$out/checks.jsonl"
+```
+
+Каждая строка содержит имя пакета и результат. Поле `claims` показывает
+размер воспроизведённого покрытия Rust. В `proved_by_both` входят цели
+с дополнительным выводом из ACIR в Python. Для пакета с выходами `proved`
+требует весь заявленный набор и все выходы. Без выходов включается
+`--all`, и тогда нужны все цели функции. Учитывайте `scope` при сравнении.
+При любом результате кроме `proved` команда вернёт код 1 после всей серии.
+Статусы `missing`, `timeout`, `rejected` и `error` сохраняются отдельно.
+Флаг `--large` передаётся обеим реализациям. Без него действуют стандартные
+лимиты. В отчёте приведены измерения на одной компиляции каждого пакета.
+Двойная проверка равенств и двойная компиляция проверяют разные свойства.

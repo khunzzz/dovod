@@ -159,6 +159,7 @@ fn propagate(
     let mut fuel = 4_000_000usize;
     let mut order_fuel = RankBudget::new(2_000_000);
     let mut partition_fuel = 2_000_000;
+    let mut local_fuel = 2_000_000;
     let mut packing_fuel = 2_000_000;
     let mut packing_passes = 4;
     let mut tower_pending = LemmaSet::from_env().tower;
@@ -230,14 +231,16 @@ fn propagate(
             }
         }
         if state.changed.is_empty()
-            && partition_fuel > 0
+            && (partition_fuel > 0 || local_fuel > 0)
             && !state.range_bits.is_empty()
             && LemmaSet::from_env().partition
         {
             for w in crate::certificates::partition_consequences(
                 circuit,
+                index,
                 &state.determined,
                 &mut partition_fuel,
+                &mut local_fuel,
             ) {
                 state.determine(signal_for(w));
             }
@@ -344,7 +347,7 @@ impl Form {
 /// `euclid` (division with remainder), `condzero` (the `IsZero` case split)
 /// `guarded` (gated products, consumed by `single`),
 /// `partition` (shared Boolean cases and variable quotients), `packing` (digits),
-/// `tower` (independence of quadratic roots),
+/// `tower` (independence of direct quadratic and implicit monic roots),
 /// `linear` (joint affine systems), and `blackbox` (a black box with determined inputs), or `all` / `none`.
 /// Unset means `all`. Turning a lemma off can only shrink the determined set,
 /// so every setting is as sound as the default; it exists to measure what each

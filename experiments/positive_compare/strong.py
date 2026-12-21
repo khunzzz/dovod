@@ -22,7 +22,15 @@ def replay(binary, artifact, raw, statement, scan_proof=None):
     receipt = json.loads(subprocess.check_output(cmd, input=raw, timeout=15))
     # Omitted operations are reconstructed from ACIR by the verifier.
     # Their presence alone needs v3, even with only linear steps.
-    if uses_partition_version(proof):
+    tower = tower_version(proof)
+    sites = functional_sites(proof, receipt)
+    if uses_branch(proof):
+        statement = dict(statement, schema='dovod-strong-bn254-v10')
+    elif sites:
+        statement = dict(statement, schema='dovod-strong-bn254-v9')
+    elif tower:
+        statement = dict(statement, schema=f'dovod-strong-bn254-v{tower}')
+    elif uses_partition_version(proof):
         statement = dict(statement, schema='dovod-strong-bn254-v5')
     elif uses_packing_version(proof):
         statement = dict(statement, schema='dovod-strong-bn254-v4')
@@ -40,6 +48,35 @@ def replay(binary, artifact, raw, statement, scan_proof=None):
 def expected(artifact, circuit, outputs, intermediates):
     return dict(schema='dovod-strong-bn254-v1', program=0, circuit=circuit, fixed='all-params',
                 artifact_sha256=sha(artifact), outputs=outputs, intermediates=intermediates)
+
+
+def functional_sites(proof, receipt):
+    sites = sorted(s['functional'] for s in proof['steps'] if isinstance(s, dict) and 'functional' in s)
+    if (sites != receipt.get('functional_black_boxes', []) or len(set(sites)) != len(sites)
+            or set(sites).intersection(receipt.get('omitted_black_boxes', []))):
+        raise ValueError('inconsistent functional operations')
+    return sites
+
+
+def tower_version(proof):
+    version = None
+    for steps in [proof['steps'], *(d[1] for d in proof.get('dependencies', []))]:
+        for step in steps:
+            if not isinstance(step, dict):
+                continue
+            if 'monic_tower' in step:
+                if any('reduce' in block for block in step['monic_tower']):
+                    return 8
+                version = 7
+            elif 'quadratic_tower' in step and not version:
+                version = 6
+    return version
+
+
+def uses_branch(proof):
+    return any(isinstance(s, dict) and 'branch' in s
+               for steps in [proof['steps'], *(d[1] for d in proof.get('dependencies', []))]
+               for s in steps)
 
 
 def uses_partition_version(proof):
@@ -72,12 +109,14 @@ def replay_coverage(binary, artifact, raw, report, circuits):
         wires = {t['witness_index']: t for t in c['targets']}
         out = sum(t['category'] == 'output' for t in wires.values())
         goal = expected(artifact, i, out, len(wires) - out)
-        goal['schema'] = ('dovod-coverage-bn254-v4' if uses_partition_version(proof)
+        tower = tower_version(proof)
+        goal['schema'] = (f'dovod-coverage-bn254-v{tower - 1}' if tower
+                          else 'dovod-coverage-bn254-v4' if uses_partition_version(proof)
                           else 'dovod-coverage-bn254-v3' if uses_packing_version(proof)
                           else 'dovod-coverage-bn254-v2' if uses_pivot_version(proof)
                           else 'dovod-coverage-bn254-v1')
         covered = proof['covered']
-        if (i in seen or proof['statement'] != goal or not covered or covered != sorted(set(covered))
+        if (i in seen or not covered or covered != sorted(set(covered))
                 or any(wires[w]['status'] != 'verified' for w in covered)):
             raise ValueError(f'invalid coverage in circuit {i} of {artifact}')
         seen.add(i)
@@ -88,7 +127,12 @@ def replay_coverage(binary, artifact, raw, report, circuits):
         cmd = [binary, 'proof', 'coverage', artifact, '--verify', '-', '--from-scan',
                '--program', '0', '--circuit', str(i), '--witness', str(covered[-1])]
         receipt = json.loads(subprocess.check_output(cmd, input=raw, timeout=15))
-        if (receipt['status'] != 'verified' or receipt['statement'] != goal
+        sites = functional_sites(proof, receipt)
+        if uses_branch(proof):
+            goal['schema'] = 'dovod-coverage-bn254-v9'
+        elif sites:
+            goal['schema'] = 'dovod-coverage-bn254-v8'
+        if (proof['statement'] != goal or receipt['status'] != 'verified' or receipt['statement'] != goal
                 or receipt['targets'] != len(wires) or receipt['covered'] != covered
                 or receipt['remaining'] != remaining or receipt['complete'] != (not remaining)
                 or (not remaining and c['classification'] != 'strong_determinism')):

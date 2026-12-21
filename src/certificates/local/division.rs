@@ -57,8 +57,34 @@ impl Bounds {
                 _ => {}
             }
         }
+        b.derive(c)
+    }
+
+    // Only bounds already proved unconditionally enter the branch.
+    // Re-derive shifts after substituting its shared selector, without
+    // allowing the resulting narrower bounds to escape that branch.
+    pub(super) fn restricted(&self, c: &Circuit<F>) -> Self {
+        let mut b = Self::default();
+        for op in &c.opcodes {
+            let Opcode::AssertZero(e) = op else { continue };
+            for w in e
+                .linear_combinations
+                .iter()
+                .map(|t| t.1)
+                .chain(e.mul_terms.iter().flat_map(|t| [t.1, t.2]))
+            {
+                if let Some(n) = self.upper(w) {
+                    b.max.entry(w).or_insert_with(|| n.clone());
+                }
+            }
+        }
+        b.derive(c)
+    }
+
+    fn derive(mut self, c: &Circuit<F>) -> Self {
+        let b = &mut self;
         if b.max.is_empty() {
-            return b;
+            return self;
         }
         let p = field_modulus();
         for op in &c.opcodes {
@@ -136,7 +162,7 @@ impl Bounds {
                 }
             }
         }
-        b
+        self
     }
 
     pub(super) fn upper(&self, w: Witness) -> Option<&BigUint> {

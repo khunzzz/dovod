@@ -7,6 +7,7 @@ use super::{
 use acir::native_types::Expression;
 use num_traits::One;
 
+pub(super) mod branch;
 mod quotient;
 
 pub(super) const BUDGET: usize = 2_000_000;
@@ -27,8 +28,10 @@ fn bit(bounds: &Bounds, w: Witness) -> bool {
 
 pub(crate) fn partition_consequences(
     c: &Circuit<F>,
+    index: &OpcodeIndex,
     determined: &BTreeSet<usize>,
     fuel: &mut usize,
+    local_fuel: &mut usize,
 ) -> Vec<Witness> {
     if c.opcodes.len() > 300_000
         || c.opcodes
@@ -36,6 +39,7 @@ pub(crate) fn partition_consequences(
             .any(|op| matches!(op, Opcode::AssertZero(e) if !local_width(e)))
     {
         *fuel = 0;
+        *local_fuel = 0;
         return vec![];
     }
     let known = Known {
@@ -49,7 +53,11 @@ pub(crate) fn partition_consequences(
             .collect(),
         ..Default::default()
     };
-    find(c, &Bounds::new(c), &known, fuel).map_or_else(Vec::new, |(_, w)| w)
+    let bounds = Bounds::new(c);
+    if let Some((_, wires)) = find(c, &bounds, &known, fuel) {
+        return wires;
+    }
+    branch::find(c, index, &bounds, &known, local_fuel).map_or_else(Vec::new, |(_, w)| w)
 }
 
 pub(super) fn find(
@@ -151,6 +159,7 @@ fn leaf(
     bounds: &Bounds,
     prefix: &Known,
     mut values: BTreeMap<Witness, F>,
+    narrow: bool,
     fuel: &mut usize,
 ) -> Option<(BTreeSet<Witness>, bool)> {
     charge(fuel, c.opcodes.len() + prefix.wires.len() + 1)?;
@@ -163,6 +172,8 @@ fn leaf(
                 .push(Opcode::AssertZero(specialize(e, &mut values)));
         }
     }
+    let local = narrow.then(|| bounds.restricted(&branch));
+    let bounds = local.as_ref().unwrap_or(bounds);
     let index = OpcodeIndex::new(&branch);
     let divisions = quotient::Rules::new(&branch, &index, bounds);
     let indicators = Indicators::new(&branch);
@@ -231,7 +242,7 @@ pub(super) fn check(
             .enumerate()
             .map(|(i, &w)| (Witness(w), F::from(((mask >> i) & 1) as u128)))
             .collect();
-        let (wires, used) = leaf(c, bounds, known, values, fuel)?;
+        let (wires, used) = leaf(c, bounds, known, values, false, fuel)?;
         if selectors.is_empty() && !used {
             return None;
         }

@@ -5,6 +5,14 @@ use super::*;
 use crate::certificates::command::FunctionArgs;
 use crate::report::{COVERAGE_SCHEMA_VERSION, STRONG_SCHEMA_VERSION};
 
+const COVERAGE_V9: &str = "dovod-coverage-bn254-v9";
+const STRONG_V10: &str = "dovod-strong-bn254-v10";
+const COVERAGE_V8: &str = "dovod-coverage-bn254-v8";
+const STRONG_V9: &str = "dovod-strong-bn254-v9";
+const COVERAGE_V7: &str = "dovod-coverage-bn254-v7";
+const STRONG_V8: &str = "dovod-strong-bn254-v8";
+const COVERAGE_V6: &str = "dovod-coverage-bn254-v6";
+const STRONG_V7: &str = "dovod-strong-bn254-v7";
 const COVERAGE_V5: &str = "dovod-coverage-bn254-v5";
 const STRONG_V6: &str = "dovod-strong-bn254-v6";
 const COVERAGE_V4: &str = "dovod-coverage-bn254-v4";
@@ -46,7 +54,47 @@ struct Certificate {
 // The caller chooses the property. The steps determine its minimum version.
 impl Statement {
     fn bind_steps(&mut self, steps: &[Step], dependencies: &[(usize, Steps)]) {
-        if steps.iter().any(Step::needs_v10)
+        if steps.iter().any(Step::needs_v13)
+            || dependencies
+                .iter()
+                .any(|(_, steps)| steps.iter().any(Step::needs_v13))
+        {
+            self.schema = if self.schema == COVERAGE {
+                COVERAGE_V9
+            } else {
+                STRONG_V10
+            }
+            .into();
+        } else if steps.iter().any(|s| matches!(s, Step::Functional { .. })) {
+            self.schema = if self.schema == COVERAGE {
+                COVERAGE_V8
+            } else {
+                STRONG_V9
+            }
+            .into();
+        } else if steps.iter().any(Step::needs_v12)
+            || dependencies
+                .iter()
+                .any(|(_, steps)| steps.iter().any(Step::needs_v12))
+        {
+            self.schema = if self.schema == COVERAGE {
+                COVERAGE_V7
+            } else {
+                STRONG_V8
+            }
+            .into();
+        } else if steps.iter().any(Step::needs_v11)
+            || dependencies
+                .iter()
+                .any(|(_, steps)| steps.iter().any(Step::needs_v11))
+        {
+            self.schema = if self.schema == COVERAGE {
+                COVERAGE_V6
+            } else {
+                STRONG_V7
+            }
+            .into();
+        } else if steps.iter().any(Step::needs_v10)
             || dependencies
                 .iter()
                 .any(|(_, steps)| steps.iter().any(Step::needs_v10))
@@ -141,7 +189,15 @@ fn bind(
 fn scope<'a>(statement: &Statement, goals: &'a BTreeSet<Witness>) -> Scope<'a> {
     if matches!(
         statement.schema.as_str(),
-        COVERAGE | COVERAGE_V2 | COVERAGE_V3 | COVERAGE_V4 | COVERAGE_V5
+        COVERAGE
+            | COVERAGE_V2
+            | COVERAGE_V3
+            | COVERAGE_V4
+            | COVERAGE_V5
+            | COVERAGE_V6
+            | COVERAGE_V7
+            | COVERAGE_V8
+            | COVERAGE_V9
     ) {
         Scope::Coverage(goals)
     } else {
@@ -191,8 +247,9 @@ pub(in crate::certificates) fn run(
         circuit,
         verify,
         from_scan,
+        large,
     } = args;
-    let (p, digest) = load(&artifact, program)?;
+    let (p, digest) = load_with_limits(&artifact, program, large)?;
     let (mut statement, goals) = bind(&p, digest, program, circuit, coverage)?;
     let check_requested = |covered: &[u32]| -> Result<()> {
         if let Some(w) = witness {
@@ -200,7 +257,10 @@ pub(in crate::certificates) fn run(
         }
         Ok(())
     };
-    let mut graph = Graph::default();
+    let mut graph = Graph {
+        large,
+        ..Default::default()
+    };
     if let Some(path) = verify.as_deref() {
         let raw = read(path, if from_scan { shared::LIMIT } else { LIMIT }, true)?;
         ensure!(
@@ -228,11 +288,19 @@ pub(in crate::certificates) fn run(
             graph.dependencies(circuit, end, None).len() == count,
             "unused function dependency"
         );
+        let functional: BTreeSet<_> = graph.nodes[&circuit]
+            .steps
+            .iter()
+            .filter_map(|s| match s {
+                Step::Functional { functional } => Some(*functional),
+                _ => None,
+            })
+            .collect();
         let omitted: Vec<_> = p.functions[circuit]
             .opcodes
             .iter()
             .enumerate()
-            .filter_map(|(id, op)| omitted_box(op).then_some(id))
+            .filter_map(|(id, op)| (omitted_box(op) && !functional.contains(&id)).then_some(id))
             .collect();
         if coverage {
             let cuts = &graph.nodes[&circuit].cuts;
@@ -246,13 +314,16 @@ pub(in crate::certificates) fn run(
                 .filter(|w| !cuts.contains_key(w))
                 .map(|w| w.0)
                 .collect();
-            return Ok(serde_json::json!({
+            let mut receipt = serde_json::json!({
                 "omitted_black_boxes":omitted,
                 "status": "verified", "statement":statement, "targets":goals.len(),
                 "covered": proof.covered, "remaining":remaining, "complete":remaining.is_empty(),
                 "steps":end, "dependencies":count,
-            })
-            .to_string());
+            });
+            if !functional.is_empty() {
+                receipt["functional_black_boxes"] = serde_json::json!(functional);
+            }
+            return Ok(receipt.to_string());
         }
         ensure!(proof.covered.is_empty(), "unexpected coverage list");
         let mut receipt = serde_json::json!({
@@ -261,9 +332,19 @@ pub(in crate::certificates) fn run(
         });
         if matches!(
             statement.schema.as_str(),
-            STRONG_V3 | STRONG_V4 | STRONG_V5 | STRONG_V6
+            STRONG_V3
+                | STRONG_V4
+                | STRONG_V5
+                | STRONG_V6
+                | STRONG_V7
+                | STRONG_V8
+                | STRONG_V9
+                | STRONG_V10
         ) {
             receipt["omitted_black_boxes"] = serde_json::json!(omitted);
+        }
+        if !functional.is_empty() {
+            receipt["functional_black_boxes"] = serde_json::json!(functional);
         }
         return Ok(receipt.to_string());
     }
@@ -318,8 +399,10 @@ impl FunctionProofs {
             .is_ok_and(|i| {
                 let proof = &self.0[i];
                 match proof.statement.schema.as_str() {
-                    STRONG | STRONG_V2 | STRONG_V3 | STRONG_V4 | STRONG_V5 | STRONG_V6 => true,
-                    COVERAGE | COVERAGE_V2 | COVERAGE_V3 | COVERAGE_V4 | COVERAGE_V5 => {
+                    STRONG | STRONG_V2 | STRONG_V3 | STRONG_V4 | STRONG_V5 | STRONG_V6
+                    | STRONG_V7 | STRONG_V8 | STRONG_V9 | STRONG_V10 => true,
+                    COVERAGE | COVERAGE_V2 | COVERAGE_V3 | COVERAGE_V4 | COVERAGE_V5
+                    | COVERAGE_V6 | COVERAGE_V7 | COVERAGE_V8 | COVERAGE_V9 => {
                         proof.covered.binary_search(&witness).is_ok()
                     }
                     _ => false,

@@ -52,6 +52,10 @@ impl<'a> Worklist<'a> {
             pending: vec![true; len],
         }
     }
+    pub(crate) fn is_empty(&self) -> bool {
+        self.queue.is_empty()
+    }
+
     pub(crate) fn pop(&mut self) -> Option<usize> {
         let id = self.queue.pop_front()?;
         self.pending[id] = false;

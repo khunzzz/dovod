@@ -25,13 +25,18 @@ fn function_proof(mode: &str, file: &str, args: &[&str], supplied: Option<&Value
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child
+    let sent = child
         .stdin
         .take()
         .unwrap()
-        .write_all(proof.to_string().as_bytes())
-        .unwrap();
-    child.wait_with_output().unwrap()
+        .write_all(proof.to_string().as_bytes());
+    let out = child.wait_with_output().unwrap();
+    // An invalid specification can be rejected before the proof is read.
+    if let Err(e) = sent {
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe);
+        assert_eq!(out.status.code(), Some(1), "{out:?}");
+    }
+    out
 }
 
 fn success(out: Output) -> Value {
@@ -60,6 +65,35 @@ fn checked(f: &str, args: &[&str]) -> Value {
             + proof["statement"]["intermediates"].as_u64().unwrap()
     );
     proof
+}
+
+#[test]
+fn large_function_limits_are_opt_in_and_bind_identical_bytes() {
+    let mut json = artifact(vec![circuit(vec![add(0, 1)], &[1])]);
+    let size = serde_json::to_vec(&json!({"bytecode":json["bytecode"],"padding":""}))
+        .unwrap()
+        .len();
+    json["padding"] = json!(" ".repeat(8 * 1024 * 1024 - size));
+    let mut original = Value::Null;
+    with_input(json.clone(), |f| {
+        original = success(coverage(f, &[], None));
+        assert_eq!(original, success(coverage(f, &["--large"], None)));
+        success(coverage(f, &["--large"], Some(&original)));
+    });
+    json["padding"] = json!(" ".repeat(8 * 1024 * 1024 - size + 1));
+    with_input(json.clone(), |f| {
+        reject(coverage(f, &[], None));
+        reject(strong(f, &[], None));
+        reject(coverage(f, &["--large"], Some(&original)));
+        let p = success(coverage(f, &["--large"], None));
+        assert_eq!(p["covered"], original["covered"]);
+        assert_eq!(p["steps"], original["steps"]);
+        reject(coverage(f, &[], Some(&p)));
+        success(coverage(f, &["--large"], Some(&p)));
+        checked(f, &["--large"]);
+    });
+    json["padding"] = json!(" ".repeat(16 * 1024 * 1024 - size + 1));
+    with_input(json, |f| reject(coverage(f, &["--large"], None)));
 }
 
 #[test]
@@ -614,9 +648,10 @@ fn coverage_has_no_vacuous_proof_and_binds_an_exact_child_definition() {
 
 #[test]
 fn coverage_can_use_independent_equalities_beside_an_opaque_relation() {
+    // The free last argument leaves the call opaque.
     use acir::circuit::opcodes::{BlackBoxFuncCall, FunctionInput};
     let op = Opcode::BlackBoxFuncCall(BlackBoxFuncCall::Blake3 {
-        inputs: vec![FunctionInput::Witness(W(0))],
+        inputs: vec![FunctionInput::Witness(W(0)), FunctionInput::Witness(W(35))],
         outputs: Box::new(std::array::from_fn(|i| W(i as u32 + 2))),
     });
     let c = circuit(vec![add(0, 1), op, add(2, 34)], &[1, 34]);
@@ -625,7 +660,7 @@ fn coverage_can_use_independent_equalities_beside_an_opaque_relation() {
         let r = success(coverage(f, &[], Some(&p)));
         assert_eq!(r["omitted_black_boxes"], json!([1]));
         assert_eq!(r["covered"], json!([1]));
-        assert_eq!(r["remaining"], json!((2..=34).collect::<Vec<_>>()));
+        assert_eq!(r["remaining"], json!((2..=35).collect::<Vec<_>>()));
         reject(coverage(f, &["--witness", "34"], Some(&p)));
         let mut fake = p;
         fake["steps"] = json!([[0], [1], [2]]);
@@ -746,3 +781,12 @@ mod source;
 
 #[path = "tower.rs"]
 mod tower;
+
+#[path = "intersection.rs"]
+mod intersection;
+
+#[path = "functional.rs"]
+mod functional;
+
+#[path = "branch.rs"]
+mod branch;

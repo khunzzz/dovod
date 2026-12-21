@@ -34,6 +34,9 @@ pub(super) struct FunctionArgs {
     /// Read the selected function's proof from a matching scan report.
     #[arg(long, requires = "verify")]
     pub(super) from_scan: bool,
+    /// Allow up to 16 MiB of JSON, 96 MiB of ACIR and 600,000 operations per function.
+    #[arg(long)]
+    pub(super) large: bool,
 }
 
 #[derive(Debug, Subcommand)]
