@@ -74,6 +74,10 @@ jobs:
       # corpus step needs the binary.
       - run: cargo build --release
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
       - name: Independent ACIR equality checks
         run: |
           export PYTHONPATH="$RUNNER_TEMP/independent"
