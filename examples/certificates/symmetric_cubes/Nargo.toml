@@ -1,0 +1,4 @@
+[package]
+name = "symmetric_cubes"
+type = "bin"
+authors = [""]

@@ -1,0 +1,4 @@
+[package]
+name = "common_value"
+type = "bin"
+authors = [""]

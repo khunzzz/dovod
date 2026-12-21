@@ -5,6 +5,7 @@ use super::{
     command::{Claim, read},
     math,
     statement::decode_bounded,
+    tower::implicit,
 };
 use crate::{
     cli::CliFixedMode,
@@ -60,7 +61,10 @@ pub(in crate::certificates) enum Step {
     SparseRank { sparse_rank: sparse::Ranges },
     Division { division: usize },
     Indicator { indicator: usize },
+    Functional { functional: usize },
     Partition { partition: Vec<u32> },
+    Branch { branch: u32 },
+    MonicTower { monic_tower: Vec<implicit::Block> },
     QuadraticTower { quadratic_tower: Vec<usize> },
     Pivot { pivot: usize },
     Gap { gap: usize },
@@ -71,6 +75,15 @@ pub(in crate::certificates) enum Step {
     Combination { combination: Vec<(usize, String)> },
 }
 impl Step {
+    fn needs_v13(&self) -> bool {
+        matches!(self, Self::Branch { .. })
+    }
+    fn needs_v12(&self) -> bool {
+        matches!(self, Self::MonicTower {monic_tower} if monic_tower.iter().any(implicit::Block::refined))
+    }
+    fn needs_v11(&self) -> bool {
+        matches!(self, Self::MonicTower { .. })
+    }
     fn needs_v10(&self) -> bool {
         matches!(self, Self::QuadraticTower { .. })
     }
@@ -208,7 +221,52 @@ struct Context<'a> {
     memory: memory::Plan,
     graph: &'a Graph,
     calls: Option<joint::Calls<'a>>,
-    nonzero: BTreeMap<Witness, usize>,
+}
+
+// Congruence only, for unconditional ACIR functions with fixed output
+// arity. No evaluation, injectivity, or inverse reasoning. Unlike an
+// ordinary Block, this step records which functional contract was used.
+fn functional_step(op: &Opcode<F>, known: &mut Known, budget: &mut usize) -> Option<Vec<Witness>> {
+    let Opcode::BlackBoxFuncCall(b) = op else {
+        return None;
+    };
+    // Bind every argument group directly to the ACIR call. Restrict
+    // variable-width state to the supported four-element layout.
+    let (a, b, outputs): (&[FunctionInput<F>], &[FunctionInput<F>], &[Witness]) = match b {
+        BlackBoxFuncCall::Blake2s { inputs, outputs }
+        | BlackBoxFuncCall::Blake3 { inputs, outputs } => (inputs, &[], outputs.as_slice()),
+        BlackBoxFuncCall::Sha256Compression {
+            inputs,
+            hash_values,
+            outputs,
+        } => (
+            inputs.as_slice(),
+            hash_values.as_slice(),
+            outputs.as_slice(),
+        ),
+        BlackBoxFuncCall::Keccakf1600 { inputs, outputs } => {
+            (inputs.as_slice(), &[], outputs.as_slice())
+        }
+        BlackBoxFuncCall::Poseidon2Permutation { inputs, outputs }
+            if inputs.len() == 4 && outputs.len() == 4 =>
+        {
+            (inputs, &[], outputs)
+        }
+        _ => return None,
+    };
+    *budget = budget.checked_sub(1 + a.len() + b.len())?;
+    if !a.iter().chain(b).all(|arg| match arg {
+        FunctionInput::Constant(_) => true,
+        FunctionInput::Witness(w) => known.wires.contains(w),
+    }) {
+        return None;
+    }
+    let fresh: Vec<_> = outputs
+        .iter()
+        .copied()
+        .filter(|w| known.wires.insert(*w))
+        .collect();
+    (!fresh.is_empty()).then_some(fresh)
 }
 
 // Only forward implications. A literal zero mask and identical XOR operands
@@ -290,7 +348,7 @@ impl Context<'_> {
                 } else {
                     (y, x)
                 };
-                let &reason = self.nonzero.get(&d)?;
+                let &reason = self.pivots.nonzero.get(&d)?;
                 if k.is_zero()
                     || !known.wires.contains(&d)
                     || known.wires.contains(&q)
@@ -375,7 +433,7 @@ pub(crate) fn packing_consequences(
         ..Default::default()
     };
     let bounds = division::Bounds::new(c);
-    let pivots = pivot::Plan::new(index);
+    let pivots = pivot::Plan::new(index, BTreeMap::new());
     for (id, op) in c.opcodes.iter().enumerate() {
         if matches!(op, Opcode::AssertZero(e) if e.linear_combinations.len() >= 32)
             && let Some(wires) = pivots.canonical(c, &bounds, id, &known, fuel)
@@ -401,6 +459,7 @@ fn local_width(e: &acir::native_types::Expression<F>) -> bool {
 
 fn schedule(ctx: &Context<'_>, mut known: Known, index: &OpcodeIndex) -> Steps {
     let c = ctx.c;
+    let mut monic_attempted = false;
     let mut tower_attempted = false;
     let mut use_pivots = !ctx.defer_pivots;
     let mut use_packing = false;
@@ -409,6 +468,8 @@ fn schedule(ctx: &Context<'_>, mut known: Known, index: &OpcodeIndex) -> Steps {
     let mut pending: BTreeSet<_> = ctx.goals.difference(&known.wires).copied().collect();
     let mut work = Worklist::new(index, c.opcodes.len());
     let mut used = vec![false; c.opcodes.len()];
+    let mut deferred = BTreeSet::new();
+    let mut functional_budget = 2_000_000;
     let mut pairs = tree::Pairs::new();
     let mut tree_dirty = false;
     let mut tree_fuel = 2_000_000;
@@ -416,6 +477,7 @@ fn schedule(ctx: &Context<'_>, mut known: Known, index: &OpcodeIndex) -> Steps {
     let mut pivot_fuel = pivot::BUDGET;
     let mut gap_fuel = pivot::BUDGET;
     let mut partition_fuel = partition::BUDGET;
+    let mut local_fuel = partition::BUDGET;
     let mut prefix_fuel = pivot::PREFIX_BUDGET;
     let mut forward_fuel = sweep_budget(c);
     let mut steps = Vec::new();
@@ -437,6 +499,26 @@ fn schedule(ctx: &Context<'_>, mut known: Known, index: &OpcodeIndex) -> Steps {
             }
         }
         let Some(id) = work.pop() else {
+            // Prefer equalities independent of black boxes. Revisit a
+            // skipped operation only when the worklist sees a new fact.
+            while let Some(id) = deferred.pop_first() {
+                if let Some(wires) =
+                    functional_step(&c.opcodes[id], &mut known, &mut functional_budget)
+                {
+                    used[id] = true;
+                    steps.push(Step::Functional { functional: id });
+                    for w in wires {
+                        pending.remove(&w);
+                        work.notify(signal_for(w));
+                    }
+                }
+            }
+            if pending.is_empty() {
+                break;
+            }
+            if !work.is_empty() {
+                continue;
+            }
             // Deleting vertices alone cannot introduce a new cycle. Only
             // revisit the graph when a new binary residual has appeared.
             if tree_dirty {
@@ -537,6 +619,18 @@ fn schedule(ctx: &Context<'_>, mut known: Known, index: &OpcodeIndex) -> Steps {
                         }
                         continue;
                     }
+                    if local_fuel > 0
+                        && let Some((branch, wires)) =
+                            partition::branch::find(c, index, &ctx.bounds, &known, &mut local_fuel)
+                    {
+                        steps.push(Step::Branch { branch });
+                        for w in wires {
+                            known.wires.insert(w);
+                            pending.remove(&w);
+                            work.notify(signal_for(w));
+                        }
+                        continue;
+                    }
                 }
                 if !tower_attempted {
                     tower_attempted = true;
@@ -546,6 +640,20 @@ fn schedule(ctx: &Context<'_>, mut known: Known, index: &OpcodeIndex) -> Steps {
                         steps.push(Step::QuadraticTower {
                             quadratic_tower: rows,
                         });
+                        for w in facts.wires {
+                            known.wires.insert(w);
+                            pending.remove(&w);
+                            work.notify(signal_for(w));
+                        }
+                        continue;
+                    }
+                }
+                if !monic_attempted {
+                    monic_attempted = true;
+                    if let Ok(rows) = implicit::find(c, index, &known.wires)
+                        && let Ok(facts) = implicit::check(c, &known.wires, &rows)
+                    {
+                        steps.push(Step::MonicTower { monic_tower: rows });
                         for w in facts.wires {
                             known.wires.insert(w);
                             pending.remove(&w);
@@ -569,6 +677,12 @@ fn schedule(ctx: &Context<'_>, mut known: Known, index: &OpcodeIndex) -> Steps {
             }
             continue;
         };
+        if graph::omitted_box(&c.opcodes[id]) {
+            if !used[id] {
+                deferred.insert(id);
+            }
+            continue;
+        }
         // An indicator can determine z first. A subsequent pivot on the same
         // equation can then establish h if the zero branch is impossible.
         let special = if used[id] {
@@ -670,6 +784,7 @@ fn schedule(ctx: &Context<'_>, mut known: Known, index: &OpcodeIndex) -> Steps {
 /// concrete ordered coefficient matrix, never a result about any witness.
 fn replay(
     ctx: &Context<'_>,
+    index: &OpcodeIndex,
     mut known: Known,
     steps: &[Step],
     trace: Option<&Trace>,
@@ -686,10 +801,13 @@ fn replay(
     let mut pivot_fuel = pivot::BUDGET;
     let mut gap_fuel = pivot::BUDGET;
     let mut partition_fuel = partition::BUDGET;
+    let mut local_fuel = partition::BUDGET;
     let mut prefix_fuel = pivot::PREFIX_BUDGET;
     let mut forward_fuel = sweep_budget(c);
     let mut reused = 0;
+    let mut monic_used = false;
     let mut tower_used = false;
+    let mut functional_budget = 2_000_000;
     for (i, step) in steps.iter().enumerate() {
         let mut record = |w| {
             if ctx.goals.contains(&w) {
@@ -698,17 +816,46 @@ fn replay(
         };
         let block = match step {
             Step::Block(block) => block,
-            Step::QuadraticTower { quadratic_tower } => {
-                ensure!(!tower_used, "repeated quadratic tower");
-                tower_used = true;
-                let facts = super::tower::check(c, &known.wires, quadratic_tower)?;
+            Step::Functional { functional: id } => {
+                ensure!(used.insert(*id), "repeated functional opcode");
+                let wires = c
+                    .opcodes
+                    .get(*id)
+                    .and_then(|op| functional_step(op, &mut known, &mut functional_budget))
+                    .ok_or_else(|| eyre!("unproved functional opcode"))?;
+                for w in wires {
+                    record(w);
+                }
+                continue;
+            }
+            Step::MonicTower { .. } | Step::QuadraticTower { .. } => {
+                let (event, rows, facts) = match step {
+                    Step::MonicTower { monic_tower } => {
+                        ensure!(!monic_used, "repeated monic tower");
+                        monic_used = true;
+                        (
+                            "monic-tower",
+                            monic_tower.iter().map(implicit::Block::len).sum(),
+                            implicit::check(c, &known.wires, monic_tower)?,
+                        )
+                    }
+                    Step::QuadraticTower { quadratic_tower } => {
+                        ensure!(!tower_used, "repeated quadratic tower");
+                        tower_used = true;
+                        (
+                            "quadratic-tower",
+                            quadratic_tower.len(),
+                            super::tower::check(c, &known.wires, quadratic_tower)?,
+                        )
+                    }
+                    _ => unreachable!(),
+                };
                 if let Some(t) = trace {
                     t.log(
                         4,
-                        "quadratic-tower",
+                        event,
                         format_args!(
-                            "{} rows, {} formal roots, {} nodes => {} equal wires",
-                            quadratic_tower.len(),
+                            "{rows} rows, {} formal roots, {} nodes => {} equal wires",
                             facts.roots,
                             facts.nodes,
                             facts.wires.len()
@@ -730,6 +877,29 @@ fn replay(
             }
             Step::AffineTree { affine_tree } => {
                 for w in tree::check(c, &known, affine_tree, &mut used, trace)? {
+                    known.wires.insert(w);
+                    record(w);
+                }
+                continue;
+            }
+            Step::Branch { branch } => {
+                let wires = partition::branch::check(
+                    c,
+                    index,
+                    &ctx.bounds,
+                    &known,
+                    Witness(*branch),
+                    &mut local_fuel,
+                )
+                .ok_or_else(|| eyre!("unproved local branch"))?;
+                if let Some(t) = trace {
+                    t.log(
+                        4,
+                        "branch",
+                        format_args!("w{branch} = 0,1 => {} equal wires", wires.len()),
+                    );
+                }
+                for w in wires {
                     known.wires.insert(w);
                     record(w);
                 }

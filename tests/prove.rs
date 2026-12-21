@@ -24,9 +24,9 @@ fn math_trace_shows_the_checked_identity_only_at_level_four() {
         let log = String::from_utf8(new.stderr).unwrap();
         for line in [
             "[goal] p0/c0/w3 BN254 fixed=[w0]",
-            "[equation] E0: w1^2 - w2 + w0 = 0",
+            "[equation] E0: w1^2 + w1*w5 - w2 + w0 = 0",
             "[equation] E1: w2 - w0 - w1 = 0",
-            "[equation] E2: -w2^2 + 2*w0*w1 + w3 + w1 = 0",
+            "[equation] E2: -w2^2 + 2*w0*w1 - w1*w5 + w3 + w1 = 0",
             "[identity] w3 - (w0^2) = E0 + (w0 + w1 + w2 + 1)*E1 + E2",
             "[substitute] E0 = E1 = E2 = 0 => w3 = w0^2",
         ] {
@@ -149,13 +149,18 @@ fn replay(file: &str, proof: &Value, args: &[&str]) -> bool {
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
-    child
+    let sent = child
         .stdin
         .take()
         .unwrap()
-        .write_all(proof.to_string().as_bytes())
-        .unwrap();
-    child.wait().unwrap().success()
+        .write_all(proof.to_string().as_bytes());
+    let status = child.wait().unwrap();
+    // A rejected claim (e.g. no returns) can exit before reading stdin.
+    if let Err(e) = sent {
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe);
+        assert_eq!(status.code(), Some(1));
+    }
+    status.success()
 }
 
 #[test]
@@ -288,12 +293,16 @@ fn isolated_smt_only_accepts_unsat_and_does_not_skip_other_returns() {
         native_types::{Expression, Witness},
     };
     use base64::{Engine, engine::general_purpose::STANDARD};
-    // w1² = 0 forces w1 = 0 over a field. w2 is not constrained.
+    // w1*w3=0 and w1²+w3²=0 force both variables to zero over a
+    // field. Neither equation by itself fixes one wire. w2 is free.
     let mut square = Expression::default();
     square.push_multiplication_term(F::one(), Witness(1), Witness(1));
+    square.push_multiplication_term(F::one(), Witness(3), Witness(3));
+    let mut product = Expression::default();
+    product.push_multiplication_term(F::one(), Witness(1), Witness(3));
     let c = Circuit {
         return_values: PublicInputs([Witness(1), Witness(2)].into()),
-        opcodes: vec![Opcode::AssertZero(square)],
+        opcodes: vec![Opcode::AssertZero(square), Opcode::AssertZero(product)],
         ..Default::default()
     };
     let p = Program {

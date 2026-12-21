@@ -92,6 +92,18 @@ fn reference_requires_both_existence_and_output_uniqueness() {
 }
 
 #[test]
+fn invalid_spec_can_reject_before_reading_the_proof() {
+    with_input(json!({}), |invalid| {
+        let large = json!({"padding": "x".repeat(1024 * 1024)});
+        let early = reference(SMALL, invalid, None);
+        let supplied = reference(SMALL, invalid, Some(&large));
+        assert_eq!(supplied.stderr, early.stderr);
+        reject(early);
+        reject(supplied);
+    });
+}
+
+#[test]
 fn reference_binds_specification_and_all_return_witnesses() {
     let (p, _) = pair(SMALL, SPEC);
     for change in 0..9 {

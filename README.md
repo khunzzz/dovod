@@ -43,6 +43,11 @@ cargo build --release --locked
 При `w1² = w1` и `w2 = w0 + w1` получаем `w3 = w2² − 2·w0·w1 − w1 = w0²`.
 Значение `w1` при этом может меняться. Ещё один [пример на Noir](examples/certificates/sign_product/src/main.nr)
 разбирается в [описании локального доказательства](docs/POSITIVE_CERTIFICATES.md#квадратичные-уравнения-v10).
+Если уравнение распределено между строками ACIR, DOVOD может восстановить
+его подстановкой. [Пример с суммой кубов](examples/README.md#сумма-кубов-не-зависит-от-порядка-пары)
+показывает, как проверить результат при двух допустимых перестановках входов.
+В [примере с двумя уравнениями](examples/README.md#два-уравнения-с-общим-корнем)
+можно доказать однозначность и выхода, и всех четырёх промежуточных значений.
 
 `prove` переиспользует общие локальные шаги между выходами и переносит доказательства
 через `Call` (например, `#[fold]`). `dovod prove target/имя.json --shared` выдаёт компактный
@@ -293,6 +298,7 @@ f=examples/certificates/cubic.json
 | Продолжить исследование | [Опровергнутые гипотезы и открытые вопросы](research_lab/README.md) · [Эксперименты RND](research_lab/RND.md) · [Теория и поправки](research_lab/THEORY.md) |
 | Узнать, что дошло до CLI | [Команды и ограничения](docs/RESEARCH_PORT.md) · [Реестр «результат → код → тест»](docs/research/ports.tsv) |
 | Воспроизвести измерения | [Арифметика поля](experiments/field_arithmetic/README.md) · [Квадратичные доказательства](experiments/positive_quadratic/README.md) |
+| Независимо перепроверить равенства ACIR | [Совместная проверка Rust и Python](experiments/independent/README.md) |
 | Проверить реальные проекты Noir | [Результаты](docs/research/REAL_PROJECTS.md) · [Источники и массовый запуск](experiments/real_projects/README.md) |
 | Подключить агента к работе | [Общие правила](AGENTS.md) · [Claude Code](CLAUDE.md) |
 

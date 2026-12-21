@@ -66,6 +66,57 @@ fn rebind(p: &Value, f: &str) -> Value {
 }
 
 #[test]
+fn pivot_uses_nonzero_product_even_with_many_indicator_consumers() {
+    // (x-t)*h+z=1, (x-t)*z=0, z*v_i=0, x*u=c. At x=t the
+    // output h is free. Only t=0 and c != 0 exclude that case.
+    let make = |t, c, uses| {
+        let factor = |w| {
+            let mut r = Expression::default();
+            r.push_multiplication_term(F::one(), W(0), W(w));
+            if t != 0 {
+                r.push_addition_term(-field(t), W(w));
+            }
+            r
+        };
+        let product = |a, b, k| {
+            let mut r = Expression {
+                q_c: -field(k),
+                ..Default::default()
+            };
+            r.push_multiplication_term(F::one(), W(a), W(b));
+            Opcode::AssertZero(r)
+        };
+        let mut h = factor(1);
+        h.push_addition_term(F::one(), W(2));
+        h.q_c = -F::one();
+        let mut ops = vec![Opcode::AssertZero(h), Opcode::AssertZero(factor(2))];
+        ops.extend((0..uses).map(|i| product(2, 4 + i, 0)));
+        ops.push(product(0, 3, c));
+        artifact(vec![circuit(ops, &[1])])
+    };
+    for count in [0, 300] {
+        with_input(make(0, 1, count), |f| {
+            let proof = success(coverage(f, &[], None));
+            assert_eq!(proof["covered"], json!([1, 2, 3]));
+            assert!(
+                proof["steps"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&json!({"pivot":0}))
+            );
+            success(coverage(f, &[], Some(&proof)));
+            for (shift, rhs) in [(0, 0), (1, 1)] {
+                with_input(make(shift, rhs, count), |bad| {
+                    let actual = success(coverage(bad, &[], None));
+                    assert!(!actual["covered"].as_array().unwrap().contains(&json!(1)));
+                    reject(coverage(bad, &[], Some(&rebind(&proof, bad))));
+                });
+            }
+        });
+    }
+}
+
+#[test]
 fn pivot_checks_all_modular_lifts_and_binds_the_step_version() {
     // g=(p-1)/2. A zero at x+y=23 requires looking past eleven multiples
     // of p. With two 5-bit inputs the first unreachable sum is 63.
@@ -179,7 +230,13 @@ fn pivot_strong_omission_keeps_every_output_in_the_goal() {
             let mut short = rebind(&p, other);
             short["steps"].as_array_mut().unwrap().pop();
             reject(strong(other, &[], Some(&short)));
-            reject(strong(other, &[], None));
+            // A new proof must explicitly use the functional contract.
+            let upgraded = checked(other, &[]);
+            assert_eq!(upgraded["statement"]["schema"], "dovod-strong-bn254-v9");
+            assert_eq!(
+                upgraded["steps"].as_array().unwrap().last(),
+                Some(&json!({"functional":0}))
+            );
         });
     });
 }
@@ -423,6 +480,57 @@ fn split_digits() -> Circuit<F> {
         ],
         &[1],
     )
+}
+
+#[test]
+fn digits_survive_a_full_basis_without_dropping_free_columns() {
+    // More unrelated pivots than the budget allows. None constrain w1..w4.
+    let prefix: Vec<_> = (0..8193)
+        .map(|i| {
+            let mut row = Expression::default();
+            for w in 10 + 3 * i..13 + 3 * i {
+                row.push_addition_term(F::one(), W(w));
+            }
+            Opcode::AssertZero(row)
+        })
+        .collect();
+    let mut pack = Expression::default();
+    for (w, k) in [(0, -1), (1, 1), (2, 2), (3, 4)] {
+        pack.push_addition_term(field(k), W(w));
+    }
+    let mut ops = vec![
+        range(1, 1),
+        range(2, 1),
+        range(3, 1),
+        Opcode::AssertZero(pack),
+    ];
+    let mut last = Value::Null;
+    for (ops, expected) in [
+        ([ops.clone(), prefix.clone()].concat(), 3),
+        ([prefix.clone(), ops.clone()].concat(), prefix.len() + 3),
+    ] {
+        with_input(artifact(vec![circuit(ops, &[1])]), |f| {
+            let p = success(coverage(f, &[], None));
+            assert_eq!(p["covered"], json!([1, 2, 3]));
+            assert_eq!(p["steps"], json!([{"digits":[[expected, "1"]]}]));
+            success(coverage(f, &[], Some(&p)));
+            let r = success(scan(f, &["--targets", "returns", "--no-refine"]));
+            assert_eq!(r["summary"]["verified"], 1);
+            last = p;
+        });
+    }
+    // w4 can absorb any change in w1. A full table must never cause a
+    // missing pivot column to vanish from the proof obligation.
+    let Opcode::AssertZero(e) = &mut ops[3] else {
+        unreachable!()
+    };
+    e.push_addition_term(F::one(), W(4));
+    with_input(artifact(vec![circuit([prefix, ops].concat(), &[1])]), |f| {
+        reject(coverage(f, &[], None));
+        reject(coverage(f, &[], Some(&rebind(&last, f))));
+        let r = success(scan(f, &["--targets", "returns", "--no-refine"]));
+        assert_eq!(r["summary"]["unknown"], 1);
+    });
 }
 
 #[test]

@@ -20,6 +20,7 @@ const PER_BRANCH: usize = 256;
 
 pub(super) struct Plan<'a> {
     index: &'a OpcodeIndex,
+    pub(super) nonzero: BTreeMap<Witness, usize>,
     constants: OnceCell<Values>,
 }
 
@@ -193,9 +194,10 @@ fn split(e: &Expression<F>, known: &Known) -> Option<(Witness, Expression<F>, Ex
 }
 
 impl<'a> Plan<'a> {
-    pub(super) fn new(index: &'a OpcodeIndex) -> Self {
+    pub(super) fn new(index: &'a OpcodeIndex, nonzero: BTreeMap<Witness, usize>) -> Self {
         Self {
             index,
+            nonzero,
             constants: OnceCell::new(),
         }
     }
@@ -236,6 +238,17 @@ impl<'a> Plan<'a> {
             return None;
         };
         let (h, a, b) = split(e, known)?;
+        // split established that A and B agree in both copies. For A=k*x,
+        // a separate nonzero constant product containing x refutes A=0
+        // directly, even if propagating B=0 would exhaust the branch budget.
+        if a.q_c.is_zero()
+            && let &[(k, x)] = a.linear_combinations.as_slice()
+            && !k.is_zero()
+            && self.nonzero.contains_key(&x)
+        {
+            *fuel -= 1;
+            return Some(h);
+        }
         let base = self.constants(c);
         let mut local = Values::new();
         let mut wake = Vec::new();

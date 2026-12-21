@@ -49,7 +49,7 @@ pub(crate) fn solve_target(
         ));
     }
     if model.is_fixed_known_signal(target_signal) {
-        // The target is not an input, but linear propagation proved it is
+        // The target is not an input, but static propagation proved it is
         // uniquely determined by fixed/public inputs. Treat it as verified
         // before constructing a large SMT query.
         return Ok(TargetReport::from_solver(
@@ -60,7 +60,7 @@ pub(crate) fn solve_target(
                 query_orig_constraint_count: Some(0),
                 query_alt_constraint_count: Some(0),
                 reason: Some(
-                    "target is determined by fixed inputs through linear constraints".to_owned(),
+                    "static propagation establishes uniqueness for fixed inputs".to_owned(),
                 ),
                 counterexample: None,
                 certificate: None,

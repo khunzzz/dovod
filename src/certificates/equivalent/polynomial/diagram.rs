@@ -56,7 +56,46 @@ struct Diagram {
     // Installed once, before the first use of a new quadratic root.
     // Both coefficients refer exclusively to older variables.
     squares: BTreeMap<u32, (Edge, Edge)>,
+    // Higher monic pivots v^d = sum_i coeff[i] v^i, in ascending order.
+    powers: BTreeMap<u32, Vec<Edge>>,
     fuel: usize,
+}
+
+impl Diagram {
+    // All recursive products have already been reduced. The only possible
+    // overflow in L + v H is the coefficient of v^d at the end of H.
+    fn shifted(
+        &mut self,
+        v: u32,
+        low: Edge,
+        high: Edge,
+        widths: &[Option<u32>],
+        depth: usize,
+    ) -> Result<Edge> {
+        let value = self.branch(v, low, high)?;
+        let Some(d) = self.powers.get(&v).map(Vec::len) else {
+            return Ok(value);
+        };
+        let mut carry = value;
+        let mut coeff = Vec::new();
+        for _ in 0..d {
+            self.charge(1)?;
+            if self.top(carry.id) != Some(v) {
+                return Ok(value);
+            }
+            let (low, high) = self.split(carry, v);
+            coeff.push(low);
+            carry = high;
+        }
+        ensure!(self.top(carry.id) < Some(v), "unreduced monic product");
+        let mut r = Edge::zero();
+        for (i, a) in coeff.into_iter().enumerate().rev() {
+            let b = self.times(carry, self.powers[&v][i], widths, depth + 1)?;
+            let sum = self.plus(a, b, depth + 1)?;
+            r = self.branch(v, sum, r)?;
+        }
+        Ok(r)
+    }
 }
 
 impl Diagram {
@@ -184,10 +223,10 @@ impl Diagram {
         } else if widths[v as usize] == Some(1) {
             z
         } else {
-            self.branch(v, Edge::zero(), z)?
+            self.shifted(v, Edge::zero(), z, widths, depth)?
         };
         let high = self.plus(cross, square, depth + 1)?;
-        let r = self.branch(v, low, high)?;
+        let r = self.shifted(v, low, high, widths, depth)?;
         ensure!(self.products.len() < LIMIT, "diagram product limit");
         self.products.insert(key, r);
         Ok(r.scale(k))

@@ -93,3 +93,49 @@ fn diagram_never_drops_the_quotient_when_the_remainder_vanishes() {
     assert!(!ring.identical(&p, &Poly::new()).unwrap());
     assert_eq!(ring.diagram_checks, 1);
 }
+
+#[test]
+fn monic_products_agree_with_dense_long_division() {
+    // All products of basis elements for small degrees, and the long
+    // reductions at the degree limit. The oracle uses no diagram arithmetic.
+    for d in (3..=12).chain([32, 64]) {
+        let mut g = Diagram {
+            fuel: 2_000_000,
+            ..Default::default()
+        };
+        let coeff: Vec<_> = (0..d)
+            .map(|i| F::from(((i * i + 3 * i + 7) % 13) as u32) - F::from(4u32))
+            .collect();
+        g.powers
+            .insert(0, coeff.iter().copied().map(Edge::constant).collect());
+        let mut basis = vec![Edge::unit(0)];
+        for i in 1..d {
+            basis.push(g.branch(0, Edge::zero(), basis[i - 1]).unwrap());
+        }
+        let cases: Vec<_> = if d <= 12 {
+            (0..d).collect()
+        } else {
+            vec![0, 1, 2, d / 2, d - 2, d - 1]
+        };
+        for &i in &cases {
+            for &j in &cases {
+                let mut expected = vec![F::zero(); 2 * d];
+                expected[i + j] = F::one();
+                for k in (d..2 * d).rev() {
+                    let lead = expected[k];
+                    for (n, &x) in coeff.iter().enumerate() {
+                        expected[k - d + n] += lead * x;
+                    }
+                }
+                let mut got = g.times(basis[i], basis[j], &[None], 0).unwrap();
+                for &e in &expected[..d] {
+                    let (lo, hi) = g.split(got, 0);
+                    assert_eq!(lo.id, 0);
+                    assert_eq!(lo.k, e, "d={d}, i={i}, j={j}");
+                    got = hi;
+                }
+                assert!(got.k.is_zero());
+            }
+        }
+    }
+}

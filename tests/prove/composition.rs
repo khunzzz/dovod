@@ -256,8 +256,9 @@ fn nonzero_evidence_and_program_ids_are_not_interchangeable() {
         ));
     });
 }
-// Replace E0 by E0 - E1. Same solutions as A_1, but now no row
-// introduces a single new wire. This exercises the polynomial fallback.
+// Replace E0 by E0 - E1, then add w1*w5 to E0 and subtract it
+// from E2. The output identity survives. Every w1 is now admissible
+// (choose w5=1-w1), so no monic pivot can eliminate that coordinate.
 pub(super) fn coupled_quadratic() -> Program<F> {
     let a: Value = serde_json::from_str(include_str!(
         "../../experiments/positive_quadratic/results/inputs/A_1.json"
@@ -271,6 +272,11 @@ pub(super) fn coupled_quadratic() -> Program<F> {
         unreachable!()
     };
     e.linear_combinations = vec![(-F::one(), W(2)), (F::one(), W(0))];
+    e.push_multiplication_term(F::one(), W(1), W(5));
+    let Opcode::AssertZero(e) = &mut p.functions[0].opcodes[2] else {
+        unreachable!()
+    };
+    e.push_multiplication_term(-F::one(), W(1), W(5));
     p
 }
 
