@@ -132,6 +132,9 @@ f=examples/certificates/cast_u8.json
 В результате `covered` содержит пять номеров, а `remaining` содержит `5`.
 Чтобы приложить такие доказательства к отчёту, используйте
 `scan --no-solve --format json --coverage-proofs`.
+Если полный отчёт превышает 16 МиБ, добавьте
+[`--proof-summary`](docs/POSITIVE_CERTIFICATES.md#компактный-отчёт-с-доказательствами).
+Команда сохранит сводку и сертификаты без отдельных записей по каждой цели.
 
 Для [`1 / (x + 1)` при `x: u8`](examples/certificates/offset_inverse/src/main.nr)
 команда `prove` подтверждает выход без SMT. [Шаг `pivot`](docs/POSITIVE_CERTIFICATES.md#исключение-нулевого-коэффициента-v7)

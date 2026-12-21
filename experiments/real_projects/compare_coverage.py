@@ -8,13 +8,13 @@ from pathlib import Path
 import subprocess
 
 
-def run(binary, artifact, proof=None, *, large=False):
+def run(binary, artifact, proof=None, *, large=False, stderr=None):
     cmd = [binary, "proof", "coverage", artifact]
     if large:
         cmd.append("--large")
     if proof is not None:
         cmd.extend(["--verify", "-"])
-    return subprocess.check_output(cmd, input=proof, timeout=60)
+    return subprocess.check_output(cmd, input=proof, timeout=60, stderr=stderr)
 
 
 def checked(raw, receipt, digest):

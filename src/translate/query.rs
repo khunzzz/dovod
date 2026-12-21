@@ -77,6 +77,10 @@ pub(crate) struct SlicedQuery {
 impl AcirModel {
     /// Materialize the common query without copying circuit-wide signal sets.
     pub(crate) fn query(&self, target: Witness, slice: SlicedQuery) -> Query<'_> {
+        assert_eq!(
+            self.report_memory_constraints, 0,
+            "report-only memory has no solver query"
+        );
         Query {
             n_wires: self.n_wires,
             inputs: &self.input_indices,

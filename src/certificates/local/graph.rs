@@ -203,7 +203,8 @@ impl Graph {
         let op_limit = if self.large { 600_000 } else { 300_000 };
         ensure!(c.opcodes.len() <= op_limit, "too many local opcodes");
         let mut mixed = false;
-        let mut monic_only = false;
+        let mut wide_terms = 0usize;
+        let mut widest = 0;
         let mut calls = false;
         let mut bitwise = false;
         let mut has_memory = false;
@@ -219,7 +220,13 @@ impl Graph {
                 nonzero.insert(b, site);
             }
             match op {
-                Opcode::AssertZero(e) => monic_only |= !local_width(e),
+                Opcode::AssertZero(e) => {
+                    if !local_width(e) {
+                        let width = e.mul_terms.len() + e.linear_combinations.len();
+                        widest = widest.max(width);
+                        wide_terms += width;
+                    }
+                }
                 Opcode::BlackBoxFuncCall(BlackBoxFuncCall::RANGE { .. })
                 | Opcode::BrilligCall { .. } => mixed = true,
                 Opcode::MemoryInit { .. } | Opcode::MemoryOp { .. } => has_memory = true,
@@ -231,10 +238,21 @@ impl Graph {
                 _ => bail!("unsupported local opcode"),
             }
         }
+        // Preserve the existing tower path, including replay of old certificates.
+        // In the enlarged function profile admit a bounded number of extra
+        // products. All rules still see the entire original row, in both passes.
+        let monic_only = wide_terms > 0 && implicit::wide_arithmetic(c);
         if monic_only {
-            ensure!(implicit::wide_arithmetic(c), "local row too wide");
             // No range or guard rules run in this mode.
             mixed = false;
+        } else if wide_terms > 0 {
+            ensure!(
+                self.large
+                    && !matches!(scope, Scope::Returns(_))
+                    && widest <= 128
+                    && wide_terms <= 8192,
+                "local row too wide (maximum {widest} terms, {wide_terms} total in wide rows)"
+            );
         }
         let (fixed, goals) = match scope {
             Scope::Returns(fixed) => (fixed, &c.return_values.0),

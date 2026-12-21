@@ -414,6 +414,7 @@ impl FunctionProofs {
         #[derive(Deserialize)]
         struct Envelope {
             schema_version: u32,
+            proof_schema_version: Option<u32>,
             fixed_mode: String,
             target_mode: String,
             strong_proofs: Option<FunctionProofs>,
@@ -426,7 +427,8 @@ impl FunctionProofs {
             (STRONG_SCHEMA_VERSION, report.strong_proofs)
         };
         ensure!(
-            report.schema_version == schema
+            crate::report::proof_schema(report.schema_version, report.proof_schema_version)
+                == Some(schema)
                 && report.fixed_mode == "all-params"
                 && report.target_mode == "all",
             "expected scan schema {schema} with full inputs and targets"

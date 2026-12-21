@@ -48,7 +48,14 @@ fn research_examples_execute_through_cli() {
     ] {
         for name in files.split_whitespace() {
             let path = format!("examples/certificates/{mode}/{name}.json");
-            let out = report(lab(&[mode, &path], &Value::Null));
+            // File mode never reads stdin. The child may already have exited
+            // by the time the parent tries to write a dummy JSON value.
+            let out = report(
+                Command::new(env!("CARGO_BIN_EXE_dovod"))
+                    .args(["proof-lab", mode, &path])
+                    .output()
+                    .unwrap(),
+            );
             assert!(out.is_object());
             match name {
                 "es03" => assert_eq!(out["dimensions"], json!({"core":38,"long":40,"peak":41})),

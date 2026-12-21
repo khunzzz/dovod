@@ -144,6 +144,7 @@ pub(super) fn extract(raw: &[u8], claim: &Claim) -> Result<LocalProof> {
     #[derive(Deserialize)]
     struct Envelope {
         schema_version: u32,
+        proof_schema_version: Option<u32>,
         local_proofs: ScanProofs,
         strong_proofs: Option<serde::de::IgnoredAny>,
         coverage_proofs: Option<serde::de::IgnoredAny>,
@@ -151,18 +152,24 @@ pub(super) fn extract(raw: &[u8], claim: &Claim) -> Result<LocalProof> {
         target_mode: Option<String>,
     }
     let report: Envelope = serde_json::from_slice(raw)?;
+    let version = crate::report::proof_schema(report.schema_version, report.proof_schema_version);
     ensure!(
-        report.schema_version == LOCAL_SCHEMA_VERSION
-            || (((report.schema_version == STRONG_SCHEMA_VERSION
-                && report.strong_proofs.is_some())
-                || (report.schema_version == COVERAGE_SCHEMA_VERSION
-                    && report.coverage_proofs.is_some()))
+        version == Some(LOCAL_SCHEMA_VERSION)
+            || (((version == Some(STRONG_SCHEMA_VERSION) && report.strong_proofs.is_some())
+                || (version == Some(COVERAGE_SCHEMA_VERSION) && report.coverage_proofs.is_some()))
                 && report.fixed_mode.as_deref() == Some("all-params")
                 && report.target_mode.as_deref() == Some("all")
                 && report.local_proofs.fixed == "all-params"),
         "expected local scan schema {LOCAL_SCHEMA_VERSION} or combined schema {STRONG_SCHEMA_VERSION} or {COVERAGE_SCHEMA_VERSION}"
     );
     let proofs = report.local_proofs;
+    if report.proof_schema_version.is_some() {
+        ensure!(
+            report.fixed_mode.as_deref() == Some(proofs.fixed.as_str())
+                && matches!(report.target_mode.as_deref(), Some("returns" | "all")),
+            "compact local statement mismatch"
+        );
+    }
     ensure!(
         proofs.fixed == claim.fixed.as_str(),
         "local statement mismatch"

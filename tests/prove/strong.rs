@@ -790,3 +790,127 @@ mod functional;
 
 #[path = "branch.rs"]
 mod branch;
+
+#[test]
+fn proof_summary_preserves_counts_and_exact_certificates() {
+    with_input(artifact(vec![circuit(vec![add(0, 1)], &[1])]), |f| {
+        let local = ["--local", "--from-scan", "--witness", "1"];
+        for (flag, version) in [
+            ("--local-proofs", 10),
+            ("--strong-proofs", 11),
+            ("--coverage-proofs", 12),
+        ] {
+            let mut args = vec![flag];
+            if version != 10 {
+                args.push("--local-proofs");
+            }
+            let full = success(scan(f, &args));
+            args.push("--proof-summary");
+            let mut brief = success(scan(f, &args));
+            assert_eq!(brief["schema_version"], 13);
+            assert_eq!(brief["proof_schema_version"], version);
+            assert!(brief.get("summary_only").is_none());
+            for field in [
+                "summary",
+                "fixed_mode",
+                "target_mode",
+                "local_proofs",
+                "strong_proofs",
+                "coverage_proofs",
+            ] {
+                assert_eq!(brief.get(field), full.get(field), "{field}");
+            }
+            let root = &brief["programs"][0]["circuits"][0];
+            assert_eq!(
+                root["variables"],
+                full["programs"][0]["circuits"][0]["variables"]
+            );
+            assert!(root.get("targets").is_none());
+            brief["summary"] = json!({"verified":0});
+            brief["programs"] = json!([]);
+            assert!(replay(f, &brief, &local));
+            if version == 11 {
+                success(strong(f, &["--from-scan"], Some(&brief)));
+                reject(coverage(f, &["--from-scan"], Some(&brief)));
+            }
+            if version == 12 {
+                success(coverage(f, &["--from-scan"], Some(&brief)));
+                reject(strong(f, &["--from-scan"], Some(&brief)));
+            }
+            brief["fixed_mode"] = json!("public");
+            assert!(!replay(f, &brief, &local));
+        }
+        reject(scan(f, &["--proof-summary"]));
+    });
+}
+
+#[test]
+fn proof_summary_cannot_promote_a_partial_proof() {
+    with_input(artifact(vec![affine_test(3, false)]), |f| {
+        let report = success(scan(f, &["--coverage-proofs", "--proof-summary"]));
+        let check = |doc: &Value, w: &str| coverage(f, &["--from-scan", "--witness", w], Some(doc));
+        success(check(&report, "4"));
+        reject(check(&report, "3"));
+        for (path, value) in [
+            ("/proof_schema_version", json!(11)),
+            ("/proof_schema_version", Value::Null),
+            ("/schema_version", json!(9)),
+            ("/schema_version", json!(12)),
+            ("/target_mode", json!("returns")),
+            ("/fixed_mode", json!("public")),
+            ("/coverage_proofs/0/covered", json!([2, 3, 4])),
+            (
+                "/coverage_proofs/0/statement/artifact_sha256",
+                json!("wrong"),
+            ),
+        ] {
+            let mut forged = report.clone();
+            *forged.pointer_mut(path).unwrap() = value;
+            forged["summary"]["verified"] = json!(3);
+            reject(check(&forged, "4"));
+        }
+    });
+}
+
+#[test]
+fn large_mixed_rows_are_replayed_in_full() {
+    // y = x_0 * (x_1 + ... + x_n). The very last product must not
+    // disappear even when it is the only one with a free factor.
+    let make = |n: u32, free: bool, copies: usize| {
+        let mut e = Expression::default();
+        for i in 1..=n {
+            e.push_multiplication_term(F::one(), W(0), W(i));
+        }
+        e.push_addition_term(-F::one(), W(n + 1));
+        let mut ops = vec![range(0, 8), add(0, n + 2)];
+        ops.extend(vec![Opcode::AssertZero(e); copies]);
+        let mut c = circuit(ops, &[n + 1]);
+        c.private_parameters = (0..=n - u32::from(free)).map(W).collect();
+        artifact(vec![c])
+    };
+    for n in [64, 127] {
+        with_input(make(n, false, 1), |f| {
+            reject(coverage(f, &[], None));
+            let p = success(coverage(f, &["--large"], None));
+            reject(coverage(f, &[], Some(&p)));
+            let r = success(coverage(f, &["--large"], Some(&p)));
+            assert_eq!(r["complete"], true);
+            let s = success(strong(f, &["--large"], None));
+            success(strong(f, &["--large"], Some(&s)));
+        });
+        with_input(make(n, true, 1), |f| {
+            let p = success(coverage(f, &["--large"], None));
+            let r = success(coverage(f, &["--large"], Some(&p)));
+            assert_eq!(r["remaining"], json!([n, n + 1]));
+            reject(strong(f, &["--large"], None));
+        });
+    }
+    for (n, copies) in [(128, 1), (127, 65)] {
+        with_input(make(n, false, copies), |f| {
+            reject(coverage(f, &["--large"], None))
+        });
+    }
+    with_input(make(127, false, 64), |f| {
+        success(coverage(f, &["--large"], None));
+    });
+}

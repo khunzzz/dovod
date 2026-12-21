@@ -327,3 +327,40 @@ fn linear_differences_cancel_only_products_of_determined_wires() {
         }
     }
 }
+
+#[test]
+fn affine_inverse_needs_every_term_and_a_nonzero_residual() {
+    // h * (x - y + 2) = 1. Neither the sum nor its factors are constants.
+    let one = FieldElement::one();
+    let mut e = Expression {
+        q_c: -one,
+        ..Default::default()
+    };
+    e.push_multiplication_term(one, Witness(0), Witness(2));
+    e.push_multiplication_term(-one, Witness(2), Witness(1));
+    e.push_addition_term(one + one, Witness(2));
+    let check = |expr: Expression<FieldElement>, known: &[u32]| {
+        let c = Circuit {
+            public_parameters: PublicInputs(known.iter().copied().map(Witness).collect()),
+            opcodes: vec![Opcode::AssertZero(expr)],
+            ..Default::default()
+        };
+        infer_uniqueness(&c, &inputs(&c))
+            .determined
+            .contains(&signal_for(Witness(2)))
+    };
+    assert!(check(e.clone(), &[0, 1]));
+    assert!(!check(e.clone(), &[0]));
+    let mut zero = e.clone();
+    zero.q_c = FieldElement::zero();
+    assert!(!check(zero, &[0, 1]));
+    let mut square = e.clone();
+    square.push_multiplication_term(one, Witness(2), Witness(2));
+    assert!(!check(square, &[0, 1]));
+    // Set x=0, y=2 and the extra term to 1. Every h now satisfies the row.
+    let mut linear = e.clone();
+    linear.push_addition_term(one, Witness(3));
+    assert!(!check(linear, &[0, 1, 3]));
+    e.push_multiplication_term(one, Witness(3), Witness(4));
+    assert!(!check(e, &[0, 1, 3, 4]));
+}

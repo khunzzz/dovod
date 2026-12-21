@@ -14,6 +14,56 @@ use num_traits::{One, Zero};
 use super::TranslatedGroup;
 use super::ir::{boolean_wire_constraint, neg_mod_coeff, signal_for, var_name};
 
+/// Report-only connectivity. Never used to build a solver query.
+/// With fixed inputs removed, one access connects all non-fixed cells.
+/// Future accesses need only one representative of that component.
+#[derive(Default)]
+pub(super) struct ReportMemory {
+    linked: HashMap<BlockId, Option<usize>>,
+    pub(super) constraints_per_copy: usize,
+}
+
+impl ReportMemory {
+    pub(super) fn reset(&mut self, id: BlockId) {
+        self.linked.remove(&id);
+    }
+
+    pub(super) fn access(
+        &mut self,
+        id: BlockId,
+        op: &MemOp,
+        cells: &[usize],
+        next: &mut usize,
+        inputs: &BTreeSet<usize>,
+    ) -> Vec<usize> {
+        let mut edge = vec![signal_for(op.index), signal_for(op.value)];
+        match self.linked.get(&id) {
+            Some(previous) => edge.extend(previous),
+            None => {
+                edge.extend_from_slice(cells);
+                // If all cells are fixed, independent reads share no bridge.
+                self.linked
+                    .insert(id, cells.iter().copied().find(|w| !inputs.contains(w)));
+            }
+        }
+        let n = cells.len();
+        // n Boolean selectors, a one-hot sum and the index equation.
+        *next += n;
+        self.constraints_per_copy += n + 2;
+        match op.operation {
+            MemOpKind::Read => self.constraints_per_copy += 1,
+            MemOpKind::Write => {
+                // All updated cells are fresh and incident to this write.
+                self.linked.insert(id, Some(*next));
+                edge.push(*next);
+                *next += n;
+                self.constraints_per_copy += n;
+            }
+        }
+        edge
+    }
+}
+
 pub(super) fn memory_constraint_group(
     block_id: BlockId,
     op: &MemOp,

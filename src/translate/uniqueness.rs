@@ -605,12 +605,9 @@ impl Uniqueness {
     ///
     /// Collect the equation as `A * u + B = 0`, where `u` is the only wire not
     /// yet determined. `u` is then determined provided `A != 0`, because over a
-    /// prime field a non-zero coefficient is invertible. `A` is accepted as
-    /// non-zero only when it is a non-zero constant, or a constant multiple of
-    /// a single wire already proven non-zero — the two cases that cover every
-    /// hint Noir emits. When `A` cannot be shown non-zero nothing is claimed:
-    /// `A = 0` would leave `u` free, which is exactly the bug we are looking
-    /// for and must not be assumed away.
+    /// prime field a non-zero coefficient is invertible. A nonzero constant
+    /// residual B excludes A = 0 on every solution, even for an affine A.
+    /// Otherwise we need an independent nonzero fact about A.
     fn solve_single_unknown(&mut self, expression: &Expression<FieldElement>) -> bool {
         let mut unknown: Option<usize> = None;
         // Coefficient of the unknown, as a list of (constant, optional wire)
@@ -675,7 +672,13 @@ impl Uniqueness {
         let Some(unknown) = unknown else {
             return false;
         };
-        if !self.coefficient_is_nonzero(&coefficient_terms) {
+        // Exactly one coefficient entry per nonconstant term is required:
+        // a skipped shared term (even a known product) could cancel q_c.
+        // Skipping a zero coefficient only makes this test conservative.
+        let constant_residual = !expression.q_c.is_zero()
+            && coefficient_terms.len()
+                == expression.mul_terms.len() + expression.linear_combinations.len();
+        if !constant_residual && !self.coefficient_is_nonzero(&coefficient_terms) {
             return false;
         }
         self.determine(unknown)

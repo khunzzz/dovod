@@ -964,3 +964,111 @@ fn omission_scope_matches_connectivity_cut_at_fixed_inputs() {
         }
     }
 }
+
+#[test]
+fn report_memory_matches_full_components_counts_and_errors() {
+    let block_id = BlockId::new(0);
+    let init = |init| Opcode::MemoryInit {
+        block_id,
+        init,
+        block_type: BlockType::Memory,
+    };
+    let access = |i, write| Opcode::MemoryOp {
+        block_id,
+        op: if write {
+            MemOp::write_to_mem_index(Witness(0), Witness(i))
+        } else {
+            MemOp::read_at_mem_index(Witness(0), Witness(i))
+        },
+    };
+    for fixed_mode in [FixedMode::Public, FixedMode::AllParams] {
+        for mask in 0..8 {
+            let circuit = Circuit {
+                public_parameters: PublicInputs([Witness(0)].into()),
+                private_parameters: [Witness(1)].into(),
+                opcodes: vec![
+                    init(vec![]),
+                    access(10, false),
+                    access(11, true),
+                    init(vec![Witness(0), Witness(1), Witness(1)]),
+                    unsupported_call_opcode(Witness(2)),
+                    access(2, mask & 1 != 0),
+                    access(3, mask & 2 != 0),
+                    access(4, mask & 4 != 0),
+                    Opcode::BlackBoxFuncCall(BlackBoxFuncCall::RANGE {
+                        input: FunctionInput::Witness(Witness(3)),
+                        num_bits: 64,
+                    }),
+                    init(vec![Witness(5)]),
+                    access(6, false),
+                    access(7, true),
+                    access(8, false),
+                ],
+                ..Circuit::<FieldElement>::default()
+            };
+            let options = ModelOptions {
+                fixed_mode,
+                ..Default::default()
+            };
+            let full = build_model(&circuit, options);
+            let short = super::build_scan_model(&circuit, options, &Default::default(), true);
+            assert_eq!(full.n_wires, short.n_wires);
+            assert_eq!(
+                full.orig_constraints.len(),
+                short.orig_constraints.len() + short.report_memory_constraints
+            );
+            assert_eq!(
+                full.alt_constraints.len(),
+                short.alt_constraints.len() + short.report_memory_constraints
+            );
+            assert_eq!(full.fixed_known_signals, short.fixed_known_signals);
+            assert_eq!(full.constant_signals, short.constant_signals);
+            assert_eq!(full.unsupported_reasons, short.unsupported_reasons);
+            assert_eq!(full.abstracted_reasons, short.abstracted_reasons);
+            let signals = (0..12).map(|w| signal_for(Witness(w))).collect::<Vec<_>>();
+            assert_eq!(
+                full.abstraction_groups(&signals),
+                short.abstraction_groups(&signals)
+            );
+            for i in 0..12 {
+                let issues = |m: &super::AcirModel| {
+                    m.unsupported_for_target(Witness(i))
+                        .iter()
+                        .map(|u| u.index)
+                        .collect::<Vec<_>>()
+                };
+                assert_eq!(issues(&full), issues(&short), "{fixed_mode:?} {mask} w{i}");
+            }
+            // Shared initial cells cannot link two independent reads.
+            if mask == 0 {
+                assert_eq!(
+                    short.unsupported_for_target(Witness(3)).is_empty(),
+                    matches!(fixed_mode, FixedMode::AllParams)
+                );
+            }
+            assert!(short.unsupported_for_target(Witness(8)).is_empty());
+        }
+    }
+}
+
+#[test]
+#[should_panic(expected = "report-only memory has no solver query")]
+fn report_memory_cannot_be_submitted_to_a_solver() {
+    let block_id = BlockId::new(0);
+    let c = Circuit {
+        opcodes: vec![
+            Opcode::MemoryInit {
+                block_id,
+                init: vec![Witness(0)],
+                block_type: BlockType::Memory,
+            },
+            Opcode::MemoryOp {
+                block_id,
+                op: MemOp::read_at_mem_index(Witness(1), Witness(2)),
+            },
+        ],
+        ..Circuit::<FieldElement>::default()
+    };
+    let m = super::build_scan_model(&c, ModelOptions::default(), &Default::default(), true);
+    let _ = m.query(Witness(2), m.target_constraints_at(Witness(2), 0));
+}

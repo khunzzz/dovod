@@ -1,0 +1,6 @@
+[package]
+name = "hex_digits"
+type = "bin"
+authors = [""]
+
+[dependencies]

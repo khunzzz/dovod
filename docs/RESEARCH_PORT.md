@@ -57,8 +57,10 @@ RND-002 `nonzero-pivot` и `local-pivot-replay` реализованы в
 `scan` не применяет это правило. [Измерения](../experiments/positive_compare/README.md#исключение-нулевого-коэффициента)
 отдельно показывают цели из сертификатов и итоговые статусы.
 
-RND-002 `separated-digits`, `canonical-prefix` и `packing-static` доступны
-в обычном `scan`. В [форматах доказательств v8, v4 и v3](POSITIVE_CERTIFICATES.md#позиционные-разложения-v8)
+RND-002 `separated-digits`, `canonical-prefix`, `mixed-prefix`, `prefix-carry`
+и `packing-static` доступны в обычном `scan`. Для разрядов разной ширины
+применяется [проверка границы поля](POSITIVE_CERTIFICATES.md#полная-ширина-поля).
+В [форматах доказательств v8, v4 и v3](POSITIVE_CERTIFICATES.md#позиционные-разложения-v8)
 `packing-replay` восстанавливает разряды по исходным строкам, а `bounded-pair-gap`
 уточняет проверку нулевой ветви. Для сохранения доказательства используйте
 `proof strong` или флаги `scan` из раздела выше. [Результаты](../experiments/positive_compare/README.md#позиционные-разложения)

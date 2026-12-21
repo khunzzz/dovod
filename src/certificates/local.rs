@@ -434,10 +434,8 @@ pub(crate) fn packing_consequences(
     };
     let bounds = division::Bounds::new(c);
     let pivots = pivot::Plan::new(index, BTreeMap::new());
-    for (id, op) in c.opcodes.iter().enumerate() {
-        if matches!(op, Opcode::AssertZero(e) if e.linear_combinations.len() >= 32)
-            && let Some(wires) = pivots.canonical(c, &bounds, id, &known, fuel)
-        {
+    for id in 0..c.opcodes.len() {
+        if let Some(wires) = pivots.canonical(c, &bounds, id, &known, fuel, true) {
             known.wires.extend(&wires);
             result.extend(wires);
         }
@@ -737,9 +735,9 @@ fn schedule(ctx: &Context<'_>, mut known: Known, index: &OpcodeIndex) -> Steps {
             continue;
         }
         if use_packing
-            && let Some(wires) = ctx
-                .pivots
-                .canonical(c, &ctx.bounds, id, &known, &mut prefix_fuel)
+            && let Some(wires) =
+                ctx.pivots
+                    .canonical(c, &ctx.bounds, id, &known, &mut prefix_fuel, true)
         {
             advance = forward_fuel > 0;
             steps.push(Step::Canonical { canonical: id });
@@ -957,7 +955,7 @@ fn replay(
                 ensure!(used.insert(*id), "repeated canonical row");
                 let wires = ctx
                     .pivots
-                    .canonical(c, &ctx.bounds, *id, &known, &mut prefix_fuel)
+                    .canonical(c, &ctx.bounds, *id, &known, &mut prefix_fuel, false)
                     .ok_or_else(|| eyre!("unproved canonical representation"))?;
                 if let Some(t) = trace {
                     t.log(
