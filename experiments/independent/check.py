@@ -1,8 +1,10 @@
 """Re-derive equality claims directly from an ACIR artifact. Never use a scan verdict."""
 
 import argparse
+import gc
 import json
 import sys
+import time
 import zlib
 
 from compact import MIB, load, number, read, require, seq
@@ -42,14 +44,52 @@ def claims(c, proof):
     return set(ids), bits
 
 
-def audit(artifact, coverage=None, full=False, large=False):
-    c = load(artifact, large)
-    requested, bits = claims(c, read(coverage, 4 * MIB)[0]) if coverage else (set(), [])
+def load_once(artifact, large):
+    # The CLI decodes a bounded acyclic Msgpack tree in its own process.
+    # Avoid repeated cycle scans of this tree while it is still live.
+    enabled = gc.isenabled()
+    try:
+        if enabled:
+            gc.disable()
+        return load(artifact, large)
+    finally:
+        if enabled:
+            gc.enable()
+
+
+def audit(
+    artifact,
+    coverage=None,
+    full=False,
+    large=False,
+    *,
+    witness_sets=False,
+    progress=False,
+    isolated=False,
+):
+    start = time.monotonic()
+
+    def mark(stage):
+        if progress:
+            event = {"stage": stage, "start_s": round(time.monotonic() - start, 6)}
+            print(json.dumps(event), file=sys.stderr, flush=True)
+
+    mark("decode")
+    c = load_once(artifact, large) if isolated else load(artifact, large)
+    mark("claims")
+    requested, bits = set(), []
+    if coverage:
+        proof, digest = read(coverage, 4 * MIB)
+        requested, bits = claims(c, proof)
     targets = (c.wires - c.inputs) | c.outputs
     goals = targets if full else c.outputs | requested
     require(goals, "empty scope")
-    equal = cancel(c, derive(c, bits), goals, requested)
-    return {
+    mark("derive")
+    known = derive(c, bits)
+    mark("cancel")
+    equal = cancel(c, known, goals, requested)
+    mark("report")
+    result = {
         "status": "inconclusive" if goals - equal else "proved",
         "artifact_sha256": c.digest,
         "fixed": "all-params",
@@ -65,6 +105,17 @@ def audit(artifact, coverage=None, full=False, large=False):
         "proved_claims": len(requested & equal),
         "unproved_count": len(goals - equal),
     }
+    if witness_sets:
+        # Evidence from this checker only. The caller must replay the
+        # certificate separately before taking the intersection.
+        result["witness_sets"] = {
+            "remaining": sorted(targets - requested),
+            "outputs": sorted(c.outputs),
+            "proved": sorted(goals & equal),
+        }
+        if coverage:
+            result["certificate_sha256"] = digest
+    return result
 
 
 def main():
@@ -77,9 +128,19 @@ def main():
         "--all", action="store_true", help="require equality on all original targets"
     )
     parser.add_argument("--large", action="store_true", help="double input and opcode limits")
+    parser.add_argument("--witness-sets", action="store_true", help="include exact witness IDs")
+    parser.add_argument("--progress", action="store_true", help="stream stage starts to stderr")
     args = parser.parse_args()
     try:
-        result = audit(args.artifact, args.coverage, args.all, args.large)
+        result = audit(
+            args.artifact,
+            args.coverage,
+            args.all,
+            args.large,
+            witness_sets=args.witness_sets,
+            progress=args.progress,
+            isolated=True,
+        )
     except (
         OSError,
         EOFError,

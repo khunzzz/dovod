@@ -1,6 +1,6 @@
 //! Given one undetermined h in A*h+B=0 and identical A,B in both copies,
-//! exclude the A=0 branch before cancelling A. Branch assignments are local;
-//! no equality about another witness is exported from a failed assumption.
+//! exclude the A=0 branch or prove h is fixed within it. Branch assignments
+//! stay local. The only conclusion about the two copies is equality of h.
 use super::{
     AcirField, BTreeMap, Circuit, F, Known, Opcode, OpcodeIndex, Witness, Worklist, division,
     signal_for,
@@ -9,9 +9,12 @@ use crate::field::{field_modulus, to_biguint};
 use acir::native_types::Expression;
 use num_bigint::BigUint;
 use num_traits::{One, Zero};
-use std::cell::OnceCell;
+use std::cell::{Cell, OnceCell};
 
+mod affine;
 mod canonical;
+mod cap;
+mod image;
 pub(super) const PREFIX_BUDGET: usize = 2_000_000;
 
 type Values = BTreeMap<Witness, F>;
@@ -22,6 +25,10 @@ pub(super) struct Plan<'a> {
     index: &'a OpcodeIndex,
     pub(super) nonzero: BTreeMap<Witness, usize>,
     constants: OnceCell<Values>,
+    bounded_constants: OnceCell<Values>,
+    affine_values: OnceCell<affine::Domains>,
+    images: OnceCell<image::Images>,
+    cap_work: Cell<usize>,
 }
 
 // This is an equation in ONE copy, not the difference of two equations.
@@ -31,6 +38,12 @@ pub(super) struct Plan<'a> {
 struct Row {
     terms: Values,
     constant: F,
+}
+
+enum Finding {
+    Empty,
+    Forced(Witness, F),
+    Open,
 }
 
 impl Row {
@@ -74,6 +87,17 @@ impl Row {
         Some((w, -self.constant * k.inverse()))
     }
 
+    fn forced(&self, bounds: Option<&division::Bounds>) -> Option<(Witness, F)> {
+        if self.terms.len() != 2 {
+            return self.singleton();
+        }
+        let bounds = bounds?;
+        match self.classify(|w| bounds.upper(w), true) {
+            Finding::Forced(w, v) => Some((w, v)),
+            _ => None,
+        }
+    }
+
     // Write each negative term -a*x as a*(max-x)-a*max, then every
     // possible integer sum lies in [0,width] and is divisible by gcd.
     // The residue alone is insufficient if another lift fits the interval.
@@ -86,8 +110,23 @@ impl Row {
         upper: impl Fn(Witness) -> Option<&'a BigUint>,
         gaps: bool,
     ) -> bool {
+        matches!(self.classify(upper, gaps), Finding::Empty)
+    }
+
+    fn classify<'a>(&self, upper: impl Fn(Witness) -> Option<&'a BigUint>, gaps: bool) -> Finding {
         if self.terms.is_empty() {
-            return !self.constant.is_zero();
+            return if self.constant.is_zero() {
+                Finding::Open
+            } else {
+                Finding::Empty
+            };
+        }
+        if let Some((w, value)) = self.singleton() {
+            return if upper(w).is_some_and(|max| to_biguint(value) > *max) {
+                Finding::Empty
+            } else {
+                Finding::Forced(w, value)
+            };
         }
         let p = field_modulus();
         let mut target = to_biguint(-self.constant);
@@ -95,7 +134,7 @@ impl Row {
         let mut gcd = BigUint::zero();
         for (&w, &k) in &self.terms {
             let Some(max) = upper(w) else {
-                return false;
+                return Finding::Open;
             };
             let pos = to_biguint(k);
             let neg = &p - &pos;
@@ -117,7 +156,7 @@ impl Row {
         // the smallest such integer in the residue class is obtained by
         // dividing in F first. This tests ALL lifts, even across many wraps.
         if target > width {
-            return true;
+            return Finding::Empty;
         }
         let first = if (&target % &gcd).is_zero() {
             target
@@ -127,39 +166,52 @@ impl Row {
             to_biguint(r * g.inverse()) * &gcd
         };
         if first > width {
-            return true;
+            return Finding::Empty;
         }
         // Only use a single integer equation if no later lift can fit.
         if !gaps || self.terms.len() != 2 || &first + &p * &gcd <= width {
-            return false;
+            return Finding::Open;
         }
         let mut terms = self.terms.iter().map(|(&w, &k)| {
             let a = to_biguint(k);
             let b = &p - &a;
-            (a.min(b) / &gcd, upper(w).unwrap())
+            (w, b < a, a.min(b) / &gcd, upper(w).unwrap())
         });
-        let (a, x) = terms.next().unwrap();
-        let (b, y) = terms.next().unwrap();
-        outside_pair(&a, x, &b, y, &(first / gcd))
+        let (w, complemented, a, x) = terms.next().unwrap();
+        let (_, _, b, y) = terms.next().unwrap();
+        let t = first / gcd;
+        // After dividing by gcd, x lies in one residue class modulo b.
+        // A second point at distance b must be excluded before substitution.
+        let span = &b * y;
+        let low = if t > span {
+            (&t - span + &a - BigUint::one()) / &a
+        } else {
+            BigUint::zero()
+        };
+        let high = (&t / &a).min(x.clone());
+        if low > high {
+            return Finding::Empty;
+        }
+        let first = if b.is_one() {
+            low
+        } else {
+            let Some(inv) = a.modinv(&b) else {
+                return Finding::Open;
+            };
+            let offset = ((t * inv) % &b + &b - (&low % &b)) % &b;
+            low + offset
+        };
+        if first > high {
+            return Finding::Empty;
+        }
+        if &first + &b <= high {
+            return Finding::Open;
+        }
+        // Only this coordinate is needed. Revisiting the same equation
+        // after substitution recovers the other coordinate as a singleton.
+        let value = if complemented { x - first } else { first };
+        Finding::Forced(w, F::from_be_bytes_reduce(&value.to_bytes_be()))
     }
-}
-
-// For coprime a,b, the feasible x lie in one residue class modulo b.
-// The interval enforces both caps, including the upper endpoint for y.
-fn outside_pair(a: &BigUint, x: &BigUint, b: &BigUint, y: &BigUint, t: &BigUint) -> bool {
-    let span = b * y;
-    let low = if t > &span {
-        (t - span + a - BigUint::one()) / a
-    } else {
-        BigUint::zero()
-    };
-    let high = (t / a).min(x.clone());
-    if low > high || b.is_one() {
-        return low > high;
-    }
-    let Some(inv) = a.modinv(b) else { return false };
-    let offset = ((t * inv) % b + b - (&low % b)) % b;
-    low + offset > high
 }
 
 // Split without presuming that a single value of A has already been found.
@@ -207,11 +259,26 @@ impl<'a> Plan<'a> {
             index,
             nonzero,
             constants: OnceCell::new(),
+            bounded_constants: OnceCell::new(),
+            affine_values: OnceCell::new(),
+            images: OnceCell::new(),
+            cap_work: Cell::new(BUDGET),
         }
     }
 
     fn constants(&self, c: &Circuit<F>) -> &Values {
-        self.constants.get_or_init(|| {
+        self.collect_constants(c, None)
+    }
+
+    // Both caches are unconditional. Never seed either with values from
+    // a hypothetical zero pivot. Legacy pivot replay only uses singletons.
+    fn collect_constants(&self, c: &Circuit<F>, bounds: Option<&division::Bounds>) -> &Values {
+        let cache = if bounds.is_some() {
+            &self.bounded_constants
+        } else {
+            &self.constants
+        };
+        cache.get_or_init(|| {
             let mut out = Values::new();
             let mut work = Worklist::new(self.index, c.opcodes.len());
             for _ in 0..BUDGET {
@@ -220,7 +287,7 @@ impl<'a> Plan<'a> {
                 };
                 if let Opcode::AssertZero(e) = &c.opcodes[i]
                     && let Some(row) = Row::reduce(e, |w| out.get(&w).copied())
-                    && let Some((w, v)) = row.singleton()
+                    && let Some((w, v)) = row.forced(bounds)
                 {
                     out.insert(w, v);
                     work.notify(signal_for(w));
@@ -228,6 +295,59 @@ impl<'a> Plan<'a> {
             }
             out
         })
+    }
+
+    pub(super) fn finite(
+        &self,
+        c: &Circuit<F>,
+        bounds: &division::Bounds,
+        id: usize,
+        known: &Known,
+    ) -> Option<Witness> {
+        let Opcode::AssertZero(e) = &c.opcodes[id] else {
+            return None;
+        };
+        let &(_, x, y) = e.mul_terms.first()?;
+        if c.opcodes.len() > super::IMAGE_OPS {
+            return None;
+        }
+        let images = || {
+            self.images
+                .get_or_init(|| image::Images::build(c, bounds, self.index))
+        };
+        if let Some((h, a, b)) = split(e, known) {
+            return (self.excludes_cap(c, bounds, &a)
+                || images().excludes(&a, Some(&b))
+                || images().forced_bit(e, h, bounds))
+            .then_some(h);
+        }
+        if let Some(h) = images().ratio(e, known, bounds) {
+            return Some(h);
+        }
+        // Even when the multiplier differs across solutions, an exact
+        // product A*h=0 with A never zero determines h=0 in each copy.
+        if !e.q_c.is_zero() {
+            return None;
+        }
+        for h in [x, y] {
+            if known.wires.contains(&h)
+                || e.linear_combinations.iter().any(|&(_, w)| w != h)
+                || e.mul_terms.iter().any(|&(_, u, v)| (u == h) == (v == h))
+            {
+                continue;
+            }
+            let mut a = Expression::default();
+            for &(k, _) in &e.linear_combinations {
+                a.q_c += k;
+            }
+            for &(k, u, v) in &e.mul_terms {
+                a.linear_combinations.push((k, if u == h { v } else { u }));
+            }
+            if images().excludes(&a, None) {
+                return Some(h);
+            }
+        }
+        None
     }
 
     pub(super) fn prove(
@@ -245,6 +365,10 @@ impl<'a> Plan<'a> {
         let Opcode::AssertZero(e) = c.opcodes.get(id)? else {
             return None;
         };
+        if gaps && let Some(h) = self.finite(c, bounds, id, known) {
+            *fuel -= 1;
+            return Some(h);
+        }
         let (h, a, b) = split(e, known)?;
         // split established that A and B agree in both copies. For A=k*x,
         // a separate nonzero constant product containing x refutes A=0
@@ -257,7 +381,7 @@ impl<'a> Plan<'a> {
             *fuel -= 1;
             return Some(h);
         }
-        let base = self.constants(c);
+        let base = self.collect_constants(c, gaps.then_some(bounds));
         let mut local = Values::new();
         let mut wake = Vec::new();
         let mut left = PER_BRANCH.min(*fuel);
@@ -273,15 +397,19 @@ impl<'a> Plan<'a> {
             else {
                 return Some(false);
             };
-            if let Some((w, v)) = row.singleton() {
-                if bounds.upper(w).is_some_and(|max| to_biguint(v) > *max) {
-                    return Some(true);
+            match row.classify(|w| bounds.upper(w), gaps) {
+                Finding::Empty => Some(true),
+                Finding::Open => Some(false),
+                // Both copies must satisfy A=B=0 if h differs. Every value
+                // in this branch is forced by that same premise, so a fixed
+                // h also rules out a difference, even on a feasible branch.
+                Finding::Forced(w, _) if gaps && w == h => Some(true),
+                Finding::Forced(w, v) => {
+                    local.insert(w, v);
+                    wake.push(w);
+                    Some(false)
                 }
-                local.insert(w, v);
-                wake.push(w);
-                return Some(false);
             }
-            Some(row.impossible(bounds, gaps))
         };
         if visit(Some(&a), &mut wake)? || visit(Some(&b), &mut wake)? {
             return Some(h);
@@ -298,6 +426,18 @@ impl<'a> Plan<'a> {
                     return Some(h);
                 }
             }
+        }
+        if gaps
+            && c.opcodes.len() <= super::IMAGE_OPS
+            && let &[(k, w)] = a.linear_combinations.as_slice()
+            && !k.is_zero()
+            && self
+                .affine_values
+                .get_or_init(|| affine::derive(c, bounds, self.index, base, BUDGET))
+                .get(&w)
+                .is_some_and(|values| !values.contains(&(-a.q_c * k.inverse())))
+        {
+            return Some(h);
         }
         None
     }

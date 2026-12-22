@@ -169,6 +169,20 @@ impl Bounds {
         self.max.get(&w)
     }
 
+    // Valid only in the branch q = upper(q). Each edge indicator is
+    // then one, so the corresponding gated bounds may be intersected.
+    pub(super) fn upper_at_cap(&self, q: Witness, w: Witness) -> Option<&BigUint> {
+        let ordinary = self.upper(w);
+        self.edge
+            .get(&q)
+            .into_iter()
+            .flatten()
+            .take(64)
+            .filter_map(|&z| self.gated.get(&(z, w)))
+            .chain(ordinary)
+            .min()
+    }
+
     fn tighten(&mut self, w: Witness, limit: BigUint) {
         if self.max.get(&w).is_none_or(|old| &limit < old) {
             self.max.insert(w, limit);
@@ -209,12 +223,8 @@ impl Bounds {
         // Below qmax, d*q+r < d*qmax. On the last row use either the
         // ordinary no-wrap bound or the conditional upper bound on r.
         &top + rmax < p
-            || self.edge.get(&q).is_some_and(|zs| {
-                zs.iter().take(64).any(|&z| {
-                    self.gated
-                        .get(&(z, r))
-                        .is_some_and(|bound| &top + bound < p)
-                })
-            })
+            || self
+                .upper_at_cap(q, r)
+                .is_some_and(|bound| &top + bound < p)
     }
 }

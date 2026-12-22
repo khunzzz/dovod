@@ -708,6 +708,27 @@ fn division_row(d: u32) -> Opcode<F> {
 fn check_division(ops: Vec<Opcode<F>>, valid: bool) {
     use sha2::{Digest, Sha256};
     with_input(artifact(vec![circuit(ops, &[2])]), |file| {
+        // The dividend is private. Without fixing it, neither a correct
+        // last-row guard nor a tight operand width makes the output unique.
+        for (fixed, expected) in [("all-params", valid), ("public", false)] {
+            let out = std::process::Command::new(super::BIN)
+                .args(["scan", file, "--no-solve", "--fixed", fixed])
+                .args(["--targets", "returns", "--format", "json"])
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            let report: Value = serde_json::from_slice(&out.stdout).unwrap();
+            assert_eq!(report["summary"]["targets"], 1);
+            assert_eq!(
+                report["programs"][0]["circuits"][0]["targets"][0]["status"],
+                if expected { "verified" } else { "unknown" },
+                "{fixed}"
+            );
+        }
         let args = ["--local", "--witness", "2"];
         let r = std::process::Command::new(super::BIN)
             .args(["proof", "create", file])

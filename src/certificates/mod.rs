@@ -8,7 +8,7 @@ pub(crate) use tower::tower_consequences;
 mod finite;
 mod local;
 pub(crate) use local::{
-    FunctionProofs, SCAN_LIMIT, ScanProofs, packing_consequences, partition_consequences,
+    FunctionProofs, IMAGE_OPS, SCAN_LIMIT, ScanProofs, packing_consequences, partition_consequences,
 };
 mod math;
 mod polynomial;

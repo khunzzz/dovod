@@ -162,6 +162,18 @@ fn propagate(
     let mut local_fuel = 2_000_000;
     let mut packing_fuel = 2_000_000;
     let mut packing_passes = 4;
+    // Bounds can rule out a zero coefficient even after all digits are
+    // determined. The remaining target may have no range of its own.
+    let bounded_pivots = circuit.opcodes.len() <= crate::certificates::IMAGE_OPS
+        && (!state.range_bits.is_empty()
+            || circuit.opcodes.iter().any(|op| {
+                matches!(
+                    op,
+                    Opcode::BlackBoxFuncCall(
+                        BlackBoxFuncCall::AND { .. } | BlackBoxFuncCall::XOR { .. }
+                    )
+                )
+            }));
     let mut tower_pending = LemmaSet::from_env().tower;
     loop {
         while let Some(id) = work.pop() {
@@ -213,12 +225,13 @@ fn propagate(
             && packing_passes > 0
             && packing_fuel > 0
             && LemmaSet::from_env().packing
-            && state
-                .range_bits
-                .keys()
-                .filter(|w| !state.is_determined(**w))
-                .nth(1)
-                .is_some()
+            && (bounded_pivots
+                || state
+                    .range_bits
+                    .keys()
+                    .filter(|w| !state.is_determined(**w))
+                    .nth(1)
+                    .is_some())
         {
             packing_passes -= 1;
             for w in crate::certificates::packing_consequences(
@@ -226,6 +239,7 @@ fn propagate(
                 index,
                 &state.determined,
                 &mut packing_fuel,
+                LemmaSet::from_env().euclid,
             ) {
                 state.determine(signal_for(w));
             }

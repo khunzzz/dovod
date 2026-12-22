@@ -5,6 +5,792 @@ fn field(n: i32) -> F {
     if n < 0 { -v } else { v }
 }
 
+// x=1+2b+3c, y=x*x-b*x. Reuse b on both paths to test correlation.
+// For shared bits b,c, (y-t)h=0 pins h exactly when t is outside the image.
+fn bit_factor(t: i32, width: u32) -> Circuit<F> {
+    let mut x = Expression {
+        q_c: field(1),
+        ..Default::default()
+    };
+    x.push_addition_term(field(2), W(0));
+    x.push_addition_term(field(3), W(1));
+    x.push_addition_term(field(-1), W(2));
+    let mut y = Expression::default();
+    y.push_multiplication_term(field(7), W(2), W(2));
+    y.push_multiplication_term(field(-7), W(0), W(2));
+    y.push_addition_term(field(-7), W(3));
+    let mut gate = Expression::default();
+    gate.push_multiplication_term(field(1), W(3), W(4));
+    gate.push_addition_term(field(-t), W(4));
+    let mut c = circuit(
+        vec![
+            range(0, width),
+            range(1, 1),
+            Opcode::AssertZero(gate),
+            Opcode::AssertZero(y),
+            Opcode::AssertZero(x),
+        ],
+        &[4],
+    );
+    c.private_parameters.insert(W(1));
+    c
+}
+
+#[test]
+fn finite_image_matches_exhaustive_bits_and_rejects_rebound_proofs() {
+    let cases = (0..=36).map(|t| bit_factor(t, 1)).collect();
+    with_input(artifact(cases), |f| {
+        let report = success(scan(f, &["--strong-proofs"]));
+        let proofs = report["strong_proofs"].as_array().unwrap();
+        let actual: std::collections::BTreeSet<_> = proofs
+            .iter()
+            .map(|p| {
+                let i = p["statement"]["circuit"].as_u64().unwrap() as i32;
+                success(strong(f, &["--circuit", &i.to_string()], Some(p)));
+                i
+            })
+            .collect();
+        let expected = (0..=36)
+            .filter(|&t| {
+                !(0..=1).any(|b| {
+                    (0..=1).any(|c| {
+                        let x = 1 + 2 * b + 3 * c;
+                        x * (x - b) == t
+                    })
+                })
+            })
+            .collect();
+        assert_eq!(actual, expected);
+        let plain = success(scan(f, &["--targets", "returns"]));
+        let rows = plain["programs"][0]["circuits"].as_array().unwrap();
+        assert_eq!(rows.len(), 37);
+        for row in rows {
+            let i = row["index"].as_u64().unwrap() as i32;
+            let status = if expected.contains(&i) {
+                "verified"
+            } else {
+                "unknown"
+            };
+            assert_eq!(row["targets"][0]["status"], status, "root {i}");
+        }
+    });
+    with_input(artifact(vec![bit_factor(15, 1)]), |f| {
+        let p = checked(f, &[]);
+        // b=2,c=0 yields x=5,y=15 for the wider range.
+        for c in [bit_factor(15, 2), bit_factor(30, 1)] {
+            with_input(artifact(vec![c]), |other| {
+                reject(strong(other, &[], None));
+                reject(strong(other, &[], Some(&rebind(&p, other))));
+            });
+        }
+    });
+}
+
+#[test]
+fn joint_image_preserves_shared_bits_and_checks_simultaneous_roots() {
+    // A=y-x-t, B=x*b-u. At A=B=0 the output is completely free.
+    let make = |t, u: i32| {
+        let mut c = bit_factor(t, 1);
+        let Opcode::AssertZero(gate) = &mut c.opcodes[2] else {
+            unreachable!()
+        };
+        gate.push_multiplication_term(field(-1), W(4), W(2));
+        gate.push_multiplication_term(field(1), W(0), W(2));
+        gate.q_c = field(-u);
+        c
+    };
+    let mut cases = vec![];
+    let mut expected = std::collections::BTreeSet::new();
+    for t in [-1, 0, 3, 10, 12, 24] {
+        for u in 0..=6 {
+            let free = (0..=1).any(|b| {
+                (0..=1).any(|c| {
+                    let x = 1 + 2 * b + 3 * c;
+                    let y = x * (x - b);
+                    y - x == t && x * b == u
+                })
+            });
+            if !free {
+                expected.insert(cases.len());
+            }
+            cases.push(make(t, u));
+        }
+    }
+    with_input(artifact(cases), |f| {
+        let report = success(scan(f, &["--strong-proofs"]));
+        let mut actual = std::collections::BTreeSet::new();
+        for p in report["strong_proofs"].as_array().unwrap() {
+            let i = p["statement"]["circuit"].as_u64().unwrap() as usize;
+            success(strong(f, &["--circuit", &i.to_string()], Some(p)));
+            actual.insert(i);
+        }
+        assert_eq!(actual, expected);
+        let plain = success(scan(f, &["--targets", "returns"]));
+        for row in plain["programs"][0]["circuits"].as_array().unwrap() {
+            let i = row["index"].as_u64().unwrap() as usize;
+            assert_eq!(
+                row["targets"][0]["status"],
+                if expected.contains(&i) {
+                    "verified"
+                } else {
+                    "unknown"
+                },
+                "case {i}"
+            );
+        }
+    });
+    with_input(artifact(vec![make(3, 6)]), |f| {
+        let p = checked(f, &[]);
+        with_input(artifact(vec![make(3, 3)]), |other| {
+            reject(strong(other, &[], Some(&rebind(&p, other))));
+        });
+    });
+}
+
+#[test]
+fn unshared_multiplier_only_pins_a_homogeneous_product() {
+    // x=1+b with b a free bit. x*h=0 forces h=0, x*h=1 allows 1 or 1/2.
+    let make = |rhs: i32, shift| {
+        let mut x = Expression {
+            q_c: field(shift),
+            ..Default::default()
+        };
+        x.push_addition_term(field(1), W(1));
+        x.push_addition_term(field(-1), W(2));
+        let mut gate = Expression {
+            q_c: field(-rhs),
+            ..Default::default()
+        };
+        gate.push_multiplication_term(field(1), W(2), W(3));
+        artifact(vec![circuit(
+            vec![range(1, 1), Opcode::AssertZero(x), Opcode::AssertZero(gate)],
+            &[3],
+        )])
+    };
+    with_input(make(0, 1), |f| {
+        let p = success(coverage(f, &[], None));
+        assert_eq!(p["covered"], json!([3]));
+        success(coverage(f, &[], Some(&p)));
+        reject(strong(f, &[], None));
+        for changed in [make(1, 1), make(0, 0)] {
+            with_input(changed, |other| {
+                reject(coverage(other, &[], Some(&rebind(&p, other))));
+                assert_eq!(
+                    success(scan(other, &["--targets", "returns"]))["summary"]["verified"],
+                    0
+                );
+            });
+        }
+    });
+}
+
+#[test]
+fn finite_ratio_groups_only_by_shared_inputs_and_replays() {
+    // (1+s*u)h = (1+t*u)x + 1+v*u. x is shared, u is a free bit.
+    // At u=0 we always get h=x+1, so a vacuous proof cannot pass here.
+    let make = |s: i32, t: i32, v: i32, bit: bool| {
+        let mut row = Expression {
+            q_c: field(-1),
+            ..Default::default()
+        };
+        row.push_addition_term(field(1), W(2));
+        row.push_addition_term(field(-1), W(0));
+        if v != 0 {
+            row.push_addition_term(field(-v), W(1));
+        }
+        row.push_multiplication_term(field(s), W(1), W(2));
+        if t != 0 {
+            row.push_multiplication_term(field(-t), W(0), W(1));
+        }
+        let mut ops = vec![range(1, 1), Opcode::AssertZero(row)];
+        if bit {
+            ops.push(range(0, 1));
+        }
+        circuit(ops, &[2])
+    };
+    let mut cases = vec![];
+    let mut expected = std::collections::BTreeSet::new();
+    for bit in [false, true] {
+        for s in [-1, 1, 2] {
+            for t in -1..=2 {
+                for v in -1..=2 {
+                    // A nonzero denominator gives a second affine function.
+                    // At zero denominator any root of the numerator frees h.
+                    let unique = if s == -1 {
+                        if bit {
+                            (0..=1).all(|x| (1 + t) * x + 1 + v != 0)
+                        } else {
+                            t == -1 && v != -1
+                        }
+                    } else {
+                        t == s && v == s
+                    };
+                    if unique {
+                        expected.insert(cases.len());
+                    }
+                    cases.push(make(s, t, v, bit));
+                }
+            }
+        }
+    }
+    with_input(artifact(cases), |f| {
+        let plain = success(scan(f, &["--targets", "returns"]));
+        let got: std::collections::BTreeSet<_> = plain["programs"][0]["circuits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|row| row["targets"][0]["status"] == "verified")
+            .map(|row| row["index"].as_u64().unwrap() as usize)
+            .collect();
+        assert_eq!(got, expected);
+        let report = success(scan(f, &["--coverage-proofs"]));
+        let mut covered = std::collections::BTreeSet::new();
+        for p in report["coverage_proofs"].as_array().unwrap() {
+            let i = p["statement"]["circuit"].as_u64().unwrap() as usize;
+            let receipt = success(coverage(f, &["--circuit", &i.to_string()], Some(p)));
+            if receipt["covered"].as_array().unwrap().contains(&json!(2)) {
+                covered.insert(i);
+            }
+        }
+        assert_eq!(covered, expected);
+    });
+    with_input(artifact(vec![make(2, 2, 2, false)]), |f| {
+        let proof = success(coverage(f, &[], None));
+        assert_eq!(proof["covered"], json!([2]));
+        reject(strong(f, &[], None));
+        let mut unshared_x = make(2, 2, 2, false);
+        unshared_x.private_parameters = [W(1)].into();
+        for c in [make(2, 1, 2, false), make(-1, -1, -1, false), unshared_x] {
+            with_input(artifact(vec![c]), |other| {
+                reject(coverage(other, &[], Some(&rebind(&proof, other))));
+                assert_eq!(
+                    success(scan(other, &["--targets", "returns"]))["summary"]["verified"],
+                    0
+                );
+            });
+        }
+    });
+}
+
+#[test]
+fn gap_uses_affine_consequences_without_dropping_possible_branches() {
+    // x+y=2+8u, x-y=2+8v, w=x². The two rows together determine
+    // x=2+4(u+v), y=4(u-v). For three-bit x,y the possible w are
+    // 4 and 36. A single surviving assignment with w=t leaves h free.
+    let make = |t: i32, width, reverse: bool| {
+        let pair = |sign, bit| {
+            let mut r = Expression {
+                q_c: field(-2),
+                ..Default::default()
+            };
+            r.push_addition_term(field(1), W(0));
+            r.push_addition_term(field(sign), W(1));
+            r.push_addition_term(field(-8), W(bit));
+            Opcode::AssertZero(r)
+        };
+        let mut square = Expression::default();
+        square.push_multiplication_term(field(1), W(0), W(0));
+        square.push_addition_term(field(-1), W(4));
+        let mut product = Expression::default();
+        product.push_multiplication_term(field(1), W(4), W(5));
+        if t != 0 {
+            product.push_addition_term(field(-t), W(5));
+        }
+        let mut ops = vec![
+            range(0, width),
+            range(1, 3),
+            range(2, 1),
+            range(3, 1),
+            pair(1, 2),
+            pair(-1, 3),
+            Opcode::AssertZero(square),
+            Opcode::AssertZero(product),
+        ];
+        if reverse {
+            ops.reverse();
+        }
+        circuit(ops, &[5])
+    };
+    let mut cases = vec![];
+    let mut expected = std::collections::BTreeSet::new();
+    for reverse in [false, true] {
+        for width in 2..=4 {
+            for t in [0, 1, 4, 9, 25, 36, 49, 100, 121] {
+                let possible = (0..1 << width).any(|x| {
+                    (0..8).any(|y| {
+                        [2, 10].contains(&(x + y)) && [2, 10].contains(&(x - y)) && x * x == t
+                    })
+                });
+                if !possible {
+                    expected.insert(cases.len());
+                }
+                cases.push(make(t, width, reverse));
+            }
+        }
+    }
+    with_input(artifact(cases), |f| {
+        let report = success(scan(f, &["--coverage-proofs"]));
+        let mut got = std::collections::BTreeSet::new();
+        for p in report["coverage_proofs"].as_array().unwrap() {
+            if p["covered"].as_array().unwrap().contains(&json!(5)) {
+                let i = p["statement"]["circuit"].as_u64().unwrap() as usize;
+                success(coverage(f, &["--circuit", &i.to_string()], Some(p)));
+                got.insert(i);
+            }
+        }
+        assert_eq!(got, expected);
+    });
+    with_input(artifact(vec![make(100, 3, false)]), |f| {
+        let p = success(coverage(f, &[], None));
+        assert!(p["covered"].as_array().unwrap().contains(&json!(5)));
+        with_input(artifact(vec![make(100, 4, false)]), |other| {
+            reject(coverage(other, &[], Some(&rebind(&p, other))));
+        });
+    });
+}
+
+#[test]
+fn gap_can_fix_the_target_inside_the_zero_branch_only() {
+    // x*h=0 and h=(x-t)*u+x²+1. If t=0, h is 1 at x=0 and 0
+    // elsewhere. u is free at x=0. For t!=0 the output is free there.
+    let make = |t: i32| {
+        let mut gate = Expression::default();
+        gate.push_multiplication_term(field(1), W(0), W(2));
+        let mut eq = Expression {
+            q_c: field(1),
+            ..Default::default()
+        };
+        eq.push_multiplication_term(field(1), W(0), W(1));
+        eq.push_multiplication_term(field(1), W(0), W(0));
+        eq.push_addition_term(field(-1), W(2));
+        if t != 0 {
+            eq.push_addition_term(field(-t), W(1));
+        }
+        artifact(vec![circuit(
+            vec![
+                range(0, 8),
+                Opcode::AssertZero(gate),
+                Opcode::AssertZero(eq),
+            ],
+            &[2],
+        )])
+    };
+    with_input(make(0), |f| {
+        let p = success(coverage(f, &[], None));
+        assert_eq!(p["covered"], json!([2]));
+        success(coverage(f, &[], Some(&p)));
+        reject(strong(f, &[], None));
+        assert_eq!(
+            success(scan(f, &["--targets", "returns", "--fixed", "public"]))["summary"]["verified"],
+            0
+        );
+        for t in [-1, 1, 2] {
+            with_input(make(t), |other| {
+                reject(coverage(other, &[], Some(&rebind(&p, other))));
+                reject(coverage(other, &[], None));
+                assert_eq!(
+                    success(scan(other, &["--targets", "returns"]))["summary"]["verified"],
+                    0
+                );
+            });
+        }
+    });
+}
+
+#[test]
+fn gap_propagates_only_forced_digits_at_a_zero_pivot() {
+    // x*h+z=1, x*z=0. At x=0, h is free but we must have
+    // A*a+B*b=t and a!=k. A single surviving pair is enough to
+    // refute equality, even if the first integer lift violates a!=k.
+    let make = |a: F, b: F, t: i32, k: i32| {
+        let mut relation = Expression {
+            q_c: field(-t),
+            ..Default::default()
+        };
+        relation.push_addition_term(a, W(1));
+        relation.push_addition_term(b, W(2));
+        relation.push_addition_term(field(-1), W(0));
+        let mut guard = Expression {
+            q_c: field(-1),
+            ..Default::default()
+        };
+        guard.push_multiplication_term(field(1), W(1), W(3));
+        if k != 0 {
+            guard.push_addition_term(field(-k), W(3));
+        }
+        let mut inv = Expression {
+            q_c: field(-1),
+            ..Default::default()
+        };
+        inv.push_multiplication_term(field(1), W(0), W(5));
+        inv.push_addition_term(field(1), W(4));
+        let mut zero = Expression::default();
+        zero.push_multiplication_term(field(1), W(0), W(4));
+        circuit(
+            vec![
+                range(1, 2),
+                range(2, 2),
+                Opcode::AssertZero(guard),
+                Opcode::AssertZero(relation),
+                Opcode::AssertZero(inv),
+                Opcode::AssertZero(zero),
+            ],
+            &[5],
+        )
+    };
+    let mut cases = vec![];
+    let mut expected = std::collections::BTreeSet::new();
+    for (a, b) in [(3, 5), (-3, 5), (3, -5), (-6, -2), (2, 1)] {
+        for t in -24..=24 {
+            if !(0..4).any(|x| x != 1 && (0..4).any(|y| a * x + b * y == t)) {
+                expected.insert(cases.len());
+            }
+            cases.push(make(field(a), field(b), t, 1));
+        }
+    }
+    with_input(artifact(cases), |f| {
+        let plain = success(scan(f, &["--targets", "returns"]));
+        let verified: std::collections::BTreeSet<_> = plain["programs"][0]["circuits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|c| c["targets"][0]["status"] == "verified")
+            .map(|c| c["index"].as_u64().unwrap() as usize)
+            .collect();
+        assert_eq!(verified, expected);
+        let report = success(scan(f, &["--coverage-proofs"]));
+        let mut got = std::collections::BTreeSet::new();
+        for p in report["coverage_proofs"].as_array().unwrap() {
+            if p["covered"].as_array().unwrap().contains(&json!(5)) {
+                got.insert(p["statement"]["circuit"].as_u64().unwrap() as usize);
+            }
+        }
+        assert_eq!(got, expected);
+    });
+    with_input(artifact(vec![make(field(3), field(5), 3, 1)]), |f| {
+        let proof = success(coverage(f, &[], None));
+        assert!(proof["covered"].as_array().unwrap().contains(&json!(5)));
+        success(coverage(f, &[], Some(&proof)));
+        for bad in [
+            make(field(3), field(5), 3, 0),
+            make(field(2), field(1), 2, 1),
+            // ((p-1)/2)*2 + 1 = p. The first lift gives a=b=0.
+            make(-field(2).inverse(), field(1), 0, 0),
+        ] {
+            with_input(artifact(vec![bad]), |other| {
+                reject(coverage(other, &[], Some(&rebind(&proof, other))));
+                let report = success(scan(other, &["--coverage-proofs"]));
+                assert!(
+                    report["coverage_proofs"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .all(|p| !p["covered"].as_array().unwrap().contains(&json!(5)))
+                );
+            });
+        }
+    });
+}
+
+#[test]
+fn cap_product_exclusion_requires_the_gate_and_both_operand_bounds() {
+    // d=(p-1)/3, xy=d*q+r, z=[q=3], z*r=0. At q=3 this requires
+    // xy=-1, impossible for two small unsigned operands. x=y=0, q=r=0
+    // gives a solution, so the positive case is not vacuous.
+    let make = |gate: bool, bounded: bool, offset: i32| {
+        let mut div = Expression {
+            q_c: field(offset),
+            ..Default::default()
+        };
+        div.push_multiplication_term(field(1), W(0), W(1));
+        div.push_addition_term(field(3).inverse(), W(2));
+        div.push_addition_term(field(-1), W(3));
+        let mut inv = Expression {
+            q_c: field(-1),
+            ..Default::default()
+        };
+        inv.push_multiplication_term(field(-1), W(2), W(5));
+        inv.push_addition_term(field(3), W(5));
+        inv.push_addition_term(field(1), W(4));
+        let mut test = Expression::default();
+        test.push_multiplication_term(field(-1), W(2), W(4));
+        test.push_addition_term(field(3), W(4));
+        let mut ops = vec![
+            range(0, 8),
+            range(2, 2),
+            range(3, 2),
+            Opcode::AssertZero(div),
+            Opcode::AssertZero(inv),
+            Opcode::AssertZero(test),
+        ];
+        if bounded {
+            ops.push(range(1, 8));
+        }
+        if gate {
+            let mut eq = Expression::default();
+            eq.push_multiplication_term(field(1), W(3), W(4));
+            ops.push(Opcode::AssertZero(eq));
+        }
+        let mut c = circuit(ops, &[5]);
+        c.private_parameters.insert(W(1));
+        artifact(vec![c])
+    };
+    with_input(make(true, true, 0), |f| {
+        let p = checked(f, &[]);
+        // All controls allow q=3, z=1 and arbitrary h. Use xy=0,r=1
+        // without the gate, xy=-1,r=0 without a bound, or xy=0,r=0
+        // with offset=-1 (the interval touches zero). At the other
+        // endpoint, x=y=255 and r=0 make the lifted sum exactly p.
+        for bad in [
+            make(false, true, 0),
+            make(true, false, 0),
+            make(true, true, -1),
+            make(true, true, -1 - 255 * 255),
+        ] {
+            with_input(bad, |other| {
+                reject(strong(other, &[], Some(&rebind(&p, other))));
+                reject(strong(other, &[], None));
+                assert_eq!(
+                    success(scan(other, &["--targets", "returns"]))["summary"]["verified"],
+                    0
+                );
+                let report = success(scan(other, &["--coverage-proofs"]));
+                let targets = report["programs"][0]["circuits"][0]["targets"]
+                    .as_array()
+                    .unwrap();
+                let output = targets.iter().find(|t| t["witness_index"] == 5).unwrap();
+                assert_eq!(output["status"], "unknown");
+            });
+        }
+    });
+}
+
+#[test]
+fn cap_substitutes_complete_tables_and_keeps_the_last_product() {
+    // q <= 3, x < 8, y=1+2b. At q=3 the product must equal t.
+    // Every t has a solution with q=x=b=h=0, d=-t/3. Only x=7
+    // and the last assignment b=1 allow q=3 at t=21.
+    let make = |t: i32| {
+        let mut y = Expression {
+            q_c: field(1),
+            ..Default::default()
+        };
+        y.push_addition_term(field(2), W(1));
+        y.push_addition_term(field(-1), W(4));
+        let mut product = Expression {
+            q_c: field(-t),
+            ..Default::default()
+        };
+        product.push_multiplication_term(field(1), W(0), W(4));
+        product.push_multiplication_term(field(1), W(2), W(3));
+        product.push_addition_term(field(-3), W(3));
+        let mut gate = Expression::default();
+        gate.push_multiplication_term(field(1), W(2), W(5));
+        gate.push_addition_term(field(-3), W(5));
+        let mut c = circuit(
+            vec![
+                range(0, 3),
+                range(1, 1),
+                range(2, 2),
+                Opcode::AssertZero(product),
+                Opcode::AssertZero(gate),
+                Opcode::AssertZero(y),
+            ],
+            &[5],
+        );
+        c.private_parameters.extend([W(1), W(2), W(3)]);
+        c
+    };
+    let expected: Vec<_> = (-1..=23)
+        .filter(|&t| !(0..8).any(|x| (0..2).any(|b| x * (1 + 2 * b) == t)))
+        .map(|t| (t + 1) as u64)
+        .collect();
+    with_input(artifact((-1..=23).map(make).collect()), |file| {
+        let plain = success(scan(file, &["--targets", "returns"]));
+        let rows = plain["programs"][0]["circuits"].as_array().unwrap();
+        assert_eq!(rows.len(), 25);
+        for row in rows {
+            let i = row["index"].as_u64().unwrap();
+            let status = if expected.contains(&i) {
+                "verified"
+            } else {
+                "unknown"
+            };
+            assert_eq!(row["targets"][0]["status"], status, "case {i}");
+        }
+        let report = success(scan(file, &["--strong-proofs"]));
+        let mut got = Vec::new();
+        for proof in report["strong_proofs"].as_array().unwrap() {
+            let i = proof["statement"]["circuit"].as_u64().unwrap();
+            success(strong(file, &["--circuit", &i.to_string()], Some(proof)));
+            got.push(i);
+        }
+        got.sort_unstable();
+        assert_eq!(got, expected);
+    });
+    with_input(artifact(vec![make(22)]), |file| {
+        let proof = checked(file, &[]);
+        with_input(artifact(vec![make(21)]), |other| {
+            reject(strong(other, &[], Some(&rebind(&proof, other))));
+        });
+    });
+}
+
+#[test]
+fn finite_ratio_filters_roots_with_bounds_and_proves_the_selector() {
+    // (1-u)h = 3x+5y-t. For u=0 every input has a solution. At any
+    // reachable t, u=1 is also possible and leaves h unconstrained.
+    let make = |t, width| {
+        let mut row = Expression {
+            q_c: field(t),
+            ..Default::default()
+        };
+        row.push_addition_term(field(-3), W(0));
+        row.push_addition_term(field(-5), W(1));
+        row.push_addition_term(field(1), W(3));
+        row.push_multiplication_term(field(-1), W(2), W(3));
+        let mut c = circuit(
+            vec![
+                range(0, width),
+                range(1, width),
+                range(2, 1),
+                Opcode::AssertZero(row),
+            ],
+            &[3],
+        );
+        c.private_parameters.insert(W(1));
+        c
+    };
+    let mut cases = vec![];
+    let mut expected = std::collections::BTreeSet::new();
+    for t in -1..=57 {
+        if !(0..8).any(|x| (0..8).any(|y| 3 * x + 5 * y == t)) {
+            expected.insert(cases.len());
+        }
+        cases.push(make(t, 3));
+    }
+    with_input(artifact(cases), |f| {
+        let plain = success(scan(f, &["--targets", "all"]));
+        for row in plain["programs"][0]["circuits"].as_array().unwrap() {
+            let i = row["index"].as_u64().unwrap() as usize;
+            let status = if expected.contains(&i) {
+                "verified"
+            } else {
+                "unknown"
+            };
+            assert_eq!(row["targets"].as_array().unwrap().len(), 2);
+            for target in row["targets"].as_array().unwrap() {
+                assert_eq!(target["status"], status, "case {i}: {target}");
+            }
+        }
+        let report = success(scan(f, &["--strong-proofs"]));
+        let mut got = std::collections::BTreeSet::new();
+        for p in report["strong_proofs"].as_array().unwrap() {
+            let i = p["statement"]["circuit"].as_u64().unwrap() as usize;
+            success(strong(f, &["--circuit", &i.to_string()], Some(p)));
+            got.insert(i);
+        }
+        assert_eq!(got, expected);
+    });
+    with_input(artifact(vec![make(55, 3)]), |f| {
+        let proof = checked(f, &[]);
+        // 55 = 3*10 + 5*5 becomes reachable when the range is widened.
+        with_input(artifact(vec![make(55, 4)]), |other| {
+            reject(strong(other, &[], Some(&rebind(&proof, other))));
+            reject(strong(other, &[], None));
+        });
+    });
+}
+
+#[test]
+fn finite_ratio_keeps_every_coefficient_and_bit() {
+    // (1+sum b)h=(1+sum b)(x-y+3). x,y are arbitrary shared field elements.
+    let make = |n: u32, changed: bool| {
+        let mut row = Expression {
+            q_c: field(-3),
+            ..Default::default()
+        };
+        for (k, w) in [(1, 2), (-1, 0), (1, 1)] {
+            row.push_addition_term(field(k), W(w));
+        }
+        let mut ops = vec![];
+        for i in 0..n {
+            let b = W(i + 3);
+            ops.push(range(i + 3, 1));
+            row.push_addition_term(field(-3), b);
+            row.push_multiplication_term(field(1), b, W(2));
+            row.push_multiplication_term(field(-1), W(0), b);
+            row.push_multiplication_term(field(1), b, W(1));
+            if changed && i + 1 == n {
+                row.push_multiplication_term(field(-1), W(1), b);
+            }
+        }
+        ops.push(Opcode::AssertZero(row));
+        let mut c = circuit(ops, &[2]);
+        c.private_parameters.insert(W(1));
+        artifact(vec![c])
+    };
+    with_input(make(8, false), |f| {
+        let p = success(coverage(f, &[], None));
+        assert_eq!(p["covered"], json!([2]));
+        success(coverage(f, &[], Some(&p)));
+        assert_eq!(
+            success(scan(f, &["--targets", "returns", "--fixed", "public"]))["summary"]["verified"],
+            0
+        );
+        for n in [8, 9] {
+            // x=0, y=1: the last bit alone changes the implied value of h.
+            with_input(make(n, true), |other| {
+                reject(coverage(other, &[], Some(&rebind(&p, other))));
+                assert_eq!(
+                    success(scan(other, &["--targets", "returns"]))["summary"]["verified"],
+                    0
+                );
+            });
+        }
+    });
+}
+
+#[test]
+fn finite_image_never_drops_an_extra_bit_or_repeated_term() {
+    let make = |n: u32, repeated: bool| {
+        let mut ops: Vec<_> = (0..n).map(|i| range(i, 1)).collect();
+        let mut x = Expression {
+            q_c: field(1),
+            ..Default::default()
+        };
+        for i in 0..n {
+            x.push_addition_term(field(if i < 8 { 2 } else { 1 }), W(i));
+        }
+        x.push_addition_term(field(-1), W(9));
+        if repeated {
+            // 2*x=1+2*sum+b0 has x=2 at b0=1 and all other bits zero.
+            x.push_addition_term(field(-1), W(9));
+            x.push_addition_term(field(1), W(0));
+        }
+        let mut gate = Expression::default();
+        gate.push_multiplication_term(F::one(), W(9), W(10));
+        gate.push_addition_term(field(-2), W(10));
+        ops.extend([Opcode::AssertZero(x), Opcode::AssertZero(gate)]);
+        let mut c = circuit(ops, &[10]);
+        c.private_parameters.extend((1..n).map(W));
+        artifact(vec![c])
+    };
+    with_input(make(8, false), |f| {
+        let proof = checked(f, &[]);
+        for case in [make(9, false), make(8, true)] {
+            with_input(case, |other| {
+                reject(strong(other, &[], Some(&rebind(&proof, other))));
+                reject(strong(other, &[], None));
+                assert_eq!(
+                    success(scan(other, &["--targets", "returns"]))["summary"]["verified"],
+                    0
+                );
+            });
+        }
+    });
+}
+
 // (a*x + b*y - c)*h = 0. For every input h=0 is a solution. Exactly
 // when the coefficient has a root can h also take a different value.
 fn linear_factor(a: F, b: F, c: F, bits: u32) -> Circuit<F> {
