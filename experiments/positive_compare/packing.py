@@ -1,22 +1,36 @@
 """Paired ACIR proof replay for Noir positional conversions and upstream programs."""
 import argparse
-from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
 import json
-from pathlib import Path
 import subprocess
 import tempfile
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from local import compile_case
 from strong import expected, replay, replay_coverage
 
-UPSTREAM = """
-bit_and bit_not bit_shifts_comptime bit_shifts_runtime bit_shifts_u128
-cast_regression_7776 inactive_signed_bitshift inline_decompose_hint_brillig_call
-shift_left_rhs_value_casted_from_smaller_type shift_right_overflow signed_bitshift
-signed_integer_or_max simple_radix to_be_bytes to_bytes_consistent to_bytes_integration
-to_le_bytes unsigned_to_signed_cast u16_support
-""".split()
+UPSTREAM = [
+    "bit_and",
+    "bit_not",
+    "bit_shifts_comptime",
+    "bit_shifts_runtime",
+    "bit_shifts_u128",
+    "cast_regression_7776",
+    "inactive_signed_bitshift",
+    "inline_decompose_hint_brillig_call",
+    "shift_left_rhs_value_casted_from_smaller_type",
+    "shift_right_overflow",
+    "signed_bitshift",
+    "signed_integer_or_max",
+    "simple_radix",
+    "to_be_bytes",
+    "to_bytes_consistent",
+    "to_bytes_integration",
+    "to_le_bytes",
+    "unsigned_to_signed_cast",
+    "u16_support",
+]
 
 
 def programs(previous=False):
@@ -36,7 +50,7 @@ def programs(previous=False):
                 yield kind, f'{kind}_{order}_{n}', src, n
 
 
-def scan(binary, checker, artifact):
+def scan(binary, checker, artifact, agreement=None):
     plain = json.loads(subprocess.check_output([binary, 'scan', artifact, '--no-solve',
                                                 '--format', 'json', '--fixed', 'all-params',
                                                 '--targets', 'all'], timeout=30))
@@ -62,7 +76,7 @@ def scan(binary, checker, artifact):
     proofs, _ = replay_coverage(checker, artifact, raw, report, circuits)
     covered = {w for _, c, w in proofs if c == 0}
     outputs = {w for w, kind in scope.items() if kind == 'output'}
-    strong = subprocess.run([binary, 'proof', 'strong', artifact], capture_output=True, timeout=30)
+    strong = subprocess.run([binary, 'proof', 'strong', artifact], capture_output=True, timeout=30, check=False)
     full = bool(scope) and len(covered) == len(scope)
     if full:
         strong.check_returncode()
@@ -77,11 +91,13 @@ def scan(binary, checker, artifact):
                      static_outputs=len(outputs & static),
                      covered=len(covered), strong=int(full), outputs=len(outputs),
                      outputs_covered=len(outputs & covered), weak=int(bool(outputs) and outputs <= covered))
+    if agreement is not None:
+        counts.update(agreement(checker, artifact, counts, report['coverage_proofs']))
     return counts, scope, verified, covered, static
 
 
-def compare(args, artifact, group, n):
-    counts, scope, verified, covered, static = scan(args.dovod, args.dovod, artifact)
+def compare(args, artifact, group, n, agreement=None):
+    counts, scope, verified, covered, static = scan(args.dovod, args.dovod, artifact, agreement)
     if n is not None:
         if counts['outputs'] != n or not counts['weak']:
             raise ValueError(f'missing output proof {artifact}')

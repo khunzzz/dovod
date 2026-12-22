@@ -1,6 +1,7 @@
 """Small bounded oracles and controls for the independent proof gate."""
 
 import base64
+import gc
 import gzip
 import json
 import os
@@ -16,7 +17,9 @@ from check import audit, claims
 from compact import P, load
 from kernel import (
     Rules,
+    affine_exclusions,
     cancel,
+    cap_images,
     derive,
     forced_bit,
     impossible,
@@ -85,6 +88,26 @@ class IndependentTests(unittest.TestCase):
         }
         self.artifact.write_text(json.dumps(data))
         return load(self.artifact)
+
+    def test_isolated_decode_preserves_gc_state_and_evidence(self):
+        self.addCleanup(gc.enable if gc.isenabled() else gc.disable)
+        self.circuit(example())
+        expected = audit(self.artifact, witness_sets=True)
+        for enabled, configure in ((True, gc.enable), (False, gc.disable)):
+            configure()
+            self.assertEqual(audit(self.artifact, isolated=True, witness_sets=True), expected)
+            self.assertEqual(gc.isenabled(), enabled)
+
+            def reject(*_):
+                self.assertFalse(gc.isenabled())
+                raise ValueError("decode failed")
+
+            with (
+                patch("check.load", side_effect=reject),
+                self.assertRaisesRegex(ValueError, "decode failed"),
+            ):
+                audit(self.artifact, isolated=True)
+            self.assertEqual(gc.isenabled(), enabled)
 
     def report(self, ops):
         c = self.circuit(ops)
@@ -170,6 +193,126 @@ class IndependentTests(unittest.TestCase):
                     if rules.two_digits({1: d, 2: 1}, {1: qmax, 2: rmax}):
                         residues = {(d*q+r) % p for q in range(qmax+1) for r in range(rmax+1)}
                         self.assertEqual(len(residues), (qmax+1)*(rmax+1))
+
+    def test_variable_division_vs_all_small_boxes(self):
+        # d*q+r=x and d=r+2*s+k. Enumerate the congruences, including
+        # d=0 and wrap in either row, without assuming integer division.
+        accepted = rejected_ambiguous = 0
+        for p in (5, 7, 11):
+            with patch("kernel.P", p):
+                for k in (0, 1, 2, p - 1):
+                    equation = {(1, 2): p - 2, (3,): p - 2, (0,): 2}
+                    order = {(1,): 3, (3,): p - 3, (4,): -6 % p}
+                    if k:
+                        order[()] = -3 * k % p
+                    rules = Rules([equation, order])
+                    for D, Q, R, S in product(range(p), repeat=4):
+                        limits = {1: D, 2: Q, 3: R, 4: S}
+                        rules.division_budget = 100
+                        proved = set(rules.consequence(0, {0, 1}, limits))
+                        seen = {}
+                        ambiguous = False
+                        for r, s in product(range(R + 1), range(S + 1)):
+                            d = (r + 2 * s + k) % p
+                            if d > D:
+                                continue
+                            for q in range(Q + 1):
+                                key = (d, (d * q + r) % p)
+                                if seen.setdefault(key, (q, r)) != (q, r):
+                                    ambiguous = True
+                                    break
+                            if ambiguous:
+                                break
+                        if proved:
+                            self.assertEqual(proved, {2, 3})
+                            self.assertFalse(ambiguous, (p, k, limits))
+                            accepted += 1
+                        elif ambiguous:
+                            rejected_ambiguous += 1
+        self.assertGreater(accepted, 100)
+        self.assertGreater(rejected_ambiguous, 100)
+
+    def test_signed_gap_requires_the_sum_of_subtractions(self):
+        # d = r + C - s - 2t. Each of the two subtractions fits on its own
+        # at C=9, but together they permit d=0 and arbitrary q.
+        equation = {(1, 2): 1, (3,): 1, (0,): P - 1}
+        limits = dict.fromkeys(range(1, 6), 3)
+        for offset in (9, 10):
+            bound = {(1,): P - 1, (3,): 1, (4,): P - 1, (5,): P - 2, (): offset}
+            proved = set(Rules([equation, bound]).consequence(0, {0, 1}, limits))
+            self.assertEqual(proved, {2, 3} if offset == 10 else set())
+
+    def test_split_product_requires_both_bounds_and_exact_guard(self):
+        # d=2*a+u, q=2*b+v and a*b=0. At d=4, both (q,r)=(0,0)
+        # and (3,1) give zero mod 13 if the last equation is dropped.
+        with patch("kernel.P", 13):
+            rows = [
+                {(1, 2): 1, (3,): 1, (0,): 12},
+                {(1,): 12, (3,): 1, (4,): 1, (): 1},
+                {(1,): 3, (5,): 7, (6,): 10},
+                {(2,): 2, (7,): 9, (8,): 11},
+                {(5, 7): 4},
+            ]
+            limits = {1: 4, 2: 3, 3: 2, 4: 3, 6: 1, 8: 1}
+            for d, q, r, s, u, v in product(*(range(n + 1) for n in limits.values())):
+                # The upper parts have no range constraint. In particular
+                # derive them in the field, not by ordinary floor division.
+                a, b = 7 * (d - u) % 13, 7 * (q - v) % 13
+                if (d - r - s - 1) % 13 == 0 and a * b % 13 == 0:
+                    self.assertLess(d * q + r, 13)
+            for equal, expected in (({0, 1}, {2, 3}), ({0}, set()), ({1}, set())):
+                self.assertEqual(set(Rules(rows).consequence(0, equal, limits)), expected)
+            for change in (
+                {},
+                {(5, 7): 4, (5,): 9},
+                {(5, 7): 4, (): 5},
+                {(5, 8): 4},
+            ):
+                rules = Rules([*rows[:-1], change])
+                self.assertFalse(rules.consequence(0, {0, 1}, limits))
+            for w in (2, 3, 4, 6, 8):
+                less = limits.copy()
+                del less[w]
+                self.assertFalse(Rules(rows).consequence(0, {0, 1}, less), w)
+            rules = Rules(rows)
+            rules.division_budget = 0
+            self.assertFalse(rules.consequence(0, {0, 1}, limits))
+
+    def test_joint_input_masks_vs_enumeration(self):
+        # z=b*c, (z-k)*x=0, w=(a*b+e*c+f*z+g)*x. A free x is
+        # harmless only if its coefficient vanishes in every such leaf.
+        accepted = rejected = 0
+        for k, a, e, f, g in product((0, 1), *[range(-1, 2)] * 4):
+            ops = [
+                bound(0, 1),
+                bound(1, 1),
+                bound(3, 1),
+                row([(-1, 2)], [(1, 0, 1)]),
+                row([(-k, 3)], [(1, 2, 3)]),
+                row([(g, 3), (-1, 5)], [(a, 0, 3), (e, 1, 3), (f, 2, 3)]),
+            ]
+            c = self.circuit(ops)
+            outputs = [
+                {(a * b + e * t + f * b * t + g) * x % P for x in (0, 1) if (b * t - k) * x == 0}
+                for b, t in product((0, 1), repeat=2)
+            ]
+            equal = cancel(c, derive(c), {3, 5})
+            self.assertNotIn(3, equal)
+            self.assertEqual(5 in equal, all(len(ys) == 1 for ys in outputs), (k, a, e, f, g))
+            if 5 in equal:
+                accepted += 1
+            else:
+                rejected += 1
+        self.assertGreater(accepted, 0)
+        self.assertGreater(rejected, 0)
+
+    def test_joint_inputs_require_full_domain_and_shared_selectors(self):
+        # w=b is free if b is a private witness outside the input set.
+        c = self.circuit([bound(0, 1), bound(1, 1), row([(1, 1), (-1, 5)])], inputs=(0,))
+        self.assertNotIn(5, cancel(c, derive(c), {5}))
+        # x can differ at b=2. A two-bit range cannot be split into 0 and 1.
+        c = self.circuit([bound(0, 2), row([(-2, 5)], [(1, 0, 5)])], inputs=(0,))
+        self.assertNotIn(5, cancel(c, derive(c), {5}))
 
     def test_conditional_bounds_stay_local(self):
         with patch("kernel.P", 13):
@@ -481,6 +624,24 @@ class IndependentTests(unittest.TestCase):
         self.assertEqual(c.wires, {0, 1, 5})
         self.assertNotIn(5, derive(c))
 
+    def test_bitwise_width_bounds_operands_and_result_without_fixing_them(self):
+        for op, width in product(("AND", "XOR"), (2, 3)):
+            args = [{"Witness": 1}, {"Witness": 2}, width, 3]
+            operation = {"BlackBoxFuncCall": {op: args}}
+            for prefix in (True, False):
+                ops = [bound(1, 2), operation]
+                if not prefix:
+                    ops.reverse()
+                c = self.circuit(ops, inputs=(0,), outputs=(3,))
+                cap = (1 << width) - 1
+                self.assertEqual(c.bounds, {1: 3, 2: cap, 3: cap})
+                self.assertFalse(derive(c) & {1, 2, 3})
+                # z = 4*x + y. With three bits, z=4 allows (1,0) or (0,4).
+                c = self.circuit(
+                    [*ops, row([(4, 1), (1, 2), (-1, 0)])], inputs=(0,), outputs=(3,)
+                )
+                self.assertEqual(derive(c) & {1, 2, 3}, {1, 2, 3} if width == 2 else set())
+
     def test_bitwise_receives_both_operands(self):
         for op in ("AND", "XOR"):
             args = [{"Witness": 0}, {"Witness": 1}, 8, 5]
@@ -574,6 +735,204 @@ class IndependentTests(unittest.TestCase):
             self.assertEqual(4 in equal, c + k != 0)
             proved += 4 in equal
         self.assertEqual((proved, ambiguous), (96, 16))
+
+    def test_pivot_gap_vs_possible_bit_values(self):
+        # x*h+z=1, x*z=0. Only x=0 leaves h free. At x=0 the
+        # residual k=a*b+s may have holes inside its interval hull.
+        for a, k in product(range(1, 10), range(-2, 15)):
+            c = self.circuit(
+                [
+                    bound(3, 1),
+                    bound(4, 2),
+                    row(quadratic=[(1, 0, 2)]),
+                    row([(1, 2)], [(1, 0, 5)], -1),
+                    row([(1, 0), (a, 3), (1, 4)], const=-k),
+                ],
+                inputs=(0,),
+            )
+            possible = {a * b + s for b, s in product((0, 1), range(4))}
+            self.assertEqual(5 in cancel(c, derive(c), {5}), k not in possible, (a, k))
+
+    def test_pivot_finite_images_use_the_same_bit_on_both_paths(self):
+        for width, t in product((1, 2), range(37)):
+            c = self.circuit(
+                [
+                    bound(0, width),
+                    bound(1, 1),
+                    row([(-t, 4)], [(1, 3, 4)]),
+                    row([(-7, 3)], [(7, 2, 2), (-7, 0, 2)]),
+                    row([(2, 0), (3, 1), (-1, 2)], const=1),
+                ],
+                inputs=(0, 1),
+                outputs=(4,),
+            )
+            values = {
+                (1 + 2 * b + 3 * d) * (1 + b + 3 * d)
+                for b, d in product(range(1 << width), (0, 1))
+            }
+            equal = cancel(c, derive(c), {4})
+            if width == 1 or t in values:
+                self.assertEqual(4 in equal, t not in values, (width, t))
+
+    def test_joint_image_excludes_only_simultaneous_zeros(self):
+        for t, u in product((-1, 0, 3, 10, 12, 24), range(7)):
+            c = self.circuit(
+                [
+                    bound(0, 1),
+                    bound(1, 1),
+                    row([(-t, 4)], [(1, 3, 4), (-1, 2, 4), (1, 0, 2)], -u),
+                    row([(-7, 3)], [(7, 2, 2), (-7, 0, 2)]),
+                    row([(2, 0), (3, 1), (-1, 2)], const=1),
+                ],
+                inputs=(0, 1),
+                outputs=(4,),
+            )
+            # Enumerate both input bits. With A=0 and B!=0 there is no solution.
+            free = False
+            for b, d in product((0, 1), repeat=2):
+                x = 1 + 2 * b + 3 * d
+                free |= x * (x - b) - x == t and x * b == u
+            self.assertEqual(4 in cancel(c, derive(c), {4}), not free, (t, u))
+
+    def test_unshared_multiplier_requires_an_exact_product(self):
+        for offset, rhs in product((0, 1), repeat=2):
+            c = self.circuit(
+                [
+                    bound(1, 1),
+                    row([(1, 1), (-1, 2)], const=offset),
+                    row(quadratic=[(1, 2, 3)], const=-rhs),
+                ],
+                inputs=(),
+                outputs=(3,),
+            )
+            if not offset and rhs:
+                # b=0 is impossible, so the surviving solution may be unique.
+                continue
+            self.assertEqual(3 in cancel(c, derive(c), {3}), offset == 1 and rhs == 0)
+
+    def test_finite_ratio_matches_two_assignments_at_each_input(self):
+        reached = 0
+        for bit, s, t, v in product((False, True), (-1, 1, 2), range(-1, 3), range(-1, 3)):
+            ops = [
+                bound(1, 1),
+                row([(1, 2), (-1, 0), (-v, 1)], [(s, 1, 2), (-t, 0, 1)], -1),
+            ]
+            if bit:
+                ops.append(bound(0, 1))
+            c = self.circuit(ops, inputs=(0,), outputs=(2,))
+            # At u=0, h=x+1. For u=1 try two distinct x and, if allowed,
+            # the field root of the numerator for the zero-denominator case.
+            inputs = {0, 1}
+            if not bit and t != -1:
+                inputs.add(-(1 + v) * pow(1 + t, -1, P) % P)
+            unique = True
+            for x in inputs:
+                rhs = ((1 + t) * x + 1 + v) % P
+                unique &= rhs != 0 if s == -1 else rhs == (1 + s) * (x + 1) % P
+            self.assertEqual(2 in cancel(c, derive(c), {2}), unique, (bit, s, t, v))
+            reached += unique
+        self.assertEqual(reached, 19)
+
+    def test_affine_exclusions_never_use_a_partial_union(self):
+        c = self.circuit([
+            bound(3, 1),
+            row([(1, 0), (1, 1), (-1, 2)]),
+            row([(1, 0), (1, 1), (-1, 3)], const=-1),
+            row([(-2, 4)], [(1, 2, 4)]),
+        ], inputs=(0, 1), outputs=(4,))
+        uses = Rules(c.rows).uses
+        checks = [(10, 2, 0), (11, 2, 2), (12, 4, 1)]
+        for fuel in range(200):
+            proved = affine_exclusions(c, checks, c.bounds, uses, budget=fuel)
+            self.assertTrue(proved <= {10}, fuel)
+        self.assertEqual(proved, {10})
+
+    def test_affine_branches_include_the_last_assignment(self):
+        for width, t, reverse in product((2, 3, 4), (0, 1, 4, 9, 25, 36, 49, 100, 121), (0, 1)):
+            ops = [
+                bound(0, width), bound(1, 3), bound(2, 1), bound(3, 1),
+                row([(1, 0), (1, 1), (-8, 2)], const=-2),
+                row([(1, 0), (-1, 1), (-8, 3)], const=-2),
+                row([(-1, 4)], [(1, 0, 0)]),
+                row([(-t, 5)], [(1, 4, 5)]),
+            ]
+            c = self.circuit(ops[::-1] if reverse else ops, inputs=(0,), outputs=(5,))
+            possible = any(
+                x + y in (2, 10) and x - y in (2, 10) and x * x == t
+                for x, y in product(range(1 << width), range(8))
+            )
+            self.assertEqual(5 in cancel(c, derive(c), {5}), not possible, (width, t, reverse))
+
+    def test_zero_branch_checks_all_pairs_before_propagating_a_digit(self):
+        coeffs = [(3, 5), (-3, 5), (3, -5), (-6, -2), (2, 1), ((P - 1) // 2, 1)]
+        for (a, b), t in product(coeffs, range(-24, 25)):
+            k = 0 if a == (P - 1) // 2 else 1
+            ops = [
+                bound(1, 2), bound(2, 2),
+                row([(-k, 3)], [(1, 1, 3)], -1),
+                row([(a, 1), (b, 2), (-1, 0)], const=-t),
+                row([(1, 4)], [(1, 0, 5)], -1),
+                row(quadratic=[(1, 0, 4)]),
+            ]
+            c = self.circuit(ops, inputs=(0,), outputs=(5,))
+            possible = any(
+                x != k and (a * x + b * y - t) % P == 0
+                for x, y in product(range(4), repeat=2)
+            )
+            self.assertEqual(5 in cancel(c, derive(c), {5}), not possible, (a, b, t))
+
+    def test_product_at_cap_uses_only_conditional_ranges(self):
+        for gate, bounded, offset in product((False, True), (False, True), (-65026, -1, 0)):
+            ops = [
+                bound(0, 8), bound(2, 2), bound(3, 2),
+                row([(pow(3, -1, P), 2), (-1, 3)], [(1, 0, 1)], offset),
+                row([(3, 5), (1, 4)], [(-1, 2, 5)], -1),
+                row([(3, 4)], [(-1, 2, 4)]),
+            ]
+            if gate:
+                # With z=1 the two-bit value t=z*(r+3) forces r=0.
+                ops.extend([bound(6, 2), row([(3, 4), (-1, 6)], [(1, 3, 4)])])
+            if bounded:
+                ops.append(bound(1, 8))
+            c = self.circuit(ops, inputs=(0, 1), outputs=(5,))
+            before = c.bounds.copy()
+            got = cancel(c, derive(c), c.wires - c.inputs)
+            self.assertEqual(5 in got, gate and bounded and offset == 0)
+            self.assertEqual(c.bounds, before)
+
+    def test_cap_uses_all_product_values_including_the_last_bit(self):
+        reachable = {x * (1 + 2 * b) for x, b in product(range(8), range(2))}
+        for t in range(-1, 24):
+            c = self.circuit([
+                bound(0, 3), bound(1, 1), bound(2, 2),
+                row([(-3, 3)], [(1, 0, 4), (1, 2, 3)], -t),
+                row([(-3, 5)], [(1, 2, 5)]),
+                row([(2, 1), (-1, 4)], const=1),
+            ], inputs=(0, 1, 2, 3), outputs=(5,))
+            self.assertEqual(5 in cancel(c, derive(c), {5}), t not in reachable, t)
+            for budget in (0, 8, 100):
+                result = cap_images(
+                    c, [(5, 2, 3)], {1}, {4: ({1}, c.rows[-1])},
+                    c.bounds, Rules(c.rows), budget,
+                )
+                self.assertEqual(5 in result, t not in reachable and budget == 100)
+
+    def test_finite_ratio_closes_only_infeasible_zero_branches(self):
+        reachable = {3 * x + 5 * y for x, y in product(range(8), repeat=2)}
+        for t in range(-1, 58):
+            c = self.circuit(
+                [
+                    bound(0, 3),
+                    bound(1, 3),
+                    bound(2, 1),
+                    row([(-3, 0), (-5, 1), (1, 3)], [(-1, 2, 3)], t),
+                ],
+                inputs=(0, 1),
+                outputs=(3,),
+            )
+            goals = {2, 3}
+            actual = cancel(c, derive(c), goals) & goals
+            self.assertEqual(actual, set() if t in reachable else goals, t)
 
     def test_expanding_scope_preserves_claims_at_budget_limit(self):
         # x=1 forces all h_i=0 via x*h_i=0. Only 128 pivots fit.
@@ -688,6 +1047,15 @@ class IndependentTests(unittest.TestCase):
         self.assertEqual((result["status"], result["outputs_proved_by_both"]), ("proved", 64))
         self.assertEqual((result["targets"], result["proved_by_both"]), (675, 611))
         self.assertEqual(paired(binary, digits, full=True)["status"], "inconclusive")
+        for name, targets in (("div_u8", 5), ("div_u128", 9), ("unit_counts", 19)):
+            result = paired(binary, examples / (name + ".json"), full=True)
+            self.assertEqual(result["status"], "proved", name)
+            self.assertEqual((result["targets"], result["proved_by_both"]), (targets, targets))
+        for name in ("nested_u128", "reordered_u128", "nested_signed_div"):
+            result = paired(binary, examples / (name + ".json"))
+            self.assertEqual(result["status"], "proved", name)
+            self.assertEqual(result["outputs_proved_by_both"], 1)
+            self.assertLess(result["proved_by_both"], result["targets"])
         # A valid Rust proof may require theory outside this kernel.
         result = paired(binary, examples / "common_value.json")
         self.assertEqual(result["claims"], 5)

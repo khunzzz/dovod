@@ -126,7 +126,12 @@ class Circuit:
                 left, right, bits, out = seq(args, 4)
                 require(1 <= number(bits) < 254, "invalid bitwise width")
                 inputs = {self.arg(left), self.arg(right)} - {None}
-                self.functions.append((inputs, {self.wire(out)}))
+                outputs = {self.wire(out)}
+                self.functions.append((inputs, outputs))
+                # The word width constrains both operands even when the
+                # compiler omits a separate RANGE after an integer cast.
+                for w in inputs | outputs:
+                    self.bounds[w] = min(self.bounds.get(w, P - 1), (1 << bits) - 1)
             elif name == "EcdsaSecp256r1":
                 # Inventory only. In particular the flag can disable a relation.
                 x, y, signature, message, flag, out = seq(args, 6)

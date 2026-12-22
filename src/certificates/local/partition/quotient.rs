@@ -4,7 +4,7 @@ use super::{
     AcirField, BTreeMap, BTreeSet, Bounds, Circuit, Expression, F, Known, Opcode, OpcodeIndex,
     Witness, charge, pair, signal_for,
 };
-use crate::field::field_modulus;
+use crate::field::{field_modulus, to_biguint};
 use num_bigint::BigUint;
 
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
@@ -128,11 +128,65 @@ impl<'a> Rules<'a> {
         Some(highs)
     }
 
+    // Divide the whole linear row by the nonzero coefficient k of r.
+    // Lift d = r + C + sum(a_i*s_i) to integers. Bound all subtractions
+    // strictly below C and the sum of all positive terms strictly below p.
+    fn linear_cap(&self, e: &Expression<F>, k: F, d: Witness, p: &BigUint) -> Option<BigUint> {
+        if !e.mul_terms.is_empty() || e.q_c.is_zero() || !e.linear_combinations.contains(&(-k, d)) {
+            return None;
+        }
+        let scale = k.inverse();
+        let shift = to_biguint(e.q_c * scale);
+        let mut cap = shift.clone();
+        let mut subtracted = BigUint::default();
+        for &(a, w) in &e.linear_combinations {
+            if w != d {
+                let upper = self.bounds.upper(w)?;
+                let weight = to_biguint(a * scale);
+                let negative = p - &weight;
+                // If C + weight > p, a nonzero wire cannot use the
+                // positive lift. The coefficient of r stays +1.
+                if negative < shift {
+                    subtracted += negative * upper;
+                    if subtracted >= shift {
+                        return None;
+                    }
+                } else {
+                    cap += weight * upper;
+                    if cap >= *p {
+                        return None;
+                    }
+                }
+            }
+        }
+        Some(cap)
+    }
+
     fn bounded(&self, d: Witness, q: Witness, r: Witness, fuel: &mut usize) -> Option<bool> {
         let (Some(qmax), Some(rmax)) = (self.bounds.upper(q), self.bounds.upper(r)) else {
             return Some(false);
         };
         let p = field_modulus();
+        let fits = |cap: &BigUint, fuel: &mut usize| {
+            let dmax = self.bounds.upper(d).map_or(cap, |m| m.min(cap));
+            if dmax * qmax + rmax < p {
+                return Some(true);
+            }
+            if self.zeros.is_empty() {
+                return Some(false);
+            }
+            let dh = self.small_if_zero(d, qmax, rmax, &p, fuel)?;
+            let qh = self.small_if_zero(q, dmax, rmax, &p, fuel)?;
+            for &a in &dh {
+                for &b in &qh {
+                    charge(fuel, 1)?;
+                    if self.zeros.contains(&pair(a, b)) {
+                        return Some(true);
+                    }
+                }
+            }
+            Some(false)
+        };
         for &id in self.index.sites(signal_for(r)) {
             let Opcode::AssertZero(e) = &self.c.opcodes[id] else {
                 continue;
@@ -142,6 +196,11 @@ impl<'a> Rules<'a> {
             let Some(&(k, _)) = e.linear_combinations.iter().find(|t| t.1 == r) else {
                 continue;
             };
+            if let Some(cap) = self.linear_cap(e, k, d, &p)
+                && fits(&cap, fuel)?
+            {
+                return Some(true);
+            }
             for &(l, s) in &e.linear_combinations {
                 if k != l || s == r || s == d {
                     continue;
@@ -161,22 +220,8 @@ impl<'a> Rules<'a> {
                 {
                     continue;
                 }
-                let dmax = self.bounds.upper(d).map_or(&cap, |m| m.min(&cap));
-                if dmax * qmax + rmax < p {
+                if fits(&cap, fuel)? {
                     return Some(true);
-                }
-                if self.zeros.is_empty() {
-                    continue;
-                }
-                let dh = self.small_if_zero(d, qmax, rmax, &p, fuel)?;
-                let qh = self.small_if_zero(q, dmax, rmax, &p, fuel)?;
-                for &a in &dh {
-                    for &b in &qh {
-                        charge(fuel, 1)?;
-                        if self.zeros.contains(&pair(a, b)) {
-                            return Some(true);
-                        }
-                    }
                 }
             }
         }

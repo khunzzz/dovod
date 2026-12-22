@@ -73,6 +73,143 @@ fn variable_quotient_requires_strict_remainder_and_no_wrap() {
 }
 
 #[test]
+fn weighted_quotient_checks_every_term_and_both_wrap_bounds() {
+    let k = F::from(7u32);
+    let weighted = |bits| {
+        let mut c = quotient(bits);
+        let Opcode::AssertZero(e) = &mut c.opcodes[5] else {
+            unreachable!()
+        };
+        // d = r + 3s + 2. At d=5, n=10 the unique (q,r,s) is (2,0,1).
+        e.q_c = k + k;
+        e.linear_combinations[1].0 = k * F::from(3u32);
+        c
+    };
+    with_input(artifact(vec![weighted(8)]), |f| {
+        assert_eq!(
+            success(scan(f, &["--targets", "returns"]))["summary"]["verified"],
+            2
+        );
+        let p = checked(f, &[]);
+        for change in 0..6 {
+            let mut c = weighted(8);
+            let Opcode::AssertZero(e) = &mut c.opcodes[5] else {
+                unreachable!()
+            };
+            match change {
+                0 => e.q_c = F::zero(),
+                1 => e.linear_combinations[1].0 = -k,
+                2 => e.linear_combinations[2].0 = k,
+                3 => e.push_multiplication_term(-k, W(4), W(4)),
+                4 => {
+                    c.opcodes.remove(3);
+                }
+                _ => c = weighted(128),
+            }
+            with_input(artifact(vec![c]), |other| {
+                reject(strong(other, &[], None));
+                reject(strong(other, &[], Some(&bind(&p, other))));
+                assert_eq!(
+                    success(scan(other, &["--targets", "returns"]))["summary"]["verified"],
+                    0
+                );
+            });
+        }
+        let mut two = weighted(8);
+        let Opcode::AssertZero(e) = &mut two.opcodes[5] else {
+            unreachable!()
+        };
+        e.push_addition_term(k * F::from(5u32), W(5));
+        two.opcodes.push(range(5, 8));
+        with_input(artifact(vec![two]), |other| {
+            assert_eq!(
+                success(scan(other, &["--targets", "returns"]))["summary"]["verified"],
+                2
+            );
+            // d=17,r=0 allows (s,t) = (5,0) and (0,3).
+            reject(strong(other, &[], None));
+        });
+    });
+}
+
+#[test]
+fn weighted_quotient_matches_enumeration_on_claimed_wires() {
+    let scaled = |n: i32| {
+        let value = F::from(n.unsigned_abs() * 7);
+        if n < 0 { -value } else { value }
+    };
+    let mut circuits = vec![];
+    let mut cases = vec![];
+    for a in [-3, -2, -1, 1, 2, 3] {
+        // For a>0 the last shift makes the lifted upper bound exactly p.
+        // For a<0 compare minimum gaps 0 and 1 at s=7.
+        let edges = if a > 0 {
+            [4, -7 * (1 + a)]
+        } else {
+            [-7 * a, 1 - 7 * a]
+        };
+        for shift in [-2, -1, 0, 1, 2, 3].into_iter().chain(edges) {
+            let mut c = quotient(3);
+            let Opcode::AssertZero(e) = &mut c.opcodes[5] else {
+                unreachable!()
+            };
+            e.q_c = scaled(shift);
+            e.linear_combinations[1].0 = scaled(a);
+            circuits.push(c);
+            // Exhaust all solutions independently of ACIR and the field library.
+            // Negative d has a canonical residue far outside the 3-bit range.
+            let mut first = std::collections::BTreeMap::new();
+            let mut unique = [true; 3];
+            for q in 0..8 {
+                for r in 0..8 {
+                    for s in 0..8 {
+                        let d = r + a * s + shift;
+                        if !(0..8).contains(&d) {
+                            continue;
+                        }
+                        let row = [q, r, s];
+                        let other = first.entry((d * q + r, d)).or_insert(row);
+                        for j in 0..3 {
+                            unique[j] &= row[j] == other[j];
+                        }
+                    }
+                }
+            }
+            cases.push((a, shift, unique));
+        }
+    }
+    with_input(artifact(circuits), |f| {
+        let report = success(scan(
+            f,
+            &["--targets", "all", "--no-refine", "--coverage-proofs"],
+        ));
+        let rows = report["programs"][0]["circuits"].as_array().unwrap();
+        assert_eq!(rows.len(), cases.len());
+        for row in rows {
+            let (a, shift, unique) = cases[row["index"].as_u64().unwrap() as usize];
+            let targets = row["targets"].as_array().unwrap();
+            assert_eq!(targets.len(), 3);
+            for t in targets {
+                let w = t["witness_index"].as_u64().unwrap() as usize;
+                if !unique[w - 2] {
+                    assert_eq!(t["status"], "unknown", "a={a} shift={shift} w{w}");
+                }
+                if shift > 0.max(-7 * a) {
+                    assert_eq!(t["status"], "verified", "a={a} shift={shift} w{w}");
+                }
+            }
+        }
+        for proof in report["coverage_proofs"].as_array().unwrap() {
+            let i = proof["statement"]["circuit"].as_u64().unwrap() as usize;
+            let receipt = success(coverage(f, &["--circuit", &i.to_string()], Some(proof)));
+            for w in receipt["covered"].as_array().unwrap() {
+                assert!(cases[i].2[w.as_u64().unwrap() as usize - 2], "case {i} {w}");
+            }
+        }
+    });
+}
+
+#[test]
 fn wide_quotient_checks_the_two_high_limbs() {
     let file = "examples/certificates/div_u128.json";
     let p = checked(file, &[]);

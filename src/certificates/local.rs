@@ -403,6 +403,8 @@ fn forward(c: &Circuit<F>, known: &mut Known) -> Vec<Witness> {
     wires
 }
 
+pub(crate) const IMAGE_OPS: usize = 4096;
+
 /// Static analysis supplies only equalities already established for this
 /// input policy. Independently reconstruct every proposed combination before
 /// releasing any new wires. No serialization or construction of a proof DAG.
@@ -411,6 +413,7 @@ pub(crate) fn packing_consequences(
     index: &OpcodeIndex,
     determined: &BTreeSet<usize>,
     fuel: &mut usize,
+    euclid: bool,
 ) -> Vec<Witness> {
     let mut result = Vec::new();
     if c.opcodes.len() > 300_000
@@ -434,7 +437,34 @@ pub(crate) fn packing_consequences(
     };
     let bounds = division::Bounds::new(c);
     let pivots = pivot::Plan::new(index, BTreeMap::new());
+    let mut gap_fuel = pivot::BUDGET;
     for id in 0..c.opcodes.len() {
+        // Use the same residual and canonical-interval test as Division
+        // replay. In particular, a bound at q=max is local to that edge.
+        if euclid
+            && c.opcodes.len() <= IMAGE_OPS
+            && *fuel > 0
+            && let Some(row) = residual(c, id, &known)
+            && let &[a, b] = row.as_slice()
+            && bounds.proves(a, b)
+        {
+            *fuel -= 1;
+            known.wires.extend([a.0, b.0]);
+            result.extend([a.0, b.0]);
+        }
+        if c.opcodes.len() <= IMAGE_OPS
+            && *fuel > 0
+            && let Some(w) = if gap_fuel > 0 {
+                pivots.prove(c, &bounds, id, &known, &mut gap_fuel, true)
+            } else {
+                // A long branch must not take away the finite-table pass.
+                pivots.finite(c, &bounds, id, &known)
+            }
+        {
+            *fuel -= 1;
+            known.wires.insert(w);
+            result.push(w);
+        }
         if let Some(wires) = pivots.canonical(c, &bounds, id, &known, fuel, true) {
             known.wires.extend(&wires);
             result.extend(wires);
@@ -979,13 +1009,13 @@ fn replay(
                 let w = ctx
                     .pivots
                     .prove(c, &ctx.bounds, *id, &known, budget, gaps)
-                    .ok_or_else(|| eyre!("unproved nonzero pivot"))?;
+                    .ok_or_else(|| eyre!("unproved pivot equality"))?;
                 if let Some(t) = trace {
                     math::equation(t, c, *id);
                     t.log(
                         4,
                         if gaps { "gap" } else { "pivot" },
-                        format_args!("E{id} zero coefficient excluded => Δw{} = 0", w.0),
+                        format_args!("E{id} differing values excluded => Δw{} = 0", w.0),
                     );
                 }
                 known.wires.insert(w);

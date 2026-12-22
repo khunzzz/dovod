@@ -53,8 +53,9 @@ RND-002 `nonzero-pivot` и `local-pivot-replay` реализованы в
 Команда `prove` автоматически пытается исключить нулевой коэффициент,
 если прежних правил не хватило. При явном запросе доступны `proof create --local`,
 `proof strong` и `proof coverage`. В `scan` нужны соответствующие флаги
-`--local-proofs`, `--strong-proofs` или `--coverage-proofs`. Обычный
-`scan` не применяет это правило. [Измерения](../experiments/positive_compare/README.md#исключение-нулевого-коэффициента)
+`--local-proofs`, `--strong-proofs` или `--coverage-proofs` для получения
+самого сертификата. В обычном `scan` проверка нулевой ветви доступна
+как часть `packing` в описанных ниже пределах. [Измерения](../experiments/positive_compare/README.md#исключение-нулевого-коэффициента)
 отдельно показывают цели из сертификатов и итоговые статусы.
 
 RND-002 `separated-digits`, `canonical-prefix`, `mixed-prefix`, `prefix-carry`
@@ -66,6 +67,37 @@ RND-002 `separated-digits`, `canonical-prefix`, `mixed-prefix`, `prefix-carry`
 `proof strong` или флаги `scan` из раздела выше. [Результаты](../experiments/positive_compare/README.md#позиционные-разложения)
 разделяют программы из репозитория Noir и сгенерированные варианты ширины.
 
+RND-002 `forced-pair-gap` и `conditional-target` входят в шаг `gap`.
+В обычном `scan` их использует `packing` на функциях с границами
+и не более чем 4 096 операциями. Для статической проверки нулевых ветвей
+предусмотрено до 200 000 посещений за проход. В `proof coverage` проверяющий
+заново выводит значения по строкам исходного ACIR. В отдельной проверке
+`independent-forced-pair` перебирает значения одной из координат.
+
+RND-002 `affine-domains` дополняет тот же шаг `gap` при одном линейном
+члене в коэффициенте. В обычном `scan` он доступен через `packing`,
+с `--coverage-proofs` вывод повторяется при проверке сертификата.
+В [парном прогоне](../experiments/positive_compare/README.md#значения-после-линейного-исключения)
+`independent-affine-domains` заново исключает столбцы и проверяет каждый корень.
+
+RND-002 `finite-pivot-image`, `joint-pivot-image`, `finite-ratio`, `bounded-ratio`,
+`cap-product`, `cap-images` и `unshared-product` входят в обычный `scan` в группе `packing`.
+Для сохранения и проверки шага [`gap`](POSITIVE_CERTIFICATES.md#позиционные-разложения-v8)
+используйте `--coverage-proofs` или `--strong-proofs`. Результаты
+`independent-pivot-image`, `independent-joint-image`, `independent-finite-ratio`,
+`independent-cap-product`, `independent-cap-images` и `independent-bounded-ratio` относятся к отдельному
+[парному прогону](../experiments/positive_compare/README.md#независимая-проверка-покрытия).
+
+RND-026 `independent-word-bounds` восстанавливает границы слов в отдельной
+[проверке на примерах Noir](../experiments/positive_compare/README.md#арифметика-и-приведения-типов-noir).
+В Rust это свойство уже использует [правило деления](../src/certificates/local/division.rs).
+
+RND-002 `canonical-division-static` использует [каноническую границу](POSITIVE_CERTIFICATES.md#деление-и-граница-поля-v4)
+в обычном `scan`. При ограничении `DOVOD_LEMMAS` для этого прохода
+нужны `packing` и `euclid`. С `--coverage-proofs` равенства выводятся
+заново при проверке сертификата. [Сравнение на 107 программах](../experiments/positive_compare/README.md#статическая-проверка-деления-на-границе-поля)
+учитывает совпадение по номерам проводов.
+
 RND-002 `packing-full-basis` сохраняет поиск поздних разложений при
 заполнении таблицы опор в обычном `scan` и при построении сертификатов.
 `pivot-product` использует уже найденное ненулевое произведение для
@@ -75,11 +107,16 @@ RND-002 `packing-full-basis` сохраняет поиск поздних раз
 [Измерения на ZKPassport](research/REAL_PROJECTS.md#поздние-разложения-и-ненулевые-множители)
 разделяют статические выводы и цели с двумя подтверждениями.
 
-RND-002 `variable-quotient` и `shared-branches` доступны по умолчанию в
+RND-002 `variable-quotient`, `weighted-quotient` и `shared-branches` доступны по умолчанию в
 `scan`. Имя правила в `DOVOD_LEMMAS` — `partition`. Для [перепроверки](POSITIVE_CERTIFICATES.md#деление-по-ветвям-v9)
 используйте `--local-proofs`, `--coverage-proofs` или `--strong-proofs`
 в подходящем режиме. Контроль `division-reference` доступен только в тестах
 для отдельного артефакта. Он не добавляет утверждение о спецификации в `scan`.
+
+RND-002 `independent-quotient`, `split-product-bound`, `joint-input-bits`
+и `pivot-residual-bit` работают в [независимой проверке](../experiments/independent/README.md).
+[Прогон с `--paired`](../experiments/positive_compare/README.md#независимая-проверка-покрытия)
+сопоставляет конкретные провода с сертификатами Rust. Обычный `scan` не запускает Python.
 
 RND-002 `local-branch` входит в обычный `scan` как часть `partition`.
 [Локальное доказательство](POSITIVE_CERTIFICATES.md#локальный-разбор-двух-ветвей-v13)
